@@ -9,7 +9,7 @@ import { TimelinePage } from "./pages/TimelinePage.tsx"
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/industry-profit-pool">
       <ChainProvider>
         <Shell>
           <Routes>

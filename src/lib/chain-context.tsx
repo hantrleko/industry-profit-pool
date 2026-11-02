@@ -7,7 +7,7 @@ export function ChainProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch("/data/semiconductor.json", { signal: controller.signal })
+    fetch(`${import.meta.env.BASE_URL}data/semiconductor.json`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(`本地资料返回 HTTP ${response.status}`)
         return (await response.json()) as unknown
