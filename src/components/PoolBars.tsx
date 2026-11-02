@@ -1,13 +1,18 @@
 import { useState } from "react"
+import { useLocale, useT } from "../i18n/use-t.ts"
 import { segmentRows, sumPool, type PoolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
-import { formatUsdMillion, kindLabel } from "../lib/format.ts"
+import { formatUsdMillion } from "../lib/format.ts"
+import { companyLabel } from "../lib/labels.ts"
 import type { SegmentId } from "../lib/types.ts"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
 
 export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: SegmentId }) {
   const [log, setLog] = useState(false)
+  const { locale } = useLocale()
+  const t = useT()
+  const layerName = (id: SegmentId) => (id === "materials" ? t.upstream : id === "devices" ? t.coreDevices : t.downstream)
   const positives = rows.map((row) => row.usd?.usdMillion ?? 0).filter((value) => value > 0)
   const max = Math.max(...positives, 1)
   const min = Math.min(...positives, max)
@@ -22,21 +27,19 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl">最近财年的利润对照</h2>
-          <p className="text-sm text-muted">实心是毛利，斜线是营业利润。两种口径分开加总，不能合成一个产业利润池。</p>
+          <h2 className="font-serif text-2xl">{t.poolTitle}</h2>
+          <p className="text-sm text-muted">{t.poolLede}</p>
         </div>
         <button
           type="button"
-          className="rounded-full border border-line px-3 py-1 text-sm text-muted"
+          className={`rounded-full border px-3 py-1 text-sm ${log ? "border-copper text-paper" : "border-line text-muted"}`}
           onClick={() => setLog((value) => !value)}
           aria-pressed={log}
         >
-          {log ? "对数刻度：开" : "对数刻度：关"}
+          {log ? t.poolLogOn : t.poolLogOff}
         </button>
       </div>
-      <p className="text-sm text-muted">
-        线性比例会把硅片公司压成一条线。这是收入和毛利的规模差，不是图坏了。对数只改变画法。
-      </p>
+      <p className="text-sm text-muted">{t.poolLinearNote}</p>
       <div className="space-y-5">
         {ORDER.map((id) => {
           const group = segmentRows(rows, id)
@@ -46,31 +49,32 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
             <div key={id} className={highlight === id ? "opacity-100" : "opacity-80"}>
               <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 <span className="font-medium" style={{ color: SEGMENT_COLOR[id] }}>
-                  {id === "materials" ? "上游材料" : id === "devices" ? "核心器件" : "下游整机"}
+                  {layerName(id)}
                 </span>
                 <span className="text-muted">
-                  毛利合计 {gross.usdMillion === null ? "—" : formatUsdMillion(gross.usdMillion)}
-                  {gross.rows.length === 0 ? "（这一层没有毛利样本）" : ""}
+                  {t.grossTotal} {gross.usdMillion === null ? "—" : formatUsdMillion(gross.usdMillion, locale)}
+                  {gross.rows.length === 0 ? t.noGrossSample : ""}
                 </span>
                 <span className="text-muted">
-                  营业利润合计 {operating.usdMillion === null ? "—" : formatUsdMillion(operating.usdMillion)}
-                  {operating.rows.length === 0 ? "（没有单独列出的营业利润样本）" : ""}
+                  {t.opTotal} {operating.usdMillion === null ? "—" : formatUsdMillion(operating.usdMillion, locale)}
+                  {operating.rows.length === 0 ? t.noOpSample : ""}
                 </span>
               </div>
               <ul className="space-y-2">
                 {group.map((row) => {
                   const usd = row.usd?.usdMillion
                   return (
-                    <li key={row.company.id} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 text-sm sm:grid-cols-[12rem_1fr]">
+                    <li key={row.company.id} className="grid grid-cols-1 items-center gap-1 text-sm sm:grid-cols-[12rem_1fr] sm:gap-3">
                       <span>
-                        {row.company.nameZh}
+                        {companyLabel(row.company, locale)}
                         <span className="mt-0.5 block font-mono text-[11px] text-faint">
                           {row.point.fiscalLabel}
-                          {row.metricId === "operatingProfit" ? " · 营业利润" : " · 毛利"}
+                          {row.metricId === "operatingProfit" ? ` · ${t.operatingProfit}` : ` · ${t.grossProfit}`}
                         </span>
                         <span className="mt-0.5 block font-mono text-xs text-muted">
-                          {usd === undefined || usd === null ? "无美元桥" : formatUsdMillion(usd)}
-                          {row.usd && row.usd.fxKind !== "reported" ? ` · ${kindLabel(row.usd.fxKind)}汇率` : ""}
+                          {usd === undefined || usd === null ? t.noDollarBridge : usd < 0 ? t.loss : formatUsdMillion(usd, locale)}
+                          {row.usd && row.usd.fxKind === "derived" ? ` · ${t.fxDerived}` : ""}
+                          {row.usd && row.usd.fxKind === "proxy" ? ` · ${t.fxProxy}` : ""}
                         </span>
                       </span>
                       <span className="h-3 rounded-sm bg-panel-2">

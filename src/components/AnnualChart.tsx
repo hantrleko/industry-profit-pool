@@ -1,21 +1,45 @@
-import { COMPANY_COLOR } from "../lib/colors.ts"
+import { useLocale, useT } from "../i18n/use-t.ts"
 import { annualRuns, type PlotSeries } from "../lib/analytics.ts"
+import { COMPANY_COLOR } from "../lib/colors.ts"
+import { chartTag, companyLabel } from "../lib/labels.ts"
+
+function niceTicks(min: number, max: number): number[] {
+  const span = max - min
+  if (!Number.isFinite(span) || span <= 0) return [min, max]
+  const rough = span / 4
+  const pow = 10 ** Math.floor(Math.log10(rough))
+  const fraction = rough / pow
+  const nice = fraction >= 7.5 ? 10 : fraction >= 3 ? 5 : fraction >= 1.5 ? 2 : 1
+  const step = nice * pow
+  const ticks: number[] = []
+  for (let value = Math.ceil(min / step) * step; value <= max + step * 1e-6; value += step) {
+    ticks.push(Number(value.toFixed(6)))
+    if (ticks.length > 8) break
+  }
+  return ticks.length > 0 ? ticks : [min, max]
+}
 
 export function AnnualChart({
   series,
   yFormat,
+  unitCaption,
 }: {
   series: PlotSeries[]
   yFormat: (value: number) => string
+  unitCaption: string
 }) {
+  const { locale } = useLocale()
+  const t = useT()
   const active = series.filter((item) => item.points.length > 0)
   if (active.length === 0) return null
 
-  const width = 760
-  const height = 300
-  const pad = { l: 72, r: 12, t: 16, b: 32 }
-  const xs = active.flatMap((item) => item.points.map((point) => point.x))
+  const width = 820
+  const height = 320
+  const padT = 18
+  const padB = 32
+  const padR = 58
   const ys = active.flatMap((item) => item.points.map((point) => point.y))
+  const xs = active.flatMap((item) => item.points.map((point) => point.x))
   const minX = Math.min(...xs)
   const maxX = Math.max(...xs)
   let minY = Math.min(...ys)
@@ -25,32 +49,52 @@ export function AnnualChart({
     maxY += 1
   }
   const span = maxY - minY
-  minY -= span * 0.1
-  maxY += span * 0.1
+  minY -= span * 0.12
+  maxY += span * 0.12
+  const yTicks = niceTicks(minY, maxY)
+  const longest = Math.max(...yTicks.map((tick) => yFormat(tick).length), 2)
+  const padL = Math.min(128, Math.max(52, longest * 6.6 + 14))
 
   const xOf = (year: number) => {
-    if (minX === maxX) return pad.l + (width - pad.l - pad.r) / 2
-    return pad.l + ((year - minX) / (maxX - minX)) * (width - pad.l - pad.r)
+    if (minX === maxX) return padL + (width - padL - padR) / 2
+    return padL + ((year - minX) / (maxX - minX)) * (width - padL - padR)
   }
-  const yOf = (value: number) => pad.t + (1 - (value - minY) / (maxY - minY)) * (height - pad.t - pad.b)
+  const yOf = (value: number) => padT + (1 - (value - minY) / (maxY - minY)) * (height - padT - padB)
 
   const years: number[] = []
   for (let year = minX; year <= maxX; year += 1) years.push(year)
-  const yTicks = [0, 1, 2, 3, 4].map((step) => minY + ((maxY - minY) * step) / 4)
+
+  const endLabels = active
+    .map((item) => {
+      const last = item.points.reduce((best, point) => (point.x > best.x ? point : best))
+      return {
+        id: item.company.id,
+        ticker: chartTag(item.company),
+        y: yOf(last.y),
+        color: COMPANY_COLOR[item.company.id] ?? "#ebe6db",
+      }
+    })
+    .sort((a, b) => a.y - b.y)
+  let previous = -999
+  for (const label of endLabels) {
+    if (label.y - previous < 12) label.y = previous + 12
+    previous = label.y
+  }
 
   return (
     <figure>
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label="年度序列图。缺失年份不连线。具体数字在下方的表里。">
+      <p className="mb-2 font-mono text-[11px] tracking-wide text-faint">{unitCaption}</p>
+      <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={t.chartAria}>
         {yTicks.map((tick) => (
           <g key={tick}>
-            <line x1={pad.l} x2={width - pad.r} y1={yOf(tick)} y2={yOf(tick)} stroke="#35413a" />
-            <text x={pad.l - 8} y={yOf(tick) + 4} textAnchor="end" fill="#93a097" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+            <line x1={padL} x2={width - padR} y1={yOf(tick)} y2={yOf(tick)} stroke="#35413a" />
+            <text x={padL - 8} y={yOf(tick) + 4} textAnchor="end" fill="#b7c0b6" fontSize="11" fontFamily="IBM Plex Mono, monospace">
               {yFormat(tick)}
             </text>
           </g>
         ))}
         {minY < 0 && maxY > 0 ? (
-          <line x1={pad.l} x2={width - pad.r} y1={yOf(0)} y2={yOf(0)} stroke="#e39b8c" strokeDasharray="3 3" />
+          <line x1={padL} x2={width - padR} y1={yOf(0)} y2={yOf(0)} stroke="#e39b8c" strokeDasharray="3 3" />
         ) : null}
         {years.map((year) => (
           <text key={year} x={xOf(year)} y={height - 8} textAnchor="middle" fill="#b7c0b6" fontSize="12" fontFamily="IBM Plex Mono, monospace">
@@ -84,12 +128,24 @@ export function AnnualChart({
                   stroke={color}
                   strokeWidth="2"
                 >
-                  <title>{`${item.company.nameZh} ${point.fiscalLabel} ${yFormat(point.y)} ${point.kind}`}</title>
+                  <title>{`${companyLabel(item.company, locale)} ${point.fiscalLabel} ${yFormat(point.y)} ${point.kind}`}</title>
                 </circle>
               ))}
             </g>
           )
         })}
+        {endLabels.map((label) => (
+          <text
+            key={label.id}
+            x={width - padR + 8}
+            y={label.y + 3}
+            fill={label.color}
+            fontSize="10"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            {label.ticker}
+          </text>
+        ))}
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         {active.map((item) => (
@@ -101,8 +157,9 @@ export function AnnualChart({
                 borderTop: item.proxySeries ? `2px dashed ${COMPANY_COLOR[item.company.id] ?? "#ebe6db"}` : undefined,
               }}
             />
-            {item.company.nameZh}
-            {item.proxySeries ? " · 含派生或代理" : ""}
+            {companyLabel(item.company, locale)}
+            <span className="font-mono text-[10px] text-faint">{item.company.ticker}</span>
+            {item.proxySeries ? (locale === "en" ? " · derived or proxy" : " · 含派生或代理") : ""}
           </span>
         ))}
       </figcaption>

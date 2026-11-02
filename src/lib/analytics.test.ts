@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
-import { annualRuns, poolRow, segmentRows, sumPool } from "./analytics.ts"
+import { annualRuns, indexSeries, poolRow, segmentRows, sumPool, type PlotSeries } from "./analytics.ts"
 import { evaluateJudgment } from "./judgments.ts"
 import { parseChain } from "./parse.ts"
 import { profitIndex, shockedUsd } from "./scenario.ts"
@@ -118,6 +118,20 @@ describe("chart gaps", () => {
   it("does not draw across a missing year", () => {
     expect(annualRuns([point(2023), point(2025)])).toHaveLength(2)
     expect(annualRuns([point(2023), point(2024), point(2025)])).toHaveLength(1)
+  })
+
+  it("does not index a series whose first point is not positive", () => {
+    const series = {
+      company: data.companies[0],
+      unit: "krw_m",
+      definition: "test",
+      proxySeries: false,
+      points: [point(2023), point(2024)],
+    } satisfies PlotSeries
+    series.points[0] = { ...series.points[0], y: -1 }
+    expect(indexSeries(series).points).toEqual([])
+    series.points[0] = { ...series.points[0], y: 0 }
+    expect(indexSeries(series).points).toEqual([])
   })
 })
 

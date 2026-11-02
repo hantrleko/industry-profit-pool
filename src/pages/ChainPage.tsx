@@ -2,9 +2,12 @@ import { useState } from "react"
 import { PoolBars } from "../components/PoolBars.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
 import { Callout, Gate, KindBadge } from "../components/States.tsx"
+import { fill } from "../i18n/messages.ts"
+import { useLocale, useT } from "../i18n/use-t.ts"
 import { latestPoint, metricOf, poolRow, toUsd, yoyRatio } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
+import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import type { Company, Segment, SegmentId } from "../lib/types.ts"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
@@ -22,13 +25,18 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
   const segment = data.segments.find((item) => item.id === segmentId) ?? data.segments[0]
   const companies = data.companies.filter((company) => company.segment === segmentId)
   const rows = data.companies.map(poolRow)
+  const { locale } = useLocale()
+  const t = useT()
   if (!segment) return null
 
   return (
     <div className="space-y-8">
-      <Callout title="怎么读这张图">
+      <Callout title={t.howToRead}>
         <p>
-          箭头是产品从材料到器件再到整机的方向，粗细不编码金额。金额只出现在数字里。{data.meta.alignment}
+          {locale === "en"
+            ? "The arrows are the product direction, from materials to devices to systems. Thickness does not encode an amount. Amounts appear only as figures."
+            : "箭头是产品从材料到器件再到整机的方向，粗细不编码金额。金额只出现在数字里。"}{" "}
+          {data.meta.alignment}
         </p>
       </Callout>
       <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch">
@@ -39,9 +47,9 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
           return (
             <div key={id} className="contents">
               {index > 0 ? (
-                <div className="flex items-center justify-center text-faint lg:flex-col">
-                  <span className="font-mono text-[11px] tracking-widest lg:rotate-0">产品流向</span>
-                  <span aria-hidden className="rotate-90 px-2 text-copper lg:rotate-0 lg:px-0 lg:py-2">
+                <div className="flex items-center justify-center gap-2 text-faint lg:flex-col lg:gap-1">
+                  <span className="font-mono text-[11px] tracking-widest">{t.productFlow}</span>
+                  <span aria-hidden className="inline-block rotate-90 text-copper lg:rotate-0">
                     →
                   </span>
                 </div>
@@ -53,13 +61,13 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
                 className="rounded-lg border bg-panel p-4 text-left"
                 style={{ borderColor: segmentId === id ? SEGMENT_COLOR[id] : "#35413a" }}
               >
-                <p className="font-mono text-[11px] tracking-widest text-faint">{item.nameEn}</p>
-                <h2 className="mt-1 font-serif text-2xl">{item.nameZh}</h2>
+                <p className="font-mono text-[11px] tracking-widest text-faint">{segmentKicker(item, locale)}</p>
+                <h2 className="mt-1 font-serif text-2xl">{segmentLabel(item, locale)}</h2>
                 <p className="mt-2 text-sm text-muted">{item.summary}</p>
                 <ul className="mt-3 space-y-1 text-sm">
                   {names.map((company) => (
                     <li key={company.id}>
-                      {company.nameZh}
+                      {companyLabel(company, locale)}
                       <span className="ml-2 font-mono text-xs text-faint">{company.ticker}</span>
                     </li>
                   ))}
@@ -74,7 +82,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
       <ScenarioBoard data={data} highlight={segmentId} detail={false} />
       <CompanyTable companies={companies} />
       <section>
-        <h2 className="font-serif text-2xl">这版资料故意留白的地方</h2>
+        <h2 className="font-serif text-2xl">{t.leftBlank}</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {data.gaps.map((gap) => (
             <article key={gap.topic} className="rounded-lg border border-line bg-panel p-4">
@@ -83,13 +91,17 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
             </article>
           ))}
         </div>
-        <p className="mt-3 text-sm text-faint">不在 V1：{data.meta.notInScope.join("；")}。</p>
+        <p className="mt-3 text-sm text-faint">
+          {t.notInV1}: {data.meta.notInScope.join(locale === "en" ? "; " : "；")}.
+        </p>
       </section>
     </div>
   )
 }
 
 function SegmentDetail({ segment, companies }: { segment: Segment; companies: Company[] }) {
+  const { locale } = useLocale()
+  const t = useT()
   const revenue = companies.map((company) => {
     const metric = metricOf(company, "revenue")
     const point = latestPoint(company, "revenue")
@@ -101,20 +113,21 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
   return (
     <section className="space-y-4" aria-labelledby="segment-detail">
       <h2 id="segment-detail" className="font-serif text-2xl">
-        {segment.nameZh}
+        {segmentLabel(segment, locale)}
       </h2>
       <div className="grid gap-3 lg:grid-cols-2">
         <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">收入尺度</h3>
+          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.revenueScale}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {revenue.map((item) => (
               <li key={item.company.id}>
-                <span className="text-paper">{item.company.nameZh}</span>
-                <span className="ml-2 font-mono text-xs text-faint">{item.point?.fiscalLabel ?? "无"}</span>
+                <span className="text-paper">{companyLabel(item.company, locale)}</span>
+                <span className="ml-2 font-mono text-xs text-faint">{item.point?.fiscalLabel ?? t.none}</span>
                 <span className="mt-0.5 block text-muted">
-                  {item.point && item.metric ? formatValue(item.point.value, item.metric.unit) : "—"}
-                  {item.usd ? ` · 约 ${formatUsdMillion(item.usd.usdMillion)}` : ""}
-                  {item.usd && item.usd.fxKind !== "reported" ? ` · ${item.usd.fxKind === "proxy" ? "借用汇率" : "派生汇率"}` : ""}
+                  {item.point && item.metric ? formatValue(item.point.value, item.metric.unit, locale) : "—"}
+                  {item.usd && item.metric?.unit !== "usd_m" ? ` · ${formatUsdMillion(item.usd.usdMillion, locale)}` : ""}
+                  {item.usd && item.usd.fxKind === "proxy" ? ` · ${t.fxProxy}` : ""}
+                  {item.usd && item.usd.fxKind === "derived" ? ` · ${t.fxDerived}` : ""}
                 </span>
                 {item.company.windowNote ? <span className="block text-xs text-clay">{item.company.windowNote}</span> : null}
               </li>
@@ -122,13 +135,13 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
           </ul>
           <p className="mt-3 text-sm text-muted">
             {convertible.length > 0
-              ? `可换算样本合计约 ${formatUsdMillion(revenueSum)}。这是样本相加，不是产业规模，财年也没有对齐。`
-              : "这一层没有可换算成美元的收入。"}
-            {convertible.length !== revenue.length ? " 没有汇率桥的公司不计入合计。" : ""}
+              ? fill(t.sampleSum, { amount: formatUsdMillion(revenueSum, locale) })
+              : t.sampleSumNone}
+            {convertible.length !== revenue.length ? ` ${t.noBridgeExcluded}` : ""}
           </p>
         </article>
         <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">利润变化</h3>
+          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.profitChange}</h3>
           <div className="mt-3 space-y-2 text-sm text-muted">
             {segment.profitChange.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -140,8 +153,8 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
               if (!change) return null
               return (
                 <li key={company.id} className="text-paper">
-                  {company.nameZh} {company.poolBasis === "grossProfit" ? "毛利" : "营业利润"}{" "}
-                  <span className="font-mono">{formatPct(change.ratio)}</span>
+                  {companyLabel(company, locale)} {company.poolBasis === "grossProfit" ? t.grossProfit : t.operatingProfit}{" "}
+                  <span className="font-mono">{formatPct(change.ratio, locale)}</span>
                   <span className="ml-2 text-xs text-faint">
                     {change.from.fiscalLabel} → {change.to.fiscalLabel}
                   </span>
@@ -151,16 +164,16 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
           </ul>
         </article>
         <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">产能扩张节奏</h3>
+          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.capacityRhythm}</h3>
           <div className="mt-3 space-y-2 text-sm text-muted">
             {segment.capacityRhythm.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          <p className="mt-3 text-xs text-faint">利用率、装机产能和订单在资料里是空的。这里的节奏来自资本开支和公司自己的定性说明。</p>
+          <p className="mt-3 text-xs text-faint">{t.capexPaceNote}</p>
         </article>
         <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">主要风险</h3>
+          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.mainRisks}</h3>
           <ul className="mt-3 list-disc space-y-2 pl-4 text-sm text-muted">
             {segment.risks.map((risk) => (
               <li key={risk}>{risk}</li>
@@ -174,26 +187,29 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
 }
 
 function CompanyTable({ companies }: { companies: Company[] }) {
+  const { locale } = useLocale()
+  const t = useT()
   return (
     <section>
-      <h2 className="font-serif text-2xl">这一层的公司</h2>
+      <h2 className="font-serif text-2xl">{t.companiesInLayer}</h2>
+      <p className="mt-1 text-xs text-faint">{t.scrollHint}</p>
       <div className="mt-3 overflow-x-auto rounded-lg border border-line">
         <table className="w-full min-w-[860px] text-left text-sm">
           <thead className="bg-panel-2 text-xs text-muted">
             <tr>
-              <th className="px-3 py-2 font-medium">公司</th>
-              <th className="px-3 py-2 font-medium">最近收入</th>
-              <th className="px-3 py-2 font-medium">利润池</th>
-              <th className="px-3 py-2 font-medium">资本开支</th>
-              <th className="px-3 py-2 font-medium">存货</th>
-              <th className="px-3 py-2 font-medium">订单 / 产能</th>
+              <th className="px-3 py-2 font-medium">{t.colCompany}</th>
+              <th className="px-3 py-2 font-medium">{t.colRevenue}</th>
+              <th className="px-3 py-2 font-medium">{t.colPool}</th>
+              <th className="px-3 py-2 font-medium">{t.colCapex}</th>
+              <th className="px-3 py-2 font-medium">{t.colInventory}</th>
+              <th className="px-3 py-2 font-medium">{t.colBlank}</th>
             </tr>
           </thead>
           <tbody>
             {companies.map((company) => (
               <tr key={company.id} className="border-t border-line align-top">
                 <td className="px-3 py-3">
-                  <p>{company.nameZh}</p>
+                  <p>{companyLabel(company, locale)}</p>
                   <p className="font-mono text-xs text-faint">{company.ticker}</p>
                   <p className="mt-1 text-xs text-muted">{company.role}</p>
                 </td>
@@ -215,8 +231,8 @@ function CompanyTable({ companies }: { companies: Company[] }) {
                   <MetricCell company={company} id="inventory" />
                 </td>
                 <td className="px-3 py-3 text-muted">
-                  <p>订单 —</p>
-                  <p>产能 —</p>
+                  <p>{t.ordersBlank} —</p>
+                  <p>{t.capacityBlank} —</p>
                   <p className="mt-1 text-xs text-faint">{metricOf(company, "orders")?.gap}</p>
                 </td>
               </tr>
@@ -224,20 +240,59 @@ function CompanyTable({ companies }: { companies: Company[] }) {
           </tbody>
         </table>
       </div>
+      <div className="mt-3 space-y-2">
+        {companies.map((company) => (
+          <details key={company.id} className="rounded-lg border border-line bg-panel px-4 py-3">
+            <summary className="text-sm">
+              {companyLabel(company, locale)}
+              <span className="ml-2 font-mono text-xs text-faint">{t.dossier}</span>
+            </summary>
+            <div className="mt-3 space-y-2 text-sm text-muted">
+              <p>
+                <span className="text-copper">{t.exposure}. </span>
+                {company.exposure}
+              </p>
+              <ul className="list-disc space-y-1 pl-4">
+                {company.risks.map((risk) => (
+                  <li key={risk}>{risk}</li>
+                ))}
+              </ul>
+              {company.anchors.length > 0 ? (
+                <ul className="space-y-2">
+                  {company.anchors.map((anchor) => (
+                    <li key={anchor.label}>
+                      <span className="text-copper">{t.anchors}: {anchor.label}. </span>
+                      <span className="text-paper">{anchor.value}</span>
+                      <span className="mt-1 block text-xs text-faint">{anchor.caution}</span>
+                      <span className="mt-1 block text-xs">{anchor.source}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </details>
+        ))}
+      </div>
     </section>
   )
 }
 
 function MetricCell({ company, id, optional }: { company: Company; id: string; optional?: boolean }) {
+  const { locale } = useLocale()
+  const t = useT()
   const metric = metricOf(company, id)
   const point = latestPoint(company, id)
   if (!metric || !point) {
     if (optional) return null
-    return <p className="text-muted">— <span className="text-xs text-faint">{metric?.gap ?? "空白"}</span></p>
+    return (
+      <p className="text-muted">
+        — <span className="text-xs text-faint">{metric?.gap ?? t.blank}</span>
+      </p>
+    )
   }
   return (
     <div>
-      <p className="font-mono">{formatValue(point.value, metric.unit)}</p>
+      <p className="font-mono">{formatValue(point.value, metric.unit, locale)}</p>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-faint">
         <span>{point.fiscalLabel}</span>
         <KindBadge kind={point.kind} />

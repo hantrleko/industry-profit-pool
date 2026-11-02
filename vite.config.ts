@@ -1,9 +1,10 @@
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import { PAGES_BASE } from "./src/lib/site.ts"
 
 export default defineConfig({
-  base: "/industry-profit-pool/",
+  base: `${PAGES_BASE}/`,
   plugins: [react(), tailwindcss()],
   server: { host: "0.0.0.0", port: 43123, strictPort: true },
   preview: { host: "0.0.0.0", port: 43123, strictPort: true },

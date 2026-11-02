@@ -193,7 +193,7 @@ export function indexSeries(series: PlotSeries): PlotSeries {
     points: (() => {
       const ordered = [...series.points].sort((a, b) => a.x - b.x || a.periodEnd.localeCompare(b.periodEnd))
       const base = ordered[0]
-      if (!base || base.y === 0) return []
+      if (!base || base.y <= 0) return []
       return ordered.map((point) => ({ ...point, y: (point.y / base.y) * 100 }))
     })(),
   }
