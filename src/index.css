@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Source Sans 3", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-serif: "Newsreader", "Noto Serif SC", "Noto Serif CJK SC", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-bg: #121614;
+  --color-panel: #1c2320;
+  --color-panel-2: #26302b;
+  --color-line: #35413a;
+  --color-paper: #ebe6db;
+  --color-muted: #b7c0b6;
+  --color-faint: #93a097;
+  --color-copper: #e0a15a;
+  --color-sage: #9dceb0;
+  --color-clay: #e39b8c;
+  --color-mist: #a9c4ce;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: #e0a15a;
+  color: #1a140c;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 2px;
+}
+
+input[type="range"] {
+  accent-color: var(--color-copper);
+  width: 100%;
+}
