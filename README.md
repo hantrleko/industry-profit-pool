@@ -6,6 +6,18 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
+## What’s new in this polish
+
+V1.1 adds an in-app 中文 / EN switch, the same control as the other research desks: the button names the language you are switching to, and the choice stays in this browser (`ippl-lang`). Desk copy, units, the long note, and the judgment worksheet follow that switch. Numbers, source labels’ figures, and the three judgment bounds do not.
+
+The package `homepage` is the GitHub Pages URL. The license is MIT. The Pages workflow still copies `index.html` to `404.html` and uploads `dist`, on current action majors.
+
+## 这一版打磨了什么
+
+V1.1 加上了页内的中文 / EN 开关。按钮上写的是将要切去的语言，选择留在这台浏览器。界面、单位、长文和判断工作表跟着切换。数字、来源里的数额和三条判断的边界不跟着改。
+
+`homepage` 指向 GitHub Pages。许可证是 MIT。Pages 工作流仍然把 `index.html` 复制成 `404.html` 再上传 `dist`。
+
 ## 运行
 
 需要 Node.js 22+。

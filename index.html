@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="产业链利润池与资本开支周期研究台：半导体材料、器件与整机的只读研究界面。"
+      content="产业链利润池与资本开支周期研究台。Industry Profit Pool and Capex Cycle Lab: a view-only desk for semiconductor materials, devices, and systems. Not a screener."
     />
+    <script>
+      try {
+        if (localStorage.getItem("ippl-lang") === "en") document.documentElement.lang = "en"
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

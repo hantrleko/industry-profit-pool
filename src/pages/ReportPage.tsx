@@ -1,18 +1,33 @@
 import type { ReactNode } from "react"
+import { Link } from "react-router-dom"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
-import report from "../../docs/semiconductor-profit-pool-note.md?raw"
+import reportEn from "../../docs/semiconductor-profit-pool-note.en.md?raw"
+import reportZh from "../../docs/semiconductor-profit-pool-note.md?raw"
 import { LoadError } from "../components/States.tsx"
+import { fill } from "../i18n/messages.ts"
+import { useLocale, useT } from "../i18n/use-t.ts"
 import { useChain } from "../lib/use-chain.ts"
 
 export function ReportPage() {
   const state = useChain()
+  const { locale } = useLocale()
+  const t = useT()
+  const report = locale === "en" ? reportEn : reportZh
   return (
     <div className="space-y-4">
-      {state.status === "error" ? <LoadError message={state.message} /> : null}
+      {state.status === "error" ? <LoadError message={state.message} onRetry={state.retry} /> : null}
       <p className="text-sm text-muted">
-        这篇笔记和程序用的是同一批判断。数字以 public/data/semiconductor.json 为准。
-        {state.status === "ready" ? ` 资料编译日 ${state.data.meta.compiledAt}。` : ""}
+        {t.reportLede}
+        {state.status === "ready" ? ` ${fill(t.reportCompiled, { date: state.data.meta.compiledAt })}` : ""}
+      </p>
+      <p className="flex flex-wrap gap-3 text-sm">
+        <Link to="/judgments" className="text-copper underline">
+          {t.openJudgments}
+        </Link>
+        <Link to="/timeline" className="text-copper underline">
+          {t.openTimeline}
+        </Link>
       </p>
       <article className="max-w-3xl space-y-3 text-[17px] leading-7">
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
@@ -42,7 +57,7 @@ const markdownComponents = {
   ),
   table: ({ children }: { children?: ReactNode }) => (
     <div className="overflow-x-auto rounded border border-line">
-      <table className="w-full text-left text-sm">{children}</table>
+      <table className="w-full min-w-[36rem] text-left text-sm">{children}</table>
     </div>
   ),
   th: ({ children }: { children?: ReactNode }) => <th className="border-b border-line bg-panel px-2 py-2 font-medium">{children}</th>,

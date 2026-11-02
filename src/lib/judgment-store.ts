@@ -28,6 +28,15 @@ function readStorage(): Buckets {
   }
 }
 
+function writeStorage() {
+  if (typeof localStorage === "undefined") return
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(buckets))
+  } catch {
+    // The worksheet still lives in memory if the browser refuses storage.
+  }
+}
+
 function emit() {
   for (const listener of listeners) listener()
 }
@@ -43,7 +52,7 @@ export function judgmentInputs(id: string): Record<string, string> {
 
 export function setJudgmentInputs(id: string, inputs: Record<string, string>) {
   buckets = { ...buckets, [id]: inputs }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(buckets))
+  writeStorage()
   emit()
 }
 
@@ -51,6 +60,6 @@ export function clearJudgmentInputs(id: string) {
   const next = { ...buckets }
   delete next[id]
   buckets = next
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(buckets))
+  writeStorage()
   emit()
 }

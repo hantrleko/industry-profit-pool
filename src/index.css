@@ -47,6 +47,36 @@ select {
   outline-offset: 2px;
 }
 
+label:has(:focus-visible) {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 40;
+  transform: translateY(-150%);
+  border-radius: 999px;
+  background: var(--color-copper);
+  color: #1a140c;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+summary {
+  cursor: pointer;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
 input[type="range"] {
   accent-color: var(--color-copper);
   width: 100%;

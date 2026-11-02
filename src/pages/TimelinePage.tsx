@@ -1,18 +1,14 @@
 import { useState } from "react"
 import { AnnualChart } from "../components/AnnualChart.tsx"
 import { Callout, Gate, KindBadge } from "../components/States.tsx"
+import { fill } from "../i18n/messages.ts"
+import { useLocale, useT } from "../i18n/use-t.ts"
+import { axisScale, formatValue } from "../lib/format.ts"
 import { gapText, indexSeries, plotMetric, sameUnit, type PlotSeries } from "../lib/analytics.ts"
-import { formatIndex, formatValue } from "../lib/format.ts"
+import { companyLabel } from "../lib/labels.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
 
-const METRICS = [
-  { id: "revenue", label: "收入" },
-  { id: "grossMargin", label: "毛利率" },
-  { id: "inventory", label: "存货" },
-  { id: "capex", label: "资本开支" },
-  { id: "capacity", label: "产能" },
-  { id: "orders", label: "订单" },
-] as const
+const METRICS = ["revenue", "grossMargin", "inventory", "capex", "capacity", "orders"] as const
 
 export function TimelinePage() {
   return <Gate>{(data) => <TimelineDesk data={data} />}</Gate>
@@ -20,11 +16,24 @@ export function TimelinePage() {
 
 function TimelineDesk({ data }: { data: ChainFile }) {
   const [segment, setSegment] = useState<SegmentId | "all">("devices")
-  const [metric, setMetric] = useState<(typeof METRICS)[number]["id"]>("grossMargin")
+  const [metric, setMetric] = useState<(typeof METRICS)[number]>("grossMargin")
   const [align, setAlign] = useState<"calendar" | "fiscal">("calendar")
   const [scale, setScale] = useState<"index" | "level">("index")
   const [outputProxy, setOutputProxy] = useState(false)
   const [picked, setPicked] = useState<string[] | null>(null)
+  const { locale } = useLocale()
+  const t = useT()
+
+  const metricLabel: Record<(typeof METRICS)[number], string> = {
+    revenue: t.metricRevenue,
+    grossMargin: t.metricMargin,
+    inventory: t.metricInventory,
+    capex: t.metricCapex,
+    capacity: t.metricCapacity,
+    orders: t.metricOrders,
+  }
+  const segmentLabelText = (id: SegmentId | "all") =>
+    id === "materials" ? t.segMaterials : id === "devices" ? t.segDevices : id === "systems" ? t.segSystems : t.segAll
 
   const pool = segment === "all" ? data.companies : data.companies.filter((company) => company.segment === segment)
   const selectedIds = picked ?? pool.map((company) => company.id)
@@ -32,36 +41,43 @@ function TimelineDesk({ data }: { data: ChainFile }) {
 
   const plottedMetric = metric === "capacity" && outputProxy ? "waferShipments" : metric
   const blank = metric === "orders" || (metric === "capacity" && !outputProxy)
-  const rawSeries = blank ? [] : plotMetric(selected, plottedMetric, align)
+  const rawSeries = blank || selected.length === 0 ? [] : plotMetric(selected, plottedMetric, align)
   const levelUnit = sameUnit(rawSeries)
-  const useIndex = !blank && plottedMetric !== "grossMargin" && plottedMetric !== "waferShipments" && (scale === "index" || !levelUnit)
-  const series: PlotSeries[] = useIndex ? rawSeries.map(indexSeries) : rawSeries
-  const yFormat = (value: number) => {
-    if (useIndex) return formatIndex(value)
-    const unit = series.find((item) => item.unit)?.unit
-    return unit ? formatValue(value, unit) : String(value)
-  }
+  const canUseLevel = Boolean(levelUnit) && metric !== "grossMargin" && metric !== "orders" && metric !== "capacity"
+  const useIndex =
+    !blank &&
+    plottedMetric !== "grossMargin" &&
+    plottedMetric !== "waferShipments" &&
+    (scale === "index" || !levelUnit)
+  const indexed = useIndex ? rawSeries.map(indexSeries) : rawSeries
+  const dropped = useIndex
+    ? rawSeries.filter((series, index) => series.points.length > 0 && (indexed[index]?.points.length ?? 0) === 0)
+    : []
+  const series: PlotSeries[] = indexed
+  const axisValues = series.flatMap((item) => item.points.map((point) => point.y))
+  const unit = series.find((item) => item.unit)?.unit ?? ""
+  const axis = axisScale(unit, axisValues, locale)
+  const yFormat = (value: number) => axis.format(value)
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-serif text-2xl">统一时间线</h2>
+        <h2 className="font-serif text-2xl">{t.timelineTitle}</h2>
         <p className="text-sm text-muted">{data.meta.alignment}</p>
       </div>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="指标">
-        {METRICS.map((item) => (
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t.metricRevenue}>
+        {METRICS.map((id) => (
           <button
-            key={item.id}
+            key={id}
             type="button"
-            role="tab"
-            aria-selected={metric === item.id}
-            className={`rounded-full border px-3 py-1 text-sm ${metric === item.id ? "border-copper text-paper" : "border-line text-muted"}`}
+            aria-pressed={metric === id}
+            className={`rounded-full border px-3 py-1.5 text-sm ${metric === id ? "border-copper text-paper" : "border-line text-muted"}`}
             onClick={() => {
-              setMetric(item.id)
-              setScale(item.id === "grossMargin" ? "level" : "index")
+              setMetric(id)
+              setScale(id === "grossMargin" ? "level" : "index")
             }}
           >
-            {item.label}
+            {metricLabel[id]}
           </button>
         ))}
       </div>
@@ -70,22 +86,26 @@ function TimelineDesk({ data }: { data: ChainFile }) {
           <button
             key={id}
             type="button"
-            className={`rounded-full border px-3 py-1 text-sm ${segment === id ? "border-sage text-paper" : "border-line text-muted"}`}
+            aria-pressed={segment === id}
+            className={`rounded-full border px-3 py-1.5 text-sm ${segment === id ? "border-copper text-paper" : "border-line text-muted"}`}
             onClick={() => {
               setSegment(id)
               setPicked(null)
             }}
           >
-            {id === "materials" ? "材料" : id === "devices" ? "器件" : id === "systems" ? "整机" : "全部样本"}
+            {segmentLabelText(id)}
           </button>
         ))}
       </div>
       <fieldset className="flex flex-wrap gap-2">
-        <legend className="sr-only">公司</legend>
+        <legend className="sr-only">{t.legendCompanies}</legend>
         {pool.map((company) => {
           const on = selectedIds.includes(company.id)
           return (
-            <label key={company.id} className={`cursor-pointer rounded-full border px-3 py-1 text-sm ${on ? "border-line bg-panel text-paper" : "border-line text-faint"}`}>
+            <label
+              key={company.id}
+              className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm ${on ? "border-line bg-panel text-paper" : "border-line text-faint"}`}
+            >
               <input
                 type="checkbox"
                 className="sr-only"
@@ -97,68 +117,87 @@ function TimelineDesk({ data }: { data: ChainFile }) {
                   setPicked([...current])
                 }}
               />
-              {company.nameZh}
+              {companyLabel(company, locale)}
             </label>
           )
         })}
       </fieldset>
       <div className="flex flex-wrap gap-2 text-sm">
-        <button type="button" className={`rounded border px-3 py-1 ${align === "calendar" ? "border-copper" : "border-line text-muted"}`} onClick={() => setAlign("calendar")}>
-          按自然年对齐
+        <button
+          type="button"
+          aria-pressed={align === "calendar"}
+          className={`rounded border px-3 py-1.5 ${align === "calendar" ? "border-copper text-paper" : "border-line text-muted"}`}
+          onClick={() => setAlign("calendar")}
+        >
+          {t.alignCalendar}
         </button>
-        <button type="button" className={`rounded border px-3 py-1 ${align === "fiscal" ? "border-copper" : "border-line text-muted"}`} onClick={() => setAlign("fiscal")}>
-          按财年编号对齐
+        <button
+          type="button"
+          aria-pressed={align === "fiscal"}
+          className={`rounded border px-3 py-1.5 ${align === "fiscal" ? "border-copper text-paper" : "border-line text-muted"}`}
+          onClick={() => setAlign("fiscal")}
+        >
+          {t.alignFiscal}
         </button>
-        {metric !== "grossMargin" && metric !== "orders" && metric !== "capacity" ? (
+        {canUseLevel ? (
           <button
             type="button"
-            className="rounded border border-line px-3 py-1 text-muted"
+            className="rounded border border-line px-3 py-1.5 text-muted"
             onClick={() => setScale((value) => (value === "index" ? "level" : "index"))}
           >
-            {useIndex ? "当前：指数（首点=100）" : "当前：原值"}
+            {useIndex ? t.scaleIndex : t.scaleLevel}
           </button>
         ) : null}
       </div>
       {align === "fiscal" ? (
-        <Callout title="财年编号容易排错">
-          <p>戴尔 FY2025 会和台积电 2025 自然年落在同一列，但戴尔那一年大部分发生在 2024。表里的期末日期才是对齐依据。</p>
+        <Callout title={t.fiscalWarningTitle}>
+          <p>{t.fiscalWarningBody}</p>
         </Callout>
       ) : null}
-      {!blank && scale === "level" && !levelUnit && metric !== "grossMargin" ? (
-        <Callout title="原值停用">
-          <p>选中的公司不是同一种货币，原值画在一根轴上会误导。图退回指数。原值仍在表里。</p>
+      {!blank && !canUseLevel && metric !== "grossMargin" && metric !== "capacity" ? (
+        <Callout title={t.scaleIndex}>
+          <p>{t.mixedCurrency}</p>
         </Callout>
       ) : null}
       {metric === "capacity" ? (
         <label className="flex items-start gap-2 text-sm text-muted">
           <input type="checkbox" checked={outputProxy} onChange={(event) => setOutputProxy(event.target.checked)} />
-          <span>把台积电的 12 英寸约当出货量作为产出代理叠上来。这不是产能，也不是稼动率。</span>
+          <span>{t.outputProxy}</span>
         </label>
       ) : null}
-      {blank ? (
+      {selected.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-line bg-panel px-4 py-6 text-sm text-muted">{t.noCompanies}</p>
+      ) : blank ? (
         <EmptyLane
-          title={metric === "orders" ? "订单是空的" : "产能是空的"}
-          body={
-            metric === "orders"
-              ? "没有一家样本公司在这版资料里留下可录入的订单或 backlog。不把资本开支或出货量挪过来充数。"
-              : "没有装机产能，也没有稼动率。资本开支的节奏在「资本开支」页签。出货量要单独勾选才会出现。"
-          }
+          title={metric === "orders" ? t.emptyOrdersTitle : t.emptyCapacityTitle}
+          body={metric === "orders" ? t.emptyOrdersBody : t.emptyCapacityBody}
           companies={selected}
           metricId={metric}
+          onCapex={metric === "capacity" ? () => setMetric("capex") : undefined}
         />
       ) : (
         <>
-          <div className="rounded-lg border border-line bg-panel p-3">
-            <AnnualChart series={series} yFormat={yFormat} />
-          </div>
-          <p className="text-xs text-faint">相邻年份才连线。中间缺一年就断开。空心点是派生或代理。虚线表示整条序列里有这类点。</p>
+          {metric === "capacity" && outputProxy ? <p className="text-sm text-copper">{t.proxyBanner}</p> : null}
+          {dropped.length > 0 ? (
+            <p className="text-sm text-clay">
+              {fill(t.droppedIndex, { names: dropped.map((item) => companyLabel(item.company, locale)).join(locale === "en" ? ", " : "、") })}
+            </p>
+          ) : null}
+          {series.every((item) => item.points.length === 0) ? (
+            <p className="text-sm text-muted">{t.noPoints}</p>
+          ) : (
+            <div className="rounded-lg border border-line bg-panel p-3">
+              <AnnualChart series={series} yFormat={yFormat} unitCaption={axis.caption} />
+            </div>
+          )}
+          <p className="text-xs text-faint">{t.chartNote}</p>
           <SeriesTable series={rawSeries} />
           <ul className="space-y-1 text-sm text-muted">
             {selected
               .filter((company) => gapText(company, plottedMetric))
               .map((company) => (
                 <li key={company.id}>
-                  {company.nameZh}：{gapText(company, plottedMetric)}
+                  {companyLabel(company, locale)}: {gapText(company, plottedMetric)}
                 </li>
               ))}
           </ul>
@@ -173,20 +212,29 @@ function EmptyLane({
   body,
   companies,
   metricId,
+  onCapex,
 }: {
   title: string
   body: string
   companies: ChainFile["companies"]
   metricId: string
+  onCapex?: () => void
 }) {
+  const { locale } = useLocale()
+  const t = useT()
   return (
     <section className="rounded-lg border border-dashed border-line bg-panel px-4 py-6">
       <h3 className="font-serif text-xl">{title}</h3>
       <p className="mt-2 max-w-2xl text-sm text-muted">{body}</p>
+      {onCapex ? (
+        <button type="button" onClick={onCapex} className="mt-3 rounded border border-line px-3 py-1.5 text-sm text-paper">
+          {t.showCapex}
+        </button>
+      ) : null}
       <ul className="mt-4 space-y-2 text-sm">
         {companies.map((company) => (
           <li key={company.id}>
-            <span className="text-paper">{company.nameZh}</span>
+            <span className="text-paper">{companyLabel(company, locale)}</span>
             <span className="ml-2 text-muted">{gapText(company, metricId)}</span>
           </li>
         ))}
@@ -196,39 +244,41 @@ function EmptyLane({
 }
 
 function SeriesTable({ series }: { series: PlotSeries[] }) {
+  const { locale } = useLocale()
+  const t = useT()
   const rows = series.flatMap((item) =>
     item.points.map((point) => ({
-      company: item.company.nameZh,
+      company: companyLabel(item.company, locale),
       unit: item.unit,
-      definition: item.definition,
       point,
     })),
   )
   if (rows.length === 0) {
-    return <p className="text-sm text-muted">选中的公司在这个指标上没有点。</p>
+    return <p className="text-sm text-muted">{t.noPoints}</p>
   }
   return (
     <div className="overflow-x-auto rounded-lg border border-line">
+      <p className="px-3 pt-2 text-xs text-faint">{t.scrollHint}</p>
       <table className="w-full min-w-[760px] text-left text-sm">
         <thead className="bg-panel-2 text-xs text-muted">
           <tr>
-            <th className="px-3 py-2 font-medium">公司</th>
-            <th className="px-3 py-2 font-medium">财年</th>
-            <th className="px-3 py-2 font-medium">期末</th>
-            <th className="px-3 py-2 font-medium">原值</th>
-            <th className="px-3 py-2 font-medium">口径</th>
-            <th className="px-3 py-2 font-medium">来源</th>
+            <th className="px-3 py-2 font-medium">{t.colCompany}</th>
+            <th className="px-3 py-2 font-medium">{t.colFiscal}</th>
+            <th className="px-3 py-2 font-medium">{t.colPeriod}</th>
+            <th className="px-3 py-2 font-medium">{t.colValue}</th>
+            <th className="px-3 py-2 font-medium">{t.colKind}</th>
+            <th className="px-3 py-2 font-medium">{t.colSource}</th>
           </tr>
         </thead>
         <tbody>
           {rows
-            .sort((a, b) => a.point.periodEnd.localeCompare(b.point.periodEnd) || a.company.localeCompare(b.company, "zh"))
+            .sort((a, b) => a.point.periodEnd.localeCompare(b.point.periodEnd) || a.company.localeCompare(b.company, locale === "en" ? "en" : "zh"))
             .map((row) => (
               <tr key={`${row.company}-${row.point.periodEnd}-${row.point.kind}`} className="border-t border-line align-top">
                 <td className="px-3 py-2">{row.company}</td>
                 <td className="px-3 py-2">{row.point.fiscalLabel}</td>
                 <td className="px-3 py-2 font-mono text-xs">{row.point.periodEnd}</td>
-                <td className="px-3 py-2 font-mono">{formatValue(row.point.y, row.unit)}</td>
+                <td className="px-3 py-2 font-mono">{formatValue(row.point.y, row.unit, locale)}</td>
                 <td className="px-3 py-2">
                   <KindBadge kind={row.point.kind} />
                 </td>
