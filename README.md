@@ -1,2 +1,90 @@
-# industry-profit-pool
-产业链利润池与资本开支周期研究台
+# 产业链利润池与资本开支周期研究台
+
+Industry Profit Pool & Capex Cycle Lab
+
+只读的半导体产业链研究界面。看材料、器件、整机三层的收入、利润、存货和资本开支，以及一条需求情景。不做筛选，不做回测，不给目标价。
+
+A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
+
+## 运行
+
+需要 Node.js 22+。
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+开发服务器在 [http://127.0.0.1:43123](http://127.0.0.1:43123)。`npm run build` 之后用 `npm run preview` 看静态产物。宿主需要把未知路径回落到 `index.html`。
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+The dev server listens on port 43123. `npm run build` then `npm run preview` serves the static build. The host must fall unknown paths back to `index.html`.
+
+## 界面里有什么
+
+- 产业链：点材料、器件或整机，看收入尺度、利润变化、资本开支节奏和主要风险。箭头只表示产品方向，不编码金额。
+- 时间线：收入、毛利率、存货、资本开支。产能和订单默认是空白。台积电的晶圆出货量要勾选才作为产出代理出现。
+- 需求情景：滑杆使用资料文件里的弹性。零点等于观察值。非零结果都标成情景。
+- 深度报告：`docs/semiconductor-profit-pool-note.md`。
+- 三条判断：库存顺序（2027-04-30）、资本开支拐点（2027-03-31）、毛利率路径（2027-01-31）。核验输入只存在浏览器本地。
+
+The chain map, timeline, scenario slider, report, and three judgments are separate routes. Capacity and orders render as empty states.
+
+## 数据边界
+
+数字在 `public/data/semiconductor.json`。编译日 2026-11-02。来源是公司业绩稿、年报和说明会，不是实时行情。
+
+刻意没有写进去的内容：
+
+- 装机产能、稼动率、订单金额、ASP。
+- 2026 年的实际经营数。它们只出现在待验证判断里。
+- SK 海力士已签约未入账的资本开支承诺。那不是本期资本开支。
+- 三星合并存货和合并毛利率。器件层只用 DS 的销售额和营业利润，而且 DS 含内部销售、没有毛利率。
+- 信越的集团资本开支。其中有 PVC。材料序列只用电子材料分部，且更早年份没有分部资本开支。
+- 苹果的服务毛利。整机利润池只用产品毛利。
+- 东京应化的 2025 年实际，以及任何公司的年度预测。FY2024 数字来自业绩说明的二手整理，用前应核对 tdnet。
+- 把不同财年拧成同一个 12 月。戴尔 FY2025 截至 2025-01-31，默认按自然年落在 2024。
+
+汇率桥写在每个点上。美元公司不用桥。SK 海力士借用三星年报的呈现汇率，东京应化借用 SUMCO 2024 年的平均汇率，鸿海借用台积电营收两种货币列的反推值，信越电子材料借用集团美元列。这些都标成派生或代理。
+
+毛利和营业利润分开加总。样本相加不是市场规模。
+
+The fixture refuses to invent capacity, utilization, orders, or ASP. Mixed fiscal calendars stay visible. Gross profit is never added to operating profit and then called one pool.
+
+## 如何加一家公司或补一个空格
+
+1. 在 `companies` 里加对象。`segment` 只能是 `materials`、`devices`、`systems`。V1 的解析器要求公司总数保持 8 到 12 家；要超过这个范围，先改 `src/lib/parse.ts` 里的这条约束，并在报告里说明为什么不再是「一条链的深样本」。
+2. 每个点都要有 `periodEnd`、`axisYear`、`fiscalYear`、`kind` 和一句来源。`kind` 只能是 `reported`、`derived`、`proxy`。
+3. `axisYear` 填这个财年大部分月份所在的自然年，不要填公司财年编号。财年编号写在 `fiscalYear`。
+4. 可以补上真实的产能点，但 `capacity` 或 `orders` 的每个点仍要有来源。不要用资本开支或出货量顶替。出货量继续放在 `waferShipments`。
+5. 没有美元列时，不要默默乘一个市场汇率。要加 `usdBridge`，并写明汇率是谁披露的。
+6. 不要把预测写成 `reported`。这版资料里没有预测点。
+7. 改完运行 `npm test`。测试会检查产能/订单在当前样本中仍为空、毛利与营业利润没有混加、三条判断的边界，以及报告是否仍包含三则判断。
+
+To extend the fixture, edit the JSON, keep sources on every point, and do not backfill a blank with a proxy unless the proxy is labeled. Re-run `npm test`.
+
+## 三条判断的规则
+
+完整文本在报告和判断页。边界是：
+
+- 库存：SK 海力士 2026 存货 / 14,289,390 − 1，小于戴尔后一年存货 / 前一年存货 − 1。
+- 资本开支：SUMCO 2026 检收额 < 2,149.27 亿日元，且台积电 2026 资本开支 > 40.9 十亿美元。两个条件都要成立。
+- 毛利率：56.1 < 台积电 2026 全年毛利率 < 62.3。上界是 2025 年第四季，不是 2025 全年。
+
+Equal to a bound counts as rejected. A missing filing counts as incomplete, not as a failure of the industry.
+
+## 测试
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+`npm test` 不访问网络。界面数据来自同目录下的 JSON，由浏览器再请求一次 `/data/semiconductor.json`。
