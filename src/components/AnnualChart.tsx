@@ -205,7 +205,7 @@ export function AnnualChart({
             />
             {companyLabel(item.company, locale)}
             <span className="font-mono text-[10px] text-faint">{item.company.ticker}</span>
-            {item.proxySeries ? (locale === "en" ? " · derived or proxy" : " · 含派生或代理") : ""}
+            {item.proxySeries ? ` · ${t.proxySeriesNote}` : ""}
           </span>
         ))}
       </figcaption>

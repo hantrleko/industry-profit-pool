@@ -56,10 +56,7 @@ function ChainDesk({ data }: { data: ChainFile }) {
     <div className="swap-in space-y-6">
       <Fold title={t.foldRead}>
         <p>
-          {locale === "en"
-            ? "Arrows show product direction, from materials to devices to systems. Thickness does not encode an amount."
-            : "箭头是产品从材料到器件再到整机的方向，粗细不编码金额。"}{" "}
-          {data.meta.alignment}
+          {t.mapArrows} {data.meta.alignment}
         </p>
       </Fold>
       <NextStep to="/timeline">{t.nextChain}</NextStep>

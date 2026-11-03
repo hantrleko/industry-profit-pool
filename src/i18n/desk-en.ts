@@ -17,7 +17,7 @@ export const gapsEn: { topic: string; detail: string }[] = [
   {
     topic: "Capacity and utilization",
     detail:
-      "None of the twelve companies has an aligned installed-capacity or utilization series, so capacity stays blank. TSMC's 2024–2025 12-inch equivalent wafer shipments are output. They sit in waferShipments and appear as a proxy only after you check the box.",
+      "None of the twelve companies has an aligned installed-capacity or utilization series, so capacity stays blank. TSMC's 2024 and 2025 12-inch equivalent wafer shipments are output. They sit in waferShipments and appear as a proxy only after you check the box.",
   },
   {
     topic: "Orders",
@@ -137,7 +137,7 @@ export const scenarioEn = {
     materials:
       "Set between two observations: long-term contracts can keep wafer revenue stuck, while SUMCO in 2025 showed profit collapsing with revenue almost unchanged. 0.9 does not fit those two years.",
     devices:
-      "Foundry utilization and memory prices amplify a demand change into gross profit. 1.7 is only there to show the amplification. It is not a regression on 2023–2025.",
+      "Foundry utilization and memory prices amplify a demand change into gross profit. 1.7 is only there to show the amplification. It is not a regression on 2023 to 2025.",
     systems:
       "Percentage changes in systems-hardware gross profit are usually smaller than in devices. Dell's inventory and the AI-server ramp sit on top of each other. That history was not used to estimate the elasticity.",
   },
