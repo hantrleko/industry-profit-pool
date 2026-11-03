@@ -44,6 +44,7 @@ export function DeskExport({
       compareRight,
       memo,
       exportedAt: new Date().toISOString(),
+      shareUrl: typeof window === "undefined" ? undefined : window.location.href,
     })
     const filename = exportFilename(kind, DESK_VERSION_LABEL, doc.compiledAt)
     if (kind === "json") {

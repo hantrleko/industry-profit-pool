@@ -6,24 +6,20 @@ import { ScenarioCompare } from "../components/ScenarioCompare.tsx"
 import { Gate } from "../components/States.tsx"
 import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
-import {
-  applicationScenario,
-  buildHeadline,
-  slotMessageKey,
-  type ApplicationScenarioId,
-  type CompareSlot,
-} from "../lib/application.ts"
+import { buildHeadline, slotMessageKey, type ApplicationScenarioId, type CompareSlot } from "../lib/application.ts"
 import { suggestedMemo } from "../lib/export-desk.ts"
-import { clampShock } from "../lib/scenario.ts"
+import { applySharedShock, loadSharedPack, patchShare } from "../lib/share.ts"
 import type { ChainFile } from "../lib/types.ts"
+import { useShare } from "../lib/use-share.ts"
 
 function ScenarioDesk({ data }: { data: ChainFile }) {
   const { locale } = useLocale()
   const t = useT()
-  const [shock, setShock] = useState(0)
-  const [loadedId, setLoadedId] = useState<ApplicationScenarioId | null>(null)
-  const [compareLeft, setCompareLeft] = useState<CompareSlot>("mid-cycle")
-  const [compareRight, setCompareRight] = useState<CompareSlot>("late-capacity")
+  const share = useShare()
+  const shock = share.shock
+  const loadedId = share.pack
+  const compareLeft = share.compareLeft
+  const compareRight = share.compareRight
   const [memoDraft, setMemoDraft] = useState<string | null>(null)
   const [live, setLive] = useState("")
 
@@ -40,17 +36,11 @@ function ScenarioDesk({ data }: { data: ChainFile }) {
   const memo = memoDraft ?? suggestion
 
   const applyShock = (next: number) => {
-    const clamped = clampShock(data.scenario, next)
-    setShock(clamped)
-    setLoadedId((current) => {
-      if (!current) return null
-      return applicationScenario(current).shockPct === clamped ? current : null
-    })
+    applySharedShock(data.scenario, next)
   }
 
   const load = (id: ApplicationScenarioId) => {
-    setLoadedId(id)
-    setShock(clampShock(data.scenario, applicationScenario(id).shockPct))
+    loadSharedPack(data.scenario, id)
     setLive(fill(t.packLoaded, { name: t[slotMessageKey(id)] }))
   }
 
@@ -63,8 +53,8 @@ function ScenarioDesk({ data }: { data: ChainFile }) {
         shock={shock}
         left={compareLeft}
         right={compareRight}
-        onLeft={setCompareLeft}
-        onRight={setCompareRight}
+        onLeft={(slot: CompareSlot) => patchShare({ compareLeft: slot })}
+        onRight={(slot: CompareSlot) => patchShare({ compareRight: slot })}
       />
       <DeskExport
         data={data}

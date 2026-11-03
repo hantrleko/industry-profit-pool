@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 import { messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
+import { useShareHash } from "../lib/use-share.ts"
 import { poolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
@@ -9,7 +10,7 @@ import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { htmlLang } from "../lib/locale.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
-import { Fold } from "./Fold.tsx"
+import { Fold, MethodNote } from "./Fold.tsx"
 import { IndexMeter, ShockMeter } from "./Viz.tsx"
 import { NextStep } from "./States.tsx"
 
@@ -40,6 +41,7 @@ export function ScenarioBoard({
   const rows = data.companies.map(poolRow)
   const { locale } = useLocale()
   const t = useT()
+  const hash = useShareHash()
 
   return (
     <section className="swap-in space-y-4" aria-labelledby="scenario-heading">
@@ -100,11 +102,11 @@ export function ScenarioBoard({
           </p>
         ) : null}
       </div>
-      <Fold title={t.foldScenarioNotes}>
+      <MethodNote id="scenario-notes" title={t.foldScenarioNotes} conclusion={t.concludeScenario}>
         <p className="text-paper">{t.scenarioCallout}</p>
         <p>{scenario.disclaimer}</p>
         <p className="font-mono text-xs">{t.scenarioFormula}</p>
-      </Fold>
+      </MethodNote>
       <div className="grid gap-3 md:grid-cols-3">
         {ORDER.map((id) => {
           const segment = data.segments.find((item) => item.id === id)
@@ -140,7 +142,7 @@ export function ScenarioBoard({
         })}
       </div>
       {detail ? (
-        <Fold title={t.foldElasticities}>
+        <MethodNote id="elastic" title={t.foldElasticities} conclusion={t.concludeElastic}>
           {ORDER.map((id) => {
             const spec = scenario.segments[id]
             const named = data.segments.find((item) => item.id === id)
@@ -151,10 +153,10 @@ export function ScenarioBoard({
               </p>
             )
           })}
-        </Fold>
+        </MethodNote>
       ) : null}
       {detail ? (
-        <Fold title={t.foldScenarioRows}>
+        <Fold id="scenario-rows" title={t.foldScenarioRows}>
         <div className="table-frame chart-scroll">
           <p className="px-3 pt-2 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
           <table className="data-table min-w-[720px]">
@@ -194,7 +196,7 @@ export function ScenarioBoard({
       ) : (
         <p className="text-sm text-muted">
           {t.scenarioHintBefore}{" "}
-          <Link to="/scenario" className="text-copper underline">
+          <Link to={{ pathname: "/scenario", hash }} className="text-copper underline">
             {t.scenarioHintLink}
           </Link>{" "}
           {t.scenarioHintAfter}

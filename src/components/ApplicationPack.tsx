@@ -6,7 +6,7 @@ import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatIndex, formatPct } from "../lib/format.ts"
 import { nextTab } from "../lib/tabs.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
-import { Fold } from "./Fold.tsx"
+import { MethodNote } from "./Fold.tsx"
 import { IndexMeter } from "./Viz.tsx"
 
 const COPY = {
@@ -95,14 +95,14 @@ export function ApplicationPack({
           )
         })}
       </div>
-      <Fold title={t.foldPack}>
+      <MethodNote id="pack" title={t.foldPack} conclusion={t.concludePack}>
         {APPLICATION_SCENARIOS.map((spec) => (
           <p key={spec.id}>
             <span className="text-paper">{t[COPY[spec.id].name]}. </span>
             {t[COPY[spec.id].note]}
           </p>
         ))}
-      </Fold>
+      </MethodNote>
     </section>
   )
 }

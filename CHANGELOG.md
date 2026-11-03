@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.0
+
+A link can bring the same desk back, and a method note leads with one sentence. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, scoring, the teaching fixtures, the compare, and the browser download stay.
+
+- The address keeps the language, the chain layer, the timeline metric and layer, the demand shock, the teaching fixture, the compare columns, the log scale, and which notes are open. Refresh and a shared link restore that desk. The fragment does not open the welcome guide.
+- Each method note shows one sentence first. The formula, the assumptions, and the longer note sit behind 展开细节 / Show details. The old wording is still there.
+- The welcome text changed, so it shows once more. Dismissing it stores `ippl-onboard-1.8.0`. Replay guide still opens it. The version chip reads 1.8.0. JSON from the desk says `"live": false`.
+
+链接可以带回同一张台，方法说明先给一句结论。资料编译日仍是 2026-11-02。弹性、空白序列、判断边界、计分、教学夹具、对照和浏览器下载都还在。
+
+- 地址记下语言、产业链的层、时间线的指标和层、需求冲击、教学夹具、对照的两列、对数刻度，以及打开了哪些说明。刷新和转发都能回到这张台。地址不会把初次指引打开。
+- 每条方法说明先露出一句结论。公式、假设和更长的说明放在「展开细节」后面。原来的文字还在。
+- 欢迎文字改过，所以会再出现一次。关掉后记在 `ippl-onboard-1.8.0`。重新指引仍能打开。版本是 1.8.0。下载的 JSON 写着 `"live": false`。
+
 ## 1.7.0
 
 On-screen copy, in Chinese and English. Methods, charts, folds, scenario packs, compare, and the browser download are unchanged. The fixture date is still 2026-11-02.

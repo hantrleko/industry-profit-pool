@@ -81,7 +81,13 @@ describe("language switch", () => {
     expect(chrome).not.toContain("Market Pulse")
     expect(chrome.toLowerCase()).not.toContain("portal")
     expect(chrome).not.toContain("门户")
-    expect(DESK_VERSION).toBe("V1.7")
+    expect(DESK_VERSION).toBe("V1.8")
+    expect(messages.zh.showDetails).toBe("展开细节")
+    expect(messages.en.showDetails).toBe("Show details")
+    expect(messages.zh.concludeElastic).toContain("1.7")
+    expect(messages.en.concludeElastic).toContain("1.7")
+    expect(messages.zh.concludeElastic).toContain("0.45")
+    expect(messages.en.welcomeStep1).toContain("address")
   })
 
   it("translates the desk without moving companies, points, or blank series", () => {

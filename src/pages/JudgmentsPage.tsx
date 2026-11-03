@@ -1,9 +1,10 @@
 import { useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
-import { Fold } from "../components/Fold.tsx"
+import { Fold, MethodNote } from "../components/Fold.tsx"
 import { Gate, NextStep } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, parseNumeric } from "../lib/format.ts"
+import { ruleLead } from "../lib/lead.ts"
 import {
   clearJudgmentInputs,
   judgmentInputs,
@@ -30,10 +31,10 @@ function JudgmentDesk({ data }: { data: ChainFile }) {
         <p className="section-lede">{fill(t.judgmentsLede, { date: data.meta.compiledAt })}</p>
         <NextStep to="/">{t.nextJudgments}</NextStep>
       </div>
-      <Fold title={t.howVerdict}>
+      <MethodNote id="verdict" title={t.howVerdict} conclusion={t.concludeVerdict}>
         <p>{t.howVerdictBody}</p>
         <p>{t.judgmentsMore}</p>
-      </Fold>
+      </MethodNote>
       <div className="space-y-4">
         {data.judgments.map((judgment) => (
           <JudgmentCard key={judgment.id} spec={judgment} compiledAt={data.meta.compiledAt} />
@@ -140,7 +141,7 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
       </p>
       <p className="mt-3 text-sm text-paper">{spec.claim}</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Fold title={t.foldRule}>
+        <MethodNote id={`rule-${spec.id}`} title={t.foldRule} conclusion={ruleLead(spec.rule)}>
           <p className="kicker">{t.sealedRule}</p>
           <h4 className="mt-3 text-sm text-copper">{t.ruleHeading}</h4>
           <p className="mt-2">{spec.rule}</p>
@@ -156,7 +157,7 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </Fold>
+        </MethodNote>
         <form onSubmit={onSubmit} onKeyDown={onKeyDown} className={cn("sheet", dirty && "sheet-dirty")}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm text-copper">{t.localSheet}</h4>
@@ -232,7 +233,7 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
               {t.clearSheet}
             </button>
           </div>
-          <Fold title={t.foldKeys}>
+          <Fold id={`keys-${spec.id}`} title={t.foldKeys}>
             <p>{t.sheetKeys}</p>
           </Fold>
         </form>

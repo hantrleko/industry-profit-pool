@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale } from "../i18n/use-t.ts"
 import { htmlLang, type Locale } from "../lib/locale.ts"
+import { useShareHash } from "../lib/use-share.ts"
 
 const STEPS = ["welcomeStep1", "welcomeStep2", "welcomeStep3"] as const
 
@@ -28,6 +29,7 @@ export function WelcomePanel({
   const secondary = messages[secondaryLocale]
   const primaryLang = htmlLang(locale)
   const secondaryLang = htmlLang(secondaryLocale)
+  const hash = useShareHash()
 
   useEffect(() => {
     if (!open) return
@@ -93,7 +95,7 @@ export function WelcomePanel({
           <ul className="welcome-path">
             {PATH.map((item) => (
               <li key={item.to}>
-                <Link to={item.to}>
+                <Link to={{ pathname: item.to, hash }}>
                   <span lang={primaryLang}>{primary[item.key]}</span>
                   <span className="font-mono text-[10px] tracking-wider text-faint" lang={secondaryLang}>
                     {secondary[item.key]}

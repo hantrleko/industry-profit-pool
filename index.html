@@ -10,7 +10,10 @@
     />
     <script>
       try {
-        if (localStorage.getItem("ippl-lang") === "en") document.documentElement.lang = "en"
+        var hash = location.hash || ""
+        var match = /(?:^#|&)l=(en|zh)(?:&|$)/.exec(hash)
+        if (match) document.documentElement.lang = match[1] === "en" ? "en" : "zh-CN"
+        else if (localStorage.getItem("ippl-lang") === "en") document.documentElement.lang = "en"
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

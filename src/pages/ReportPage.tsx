@@ -4,11 +4,21 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import reportEn from "../../docs/semiconductor-profit-pool-note.en.md?raw"
 import reportZh from "../../docs/semiconductor-profit-pool-note.md?raw"
-import { Fold } from "../components/Fold.tsx"
+import { MethodNote } from "../components/Fold.tsx"
 import { LoadError, NextStep } from "../components/States.tsx"
 import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
+import { useShareHash } from "../lib/use-share.ts"
 import { useChain } from "../lib/use-chain.ts"
+
+const REPORT_FOLDS = [
+  { id: "rep-sample", lead: "concludeReportSample" },
+  { id: "rep-profit", lead: "concludeReportProfit" },
+  { id: "rep-capex", lead: "concludeReportCapex" },
+  { id: "rep-blank", lead: "concludeReportBlank" },
+  { id: "rep-rules", lead: "concludeReportRules" },
+  { id: "rep-stop", lead: "concludeReportStop" },
+] as const
 
 function splitNote(markdown: string): { intro: string; sections: Array<{ title: string; body: string }> } {
   const parts = markdown.split(/\n(?=## )/)
@@ -26,6 +36,7 @@ export function ReportPage() {
   const state = useChain()
   const { locale } = useLocale()
   const t = useT()
+  const hash = useShareHash()
   const report = locale === "en" ? reportEn : reportZh
   const note = splitNote(report)
   return (
@@ -37,10 +48,10 @@ export function ReportPage() {
       </p>
       <NextStep to="/">{t.nextReport}</NextStep>
       <p className="no-print flex flex-wrap gap-3 text-sm">
-        <Link to="/judgments" className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
+        <Link to={{ pathname: "/judgments", hash }} className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
           {t.openJudgments}
         </Link>
-        <Link to="/timeline" className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
+        <Link to={{ pathname: "/timeline", hash }} className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
           {t.openTimeline}
         </Link>
       </p>
@@ -49,15 +60,20 @@ export function ReportPage() {
           {note.intro}
         </ReactMarkdown>
         <div className="space-y-2">
-          {note.sections.map((section) => (
-            <Fold key={section.title} title={section.title}>
-              <div className="prose-desk space-y-3 text-[17px] leading-7">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                  {section.body}
-                </ReactMarkdown>
-              </div>
-            </Fold>
-          ))}
+          {note.sections.map((section, index) => {
+            const known = REPORT_FOLDS[index]
+            const id = known?.id ?? `rep-${index}`
+            const conclusion = known ? t[known.lead] : section.title
+            return (
+              <MethodNote key={id} id={id} title={section.title} conclusion={conclusion}>
+                <div className="prose-desk space-y-3 text-[17px] leading-7">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                    {section.body}
+                  </ReactMarkdown>
+                </div>
+              </MethodNote>
+            )
+          })}
         </div>
       </article>
     </div>
