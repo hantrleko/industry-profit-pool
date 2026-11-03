@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0
+
+Chrome for the Eugene Finance research desks, and a first-visit guide. The fixture date is still 2026-11-02. Methods, blank series, judgment bounds, and scoring are unchanged.
+
+- The header kicker is Eugene Finance · Research Desk / Eugene Finance · 研究台. This desk’s title stays. A 1.4.0 chip sits on that line.
+- The footer names the family, this desk, MIT, the offline fixture, and the Pages URL, in both languages.
+- The document title is the page, the desk name, then Eugene Finance.
+- The first visit opens a guide with three short steps: what the desk is for, the path from chain to timeline to judgments, and the offline fixture. Dismissing it stores `ippl-onboard-v14`. 重新指引 / Replay guide opens it again. Escape dismisses it while focus is in the panel. The rest of the page stays usable.
+- Empty and first-use lines point at the next useful page. The sticky offline chip, skip link, print rules, and the test-then-lint Pages workflow stay.
+
+页眉页脚并入 Eugene Finance 研究台，并加上第一次来访的指引。资料编译日仍是 2026-11-02。研究方法、空白序列、判断边界和计分都没有改。
+
+- 页眉眉题是 Eugene Finance · 研究台 / Eugene Finance · Research Desk。这张台自己的名字还在。品牌行旁是 1.4.0。
+- 页脚用两种语言写产品族、这张台、MIT、离线资料和 Pages 地址。
+- 文档标题是页面、台名，然后 Eugene Finance。
+- 第一次打开会看到三步指引：这张台是做什么的、从产业链到时间线再到三条判断、数字是离线资料。关掉后记在 `ippl-onboard-v14`。重新指引可以再打开。焦点在指引里时，Esc 会收起它。页面其余部分仍可操作。
+- 空白和初次使用的句子指向下一步。置顶的离线说明、跳过链接、打印样式，以及先测试再 lint 的 Pages 工作流都还在。
+
 ## 1.3.0
 
 Visual and interaction polish on the V1.2 desk. The fixture date is still 2026-11-02. Methods, blank series, and the three judgment bounds are unchanged.

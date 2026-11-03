@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Link } from "react-router-dom"
 import { localizeChain } from "../i18n/localize.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, kindLabel } from "../lib/format.ts"
@@ -69,5 +70,25 @@ export function Callout({ title, children }: { title: string; children: ReactNod
       <p className="kicker">{title}</p>
       <div className="mt-1.5 space-y-1 text-paper/90">{children}</div>
     </aside>
+  )
+}
+
+export function NextStep({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <p className="next-step no-print">
+      <Link to={to}>{children}</Link>
+    </p>
+  )
+}
+
+export function ChainCue({ lead }: { lead: string }) {
+  const t = useT()
+  const { locale } = useLocale()
+  return (
+    <p className="next-step no-print mt-2">
+      {lead}
+      <Link to="/">{t.navChain}</Link>
+      {locale === "en" ? "." : "。"}
+    </p>
   )
 }

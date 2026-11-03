@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { chainDataUrl, DESK_VERSION, PAGES_BASE, PAGES_HOME } from "./site.ts"
+import { chainDataUrl, DESK_VERSION, DESK_VERSION_LABEL, FAMILY_NAME, PAGES_BASE, PAGES_HOME } from "./site.ts"
 
 describe("pages deploy contract", () => {
   it("builds the fixture url from the vite base", () => {
@@ -41,8 +41,21 @@ describe("pages deploy contract", () => {
     expect(pkg.name).toBe("industry-profit-pool")
     expect(pkg.homepage).toBe(PAGES_HOME)
     expect(pkg.license).toBe("MIT")
-    expect(pkg.version).toBe("1.3.0")
-    expect(DESK_VERSION).toBe("V1.3")
+    expect(pkg.version).toBe("1.4.0")
+    expect(DESK_VERSION).toBe("V1.4")
+    expect(DESK_VERSION_LABEL).toBe("1.4.0")
+    expect(DESK_VERSION_LABEL).toBe(pkg.version)
+    expect(FAMILY_NAME).toBe("Eugene Finance")
+    const shell = readFileSync("src/components/Shell.tsx", "utf8")
+    expect(shell).toContain("FAMILY_NAME")
+    expect(shell).toContain("DESK_VERSION_LABEL")
+    expect(shell).toContain("PAGES_HOME")
+    expect(shell).toContain("ONBOARD_STORAGE_KEY")
+    const html = readFileSync("index.html", "utf8")
+    expect(html).toContain("Eugene Finance")
+    expect(html).not.toContain("EF LAB")
+    expect(html).not.toContain("QuantLab")
+    expect(html).not.toContain("Market Pulse")
     expect(readFileSync("LICENSE", "utf8")).toContain("MIT License")
     expect(readFileSync("LICENSE", "utf8")).toContain("Han Yuchen")
   })
