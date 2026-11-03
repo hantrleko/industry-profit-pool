@@ -5,6 +5,8 @@ import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel } from "../lib/labels.ts"
 import { htmlLang } from "../lib/locale.ts"
 import type { ChainFile } from "../lib/types.ts"
+import { Fold } from "./Fold.tsx"
+import { IndexLanes, ShockMeter } from "./Viz.tsx"
 
 const OPTIONS: CompareSlot[] = ["mid-cycle", "late-capacity", "slider"]
 
@@ -180,6 +182,53 @@ export function ScenarioCompare({
         </label>
       </div>
       {sameShock ? <p className="text-sm text-copper">{t.compareSame}</p> : null}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <article className="panel p-4">
+          <p className="meter-name">{leftName}</p>
+          <p className="shock-readout mt-2">{formatPct(leftHeadline.shockPct / 100, locale)}</p>
+          <div className="mt-3">
+            <ShockMeter shockPct={leftHeadline.shockPct} label={`${leftName} ${formatPct(leftHeadline.shockPct / 100, locale)}`} />
+          </div>
+        </article>
+        <article className="panel p-4">
+          <p className="meter-name">{rightName}</p>
+          <p className="shock-readout mt-2">{formatPct(rightHeadline.shockPct / 100, locale)}</p>
+          <div className="mt-3">
+            <ShockMeter shockPct={rightHeadline.shockPct} label={`${rightName} ${formatPct(rightHeadline.shockPct / 100, locale)}`} />
+          </div>
+        </article>
+      </div>
+      <IndexLanes
+        leftName={leftName}
+        rightName={rightName}
+        rows={[
+          {
+            key: "materials",
+            label: t.segMaterials,
+            left: leftHeadline.indexes.materials,
+            right: rightHeadline.indexes.materials,
+            leftText: formatIndex(leftHeadline.indexes.materials, locale),
+            rightText: formatIndex(rightHeadline.indexes.materials, locale),
+          },
+          {
+            key: "devices",
+            label: t.segDevices,
+            left: leftHeadline.indexes.devices,
+            right: rightHeadline.indexes.devices,
+            leftText: formatIndex(leftHeadline.indexes.devices, locale),
+            rightText: formatIndex(rightHeadline.indexes.devices, locale),
+          },
+          {
+            key: "systems",
+            label: t.segSystems,
+            left: leftHeadline.indexes.systems,
+            right: rightHeadline.indexes.systems,
+            leftText: formatIndex(leftHeadline.indexes.systems, locale),
+            rightText: formatIndex(rightHeadline.indexes.systems, locale),
+          },
+        ]}
+      />
+      <Fold title={t.foldCompare}>
       <div className="table-frame chart-scroll">
         <p className="px-3 pt-2 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
         <table className="data-table min-w-[640px]">
@@ -208,6 +257,7 @@ export function ScenarioCompare({
           </tbody>
         </table>
       </div>
+      </Fold>
     </section>
   )
 }

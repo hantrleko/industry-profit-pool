@@ -4,16 +4,30 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import reportEn from "../../docs/semiconductor-profit-pool-note.en.md?raw"
 import reportZh from "../../docs/semiconductor-profit-pool-note.md?raw"
+import { Fold } from "../components/Fold.tsx"
 import { LoadError, NextStep } from "../components/States.tsx"
 import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { useChain } from "../lib/use-chain.ts"
+
+function splitNote(markdown: string): { intro: string; sections: Array<{ title: string; body: string }> } {
+  const parts = markdown.split(/\n(?=## )/)
+  const intro = parts[0] ?? ""
+  const sections = parts.slice(1).map((part) => {
+    const breakAt = part.indexOf("\n")
+    const heading = (breakAt === -1 ? part : part.slice(0, breakAt)).replace(/^##\s+/, "").trim()
+    const body = breakAt === -1 ? "" : part.slice(breakAt + 1)
+    return { title: heading, body }
+  })
+  return { intro, sections }
+}
 
 export function ReportPage() {
   const state = useChain()
   const { locale } = useLocale()
   const t = useT()
   const report = locale === "en" ? reportEn : reportZh
+  const note = splitNote(report)
   return (
     <div className="swap-in space-y-4">
       {state.status === "error" ? <LoadError message={state.message} onRetry={state.retry} /> : null}
@@ -32,8 +46,19 @@ export function ReportPage() {
       </p>
       <article className="prose-desk space-y-3 text-[17px] leading-7">
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-          {report}
+          {note.intro}
         </ReactMarkdown>
+        <div className="space-y-2">
+          {note.sections.map((section) => (
+            <Fold key={section.title} title={section.title}>
+              <div className="prose-desk space-y-3 text-[17px] leading-7">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                  {section.body}
+                </ReactMarkdown>
+              </div>
+            </Fold>
+          ))}
+        </div>
       </article>
     </div>
   )

@@ -1,4 +1,4 @@
-export const ONBOARD_STORAGE_KEY = "ippl-onboard-v14"
+export const ONBOARD_STORAGE_KEY = "ippl-onboard-1.6.0"
 
 const DISMISSED = "1"
 

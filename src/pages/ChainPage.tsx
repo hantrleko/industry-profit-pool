@@ -1,15 +1,17 @@
 import { Fragment, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { Fold } from "../components/Fold.tsx"
 import { PoolBars } from "../components/PoolBars.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
-import { Callout, Gate, KindBadge, NextStep } from "../components/States.tsx"
+import { Gate, KindBadge, NextStep } from "../components/States.tsx"
+import { DeltaBar, ShareBar, Sparkline } from "../components/Viz.tsx"
 import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
-import { latestPoint, metricOf, poolRow, toUsd, yoyRatio } from "../lib/analytics.ts"
+import { latestPoint, metricOf, poolRow, sortedPoints, toUsd, yoyRatio } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { nextTab } from "../lib/tabs.ts"
-import type { Company, Segment, SegmentId } from "../lib/types.ts"
+import type { ChainFile, Company, Segment, SegmentId } from "../lib/types.ts"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
 
@@ -21,13 +23,26 @@ export function ChainPage() {
   )
 }
 
-function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"] }) {
+function layerRevenueUsd(data: ChainFile, id: SegmentId): number {
+  return data.companies
+    .filter((company) => company.segment === id)
+    .reduce((total, company) => {
+      const metric = metricOf(company, "revenue")
+      const point = latestPoint(company, "revenue")
+      const usd = point && metric ? toUsd(point, metric.unit) : null
+      return total + (usd?.usdMillion ?? 0)
+    }, 0)
+}
+
+function ChainDesk({ data }: { data: ChainFile }) {
   const [segmentId, setSegmentId] = useState<SegmentId>("devices")
   const segment = data.segments.find((item) => item.id === segmentId) ?? data.segments[0]
   const companies = data.companies.filter((company) => company.segment === segmentId)
   const rows = data.companies.map(poolRow)
   const { locale } = useLocale()
   const t = useT()
+  const revenueByLayer = ORDER.map((id) => layerRevenueUsd(data, id))
+  const revenueMax = Math.max(...revenueByLayer, 1)
   if (!segment) return null
   const onChainKey = (event: KeyboardEvent<HTMLButtonElement>, id: SegmentId) => {
     const next = nextTab(ORDER, id, event.key)
@@ -38,15 +53,15 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
   }
 
   return (
-    <div className="swap-in space-y-8">
-      <Callout title={t.howToRead}>
+    <div className="swap-in space-y-6">
+      <Fold title={t.foldRead}>
         <p>
           {locale === "en"
-            ? "The arrows are the product direction, from materials to devices to systems. Thickness does not encode an amount. Amounts appear only as figures."
-            : "箭头是产品从材料到器件再到整机的方向，粗细不编码金额。金额只出现在数字里。"}{" "}
+            ? "Arrows show product direction, from materials to devices to systems. Thickness does not encode an amount."
+            : "箭头是产品从材料到器件再到整机的方向，粗细不编码金额。"}{" "}
           {data.meta.alignment}
         </p>
-      </Callout>
+      </Fold>
       <NextStep to="/timeline">{t.nextChain}</NextStep>
       <p className="text-xs text-faint lg:hidden">{t.chartScrollHint}</p>
       <div
@@ -57,6 +72,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
         {ORDER.map((id, index) => {
           const item = data.segments.find((segmentItem) => segmentItem.id === id)
           const names = data.companies.filter((company) => company.segment === id)
+          const revenueUsd = revenueByLayer[index] ?? 0
           if (!item) return null
           return (
             <Fragment key={id}>
@@ -80,15 +96,15 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
               >
                 <p className="font-mono text-[11px] tracking-widest text-faint">{segmentKicker(item, locale)}</p>
                 <h2 className="card-title">{segmentLabel(item, locale)}</h2>
-                <p className="mt-2 text-sm text-muted">{item.summary}</p>
-                <ul className="mt-3 space-y-1 text-sm">
-                  {names.map((company) => (
-                    <li key={company.id}>
-                      {companyLabel(company, locale)}
-                      <span className="ml-2 font-mono text-xs text-faint">{company.ticker}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-2 truncate font-mono text-[11px] text-faint">{names.map((company) => company.ticker).join(" · ")}</p>
+                <p className="mt-1 font-mono text-sm text-paper">{revenueUsd > 0 ? formatUsdMillion(revenueUsd, locale) : "—"}</p>
+                <div className="chain-meter">
+                  <ShareBar
+                    pct={(revenueUsd / revenueMax) * 100}
+                    color={SEGMENT_COLOR[id]}
+                    label={`${segmentLabel(item, locale)} ${revenueUsd > 0 ? formatUsdMillion(revenueUsd, locale) : t.sampleSumNone}`}
+                  />
+                </div>
               </button>
             </Fragment>
           )
@@ -97,21 +113,22 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
       <SegmentDetail segment={segment} companies={companies} />
       <PoolBars rows={rows} highlight={segmentId} />
       <ScenarioBoard data={data} highlight={segmentId} detail={false} />
-      <CompanyTable companies={companies} />
-      <section>
-        <h2 className="section-title">{t.leftBlank}</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
+      <Fold title={t.companiesInLayer}>
+        <CompanyTable companies={companies} />
+      </Fold>
+      <Fold title={t.leftBlank}>
+        <div className="grid gap-3 md:grid-cols-2">
           {data.gaps.map((gap) => (
-            <article key={gap.topic} className="panel p-4">
-              <h3 className="font-medium">{gap.topic}</h3>
-              <p className="mt-1 text-sm text-muted">{gap.detail}</p>
+            <article key={gap.topic}>
+              <h3 className="font-medium text-paper">{gap.topic}</h3>
+              <p className="mt-1">{gap.detail}</p>
             </article>
           ))}
         </div>
-        <p className="mt-3 text-sm text-faint">
+        <p className="mt-3">
           {t.notInV1}: {data.meta.notInScope.join(locale === "en" ? "; " : "；")}.
         </p>
-      </section>
+      </Fold>
     </div>
   )
 }
@@ -119,6 +136,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
 function SegmentDetail({ segment, companies }: { segment: Segment; companies: Company[] }) {
   const { locale } = useLocale()
   const t = useT()
+  const color = SEGMENT_COLOR[segment.id]
   const revenue = companies.map((company) => {
     const metric = metricOf(company, "revenue")
     const point = latestPoint(company, "revenue")
@@ -126,79 +144,121 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
   })
   const convertible = revenue.filter((item) => item.usd)
   const revenueSum = convertible.reduce((total, item) => total + (item.usd?.usdMillion ?? 0), 0)
+  const revenueMax = Math.max(...revenue.map((item) => item.usd?.usdMillion ?? 0), 1)
 
   return (
     <section id="segment-panel" role="tabpanel" aria-labelledby={`chain-tab-${segment.id}`} key={segment.id} className="swap-in space-y-4">
-      <h2 className="section-title">
-        {segmentLabel(segment, locale)}
-      </h2>
+      <h2 className="section-title">{segmentLabel(segment, locale)}</h2>
       <div className="grid gap-3 lg:grid-cols-2">
         <article className="panel p-4">
           <h3 className="kicker">{t.revenueScale}</h3>
-          <ul className="mt-3 space-y-2 text-sm">
-            {revenue.map((item) => (
-              <li key={item.company.id}>
-                <span className="text-paper">{companyLabel(item.company, locale)}</span>
-                <span className="ml-2 font-mono text-xs text-faint">{item.point?.fiscalLabel ?? t.none}</span>
-                <span className="mt-0.5 block text-muted">
-                  {item.point && item.metric ? formatValue(item.point.value, item.metric.unit, locale) : "—"}
-                  {item.usd && item.metric?.unit !== "usd_m" ? ` · ${formatUsdMillion(item.usd.usdMillion, locale)}` : ""}
-                  {item.usd && item.usd.fxKind === "proxy" ? ` · ${t.fxProxy}` : ""}
-                  {item.usd && item.usd.fxKind === "derived" ? ` · ${t.fxDerived}` : ""}
-                </span>
-                {item.company.windowNote ? <span className="block text-xs text-clay">{item.company.windowNote}</span> : null}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-muted">
-            {convertible.length > 0
-              ? fill(t.sampleSum, { amount: formatUsdMillion(revenueSum, locale) })
-              : t.sampleSumNone}
-            {convertible.length !== revenue.length ? ` ${t.noBridgeExcluded}` : ""}
-          </p>
-        </article>
-        <article className="panel p-4">
-          <h3 className="kicker">{t.profitChange}</h3>
-          <div className="mt-3 space-y-2 text-sm text-muted">
-            {segment.profitChange.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          <ul className="mt-3 space-y-1 text-sm">
-            {companies.map((company) => {
-              const change = yoyRatio(company, company.poolBasis)
-              if (!change) return null
+          <ul className="meter-list mt-3">
+            {revenue.map((item) => {
+              const amount = item.point && item.metric ? formatValue(item.point.value, item.metric.unit, locale) : "—"
+              const usd = item.usd?.usdMillion
+              const fx = item.usd?.fxKind === "proxy" ? t.fxProxy : item.usd?.fxKind === "derived" ? t.fxDerived : ""
               return (
-                <li key={company.id} className="text-paper">
-                  {companyLabel(company, locale)} {company.poolBasis === "grossProfit" ? t.grossProfit : t.operatingProfit}{" "}
-                  <span className="font-mono">{formatPct(change.ratio, locale)}</span>
-                  <span className="ml-2 text-xs text-faint">
-                    {change.from.fiscalLabel} → {change.to.fiscalLabel}
+                <li key={item.company.id} className="meter-row">
+                  <span className="meter-name">
+                    {companyLabel(item.company, locale)}
+                    {item.company.windowNote ? (
+                      <span className="ml-1 text-clay" title={item.company.windowNote}>
+                        *
+                      </span>
+                    ) : null}
                   </span>
+                  <span className="meter-fig font-mono">
+                    {usd != null ? formatUsdMillion(usd, locale) : amount}
+                    <span className="text-faint">{item.point?.fiscalLabel ?? t.none}</span>
+                    {fx ? <span className="text-faint">{fx}</span> : null}
+                  </span>
+                  <ShareBar
+                    pct={usd != null ? (usd / revenueMax) * 100 : 0}
+                    color={color}
+                    label={`${companyLabel(item.company, locale)} ${usd != null ? formatUsdMillion(usd, locale) : amount}`}
+                  />
                 </li>
               )
             })}
           </ul>
         </article>
         <article className="panel p-4">
-          <h3 className="kicker">{t.capacityRhythm}</h3>
-          <div className="mt-3 space-y-2 text-sm text-muted">
-            {segment.capacityRhythm.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+          <h3 className="kicker">{t.profitChange}</h3>
+          <ul className="meter-list mt-3">
+            {companies.map((company) => {
+              const change = yoyRatio(company, company.poolBasis)
+              const metric = metricOf(company, company.poolBasis)
+              const values = sortedPoints(metric).map((point) => point.value)
+              const basis = company.poolBasis === "grossProfit" ? t.grossProfit : t.operatingProfit
+              const label = `${companyLabel(company, locale)} ${basis}`
+              return (
+                <li key={company.id} className="meter-row">
+                  <span className="meter-name">{label}</span>
+                  <span className="meter-fig">
+                    <Sparkline values={values} color={color} label={label} />
+                    <span className="font-mono">{change ? formatPct(change.ratio, locale) : "—"}</span>
+                  </span>
+                  {change ? <DeltaBar ratio={change.ratio} label={`${label} ${formatPct(change.ratio, locale)}`} /> : null}
+                </li>
+              )
+            })}
+          </ul>
+        </article>
+        <article className="panel p-4 lg:col-span-2">
+          <h3 className="kicker">{t.metricCapex}</h3>
+          <ul className="meter-list mt-3">
+            {companies.map((company) => {
+              const metric = metricOf(company, "capex")
+              const point = latestPoint(company, "capex")
+              const values = sortedPoints(metric).map((item) => item.value)
+              const change = yoyRatio(company, "capex")
+              const name = companyLabel(company, locale)
+              const amount = point && metric ? formatValue(point.value, metric.unit, locale) : "—"
+              return (
+                <li key={company.id} className="meter-row">
+                  <span className="meter-name">{name}</span>
+                  <span className="meter-fig">
+                    <Sparkline values={values} color={color} label={`${name} ${t.metricCapex}`} />
+                    <span className="font-mono">{amount}</span>
+                    {change ? <span className="font-mono text-faint">{formatPct(change.ratio, locale)}</span> : null}
+                  </span>
+                  {change ? <DeltaBar ratio={change.ratio} label={`${name} ${t.metricCapex} ${formatPct(change.ratio, locale)}`} /> : null}
+                </li>
+              )
+            })}
+          </ul>
           <p className="mt-3 text-xs text-faint">{t.capexPaceNote}</p>
         </article>
-        <article className="panel p-4">
-          <h3 className="kicker">{t.mainRisks}</h3>
-          <ul className="mt-3 list-disc space-y-2 pl-4 text-sm text-muted">
-            {segment.risks.map((risk) => (
-              <li key={risk}>{risk}</li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-paper">{segment.leftOut}</p>
-        </article>
       </div>
+      <Fold title={t.foldLayer}>
+        <p>{segment.summary}</p>
+        {segment.profitChange.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        {segment.capacityRhythm.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        <ul className="list-disc space-y-1 pl-4">
+          {segment.risks.map((risk) => (
+            <li key={risk}>{risk}</li>
+          ))}
+        </ul>
+        <p className="text-paper">{segment.leftOut}</p>
+        {companies
+          .filter((company) => company.windowNote)
+          .map((company) => (
+            <p key={company.id}>
+              <span className="text-clay">* </span>
+              {companyLabel(company, locale)}: {company.windowNote}
+            </p>
+          ))}
+      </Fold>
+      <Fold title={t.foldSample}>
+        <p>
+          {convertible.length > 0 ? fill(t.sampleSum, { amount: formatUsdMillion(revenueSum, locale) }) : t.sampleSumNone}
+          {convertible.length !== revenue.length ? ` ${t.noBridgeExcluded}` : ""}
+        </p>
+      </Fold>
     </section>
   )
 }
@@ -207,10 +267,9 @@ function CompanyTable({ companies }: { companies: Company[] }) {
   const { locale } = useLocale()
   const t = useT()
   return (
-    <section>
-      <h2 className="section-title">{t.companiesInLayer}</h2>
-      <p className="mt-1 text-xs text-faint">{t.scrollHint}</p>
-      <div className="table-frame chart-scroll mt-3">
+    <div className="space-y-3">
+      <p className="text-xs text-faint">{t.scrollHint}</p>
+      <div className="table-frame chart-scroll">
         <table className="data-table min-w-[860px]">
           <thead>
             <tr>
@@ -257,18 +316,26 @@ function CompanyTable({ companies }: { companies: Company[] }) {
           </tbody>
         </table>
       </div>
-      <div className="mt-3 space-y-2">
+      <div className="space-y-2">
         {companies.map((company) => (
           <details key={company.id} className="dossier">
             <summary className="text-sm">
               {companyLabel(company, locale)}
               <span className="ml-2 font-mono text-xs text-faint">{t.dossier}</span>
             </summary>
-            <div className="mt-3 space-y-2 text-sm text-muted">
+            <div className="fold-body space-y-2">
               <p>
                 <span className="text-copper">{t.exposure}. </span>
                 {company.exposure}
               </p>
+              <ul className="list-disc space-y-1 pl-4">
+                {company.metrics.map((metric) => (
+                  <li key={metric.id}>
+                    {metric.definition}
+                    {metric.points.length === 0 && metric.gap ? <span className="mt-0.5 block text-xs text-faint">{metric.gap}</span> : null}
+                  </li>
+                ))}
+              </ul>
               <ul className="list-disc space-y-1 pl-4">
                 {company.risks.map((risk) => (
                   <li key={risk}>{risk}</li>
@@ -290,7 +357,7 @@ function CompanyTable({ companies }: { companies: Company[] }) {
           </details>
         ))}
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -307,14 +374,17 @@ function MetricCell({ company, id, optional }: { company: Company; id: string; o
       </p>
     )
   }
+  const values = sortedPoints(metric).map((item) => item.value)
   return (
     <div>
-      <p className="font-mono">{formatValue(point.value, metric.unit, locale)}</p>
+      <div className="flex items-center gap-2">
+        <Sparkline values={values} label={`${companyLabel(company, locale)} ${point.fiscalLabel}`} />
+        <p className="font-mono">{formatValue(point.value, metric.unit, locale)}</p>
+      </div>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-faint">
         <span>{point.fiscalLabel}</span>
         <KindBadge kind={point.kind} />
       </p>
-      <p className="mt-1 text-xs text-muted">{metric.definition}</p>
     </div>
   )
 }

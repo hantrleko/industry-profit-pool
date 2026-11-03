@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react"
 import { AnnualChart } from "../components/AnnualChart.tsx"
-import { Callout, ChainCue, Gate, KindBadge, NextStep } from "../components/States.tsx"
+import { Fold } from "../components/Fold.tsx"
+import { ChainCue, Gate, KindBadge, NextStep } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, axisScale, formatValue } from "../lib/format.ts"
@@ -84,8 +85,10 @@ function TimelineDesk({ data }: { data: ChainFile }) {
     <div className="swap-in space-y-5">
       <div>
         <h2 className="section-title">{t.timelineTitle}</h2>
-        <p className="section-lede">{data.meta.alignment}</p>
         <NextStep to="/judgments">{t.nextTimeline}</NextStep>
+        <Fold title={t.foldRead}>
+          <p>{data.meta.alignment}</p>
+        </Fold>
       </div>
       <div className="panel control-deck">
       <div>
@@ -159,7 +162,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
         })}
       </fieldset>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <div className="seg" role="group" aria-label={t.alignCalendar}>
+        <div className="seg" role="group" aria-label={t.alignGroup}>
         <button
           type="button"
           aria-pressed={align === "calendar"}
@@ -190,14 +193,14 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       </div>
       </div>
       {align === "fiscal" ? (
-        <Callout title={t.fiscalWarningTitle}>
+        <Fold title={t.fiscalWarningTitle}>
           <p>{t.fiscalWarningBody}</p>
-        </Callout>
+        </Fold>
       ) : null}
       {!blank && !canUseLevel && metric !== "grossMargin" && metric !== "capacity" ? (
-        <Callout title={t.scaleIndex}>
+        <Fold title={t.mixedTitle}>
           <p>{t.mixedCurrency}</p>
-        </Callout>
+        </Fold>
       ) : null}
       {metric === "capacity" ? (
         <label className="flex items-start gap-2 text-sm text-muted">
@@ -236,17 +239,19 @@ function TimelineDesk({ data }: { data: ChainFile }) {
               <AnnualChart series={series} yFormat={yFormat} unitCaption={axis.caption} />
             </div>
           )}
-          <p className="text-xs text-faint">{t.chartNote}</p>
-          <SeriesTable series={rawSeries} />
-          <ul className="space-y-1 text-sm text-muted">
-            {selected
-              .filter((company) => gapText(company, plottedMetric))
-              .map((company) => (
-                <li key={company.id}>
-                  {companyLabel(company, locale)}: {gapText(company, plottedMetric)}
-                </li>
-              ))}
-          </ul>
+          <Fold title={t.foldSeries}>
+            <p>{t.chartNote}</p>
+            <SeriesTable series={rawSeries} />
+            <ul className="space-y-1">
+              {selected
+                .filter((company) => gapText(company, plottedMetric))
+                .map((company) => (
+                  <li key={company.id}>
+                    {companyLabel(company, locale)}: {gapText(company, plottedMetric)}
+                  </li>
+                ))}
+            </ul>
+          </Fold>
         </>
       )}
       </div>

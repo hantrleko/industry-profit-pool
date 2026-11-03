@@ -8,6 +8,26 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
+## V1.6
+
+Charts carry the comparison. Long notes start folded. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, and scoring are unchanged. The two teaching fixtures, the compare, and the browser download stay.
+
+Revenue, profit change, and capital expenditure on the chain draw as bars and sparklines. Profit indexes and the demand shock are marks around a fixed center: index 100 and shock 0. The compare draws both columns on one track. There is no new chart library.
+
+Method notes, the sample-sum sentence, company tables, scenario amounts, compare figures, timeline levels, sealed rules, and report sections open from a disclosure. The teaching-fixture chip, the offline chip, and the blank capacity line stay visible. The slider, the fixtures, the compare, and JSON / CSV / memo download sit on the scenario page without an essay in front of them.
+
+The welcome guide keeps its three steps. The first step adds that charts compare and long notes fold. Dismissing it stores `ippl-onboard-1.6.0`. Replay guide opens it again. The version chip reads 1.6.0.
+
+## V1.6 做了什么
+
+对照先看图。长说明默认折起。资料编译日仍是 2026-11-02。弹性、空白序列、判断边界和计分都没有改。两则教学夹具、对照和浏览器下载都还在。
+
+产业链上的收入、利润变化和资本开支画成条和走势线。利润指数和需求冲击绕着固定中线：指数 100，冲击 0。对照把两列画在同一条轨道上。没有新的图表库。
+
+方法说明、样本合计、公司表、情景金额、对照数字、时间线原值、封存规则和报告分节从折叠里打开。教学夹具的标记、离线说明和产能留白仍看得见。滑杆、夹具、对照，以及 JSON / CSV / 备忘下载在需求情景页上，前面没有长文。
+
+初次指引仍是三步。第一步补上「对照先看图，长说明折起来」。关掉后记在 `ippl-onboard-1.6.0`。重新指引可以再打开。版本是 1.6.0。
+
 ## V1.5
 
 Application scenarios, a side-by-side compare, and a download of the desk you are looking at. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, and scoring are unchanged.
