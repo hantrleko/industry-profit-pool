@@ -24,11 +24,15 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-bg);
+  background:
+    radial-gradient(980px 420px at 8% -12%, rgba(224, 161, 90, 0.09), transparent 58%),
+    radial-gradient(720px 380px at 100% 0%, rgba(157, 206, 176, 0.06), transparent 52%),
+    var(--color-bg);
   color: var(--color-paper);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.55;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -149,4 +153,715 @@ summary {
 input[type="range"] {
   accent-color: var(--color-copper);
   width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.desk-header {
+  border-bottom: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 36px -30px rgba(0, 0, 0, 0.95);
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  color: var(--color-copper);
+}
+
+.kicker-clay {
+  color: var(--color-clay);
+}
+
+.desk-brand {
+  margin-top: 0.15rem;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.desk-sub {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.desk-aside {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.section-lede {
+  margin-top: 0.3rem;
+  max-width: 44rem;
+  color: var(--color-muted);
+  font-size: 0.925rem;
+  line-height: 1.5;
+}
+
+.panel {
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgba(235, 230, 219, 0.035), transparent 42%),
+    var(--color-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 230, 219, 0.06),
+    0 18px 40px -30px rgba(0, 0, 0, 0.9);
+}
+
+.callout {
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-copper);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-panel-2) 78%, transparent);
+  padding: 0.85rem 1rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.press {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+nav.chart-scroll {
+  scrollbar-width: none;
+}
+
+nav.chart-scroll::-webkit-scrollbar {
+  display: none;
+  height: 0;
+}
+
+.nav-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 0 0.8rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  background: transparent;
+}
+
+.nav-link:hover {
+  border-color: color-mix(in srgb, var(--color-copper) 42%, var(--color-line));
+  background: rgba(224, 161, 90, 0.07);
+  color: var(--color-paper);
+}
+
+.nav-link-on {
+  border-color: var(--color-copper);
+  background: color-mix(in srgb, var(--color-copper) 15%, transparent);
+  color: var(--color-paper);
+  box-shadow: inset 0 -2px 0 var(--color-copper);
+}
+
+.nav-link:focus-visible,
+.tab:focus-visible,
+.chain-card:focus-visible,
+.btn:focus-visible,
+.seg-btn:focus-visible {
+  outline-offset: 2px;
+}
+
+.lang-toggle:hover {
+  background: rgba(224, 161, 90, 0.12);
+}
+
+.lang-toggle:active {
+  background: rgba(224, 161, 90, 0.2);
+}
+
+.fixture-chip {
+  border-top: 1px solid color-mix(in srgb, var(--color-copper) 38%, transparent);
+  background: color-mix(in srgb, var(--color-copper) 8%, var(--color-bg));
+  color: var(--color-copper);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.fixture-chip span {
+  text-wrap: pretty;
+}
+
+.tab {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  background: transparent;
+}
+
+.tab:hover {
+  border-color: color-mix(in srgb, var(--color-copper) 40%, var(--color-line));
+  color: var(--color-paper);
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--color-copper);
+  background: color-mix(in srgb, var(--color-copper) 16%, var(--color-panel));
+  color: var(--color-paper);
+  box-shadow: inset 0 -2px 0 var(--color-copper);
+}
+
+.control-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.95rem 1rem 1rem;
+}
+
+.control-label {
+  margin-bottom: 0.35rem;
+  color: var(--color-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.control-deck fieldset {
+  margin: 0;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+}
+
+.control-deck legend {
+  display: block;
+  flex-basis: 100%;
+  padding: 0;
+}
+
+input[type="checkbox"]:not(.sr-only) {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-copper);
+}
+
+.filter-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  color: var(--color-faint);
+  font-size: 0.875rem;
+  background: transparent;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.filter-chip::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-line);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.filter-chip:hover {
+  border-color: color-mix(in srgb, var(--color-paper) 22%, var(--color-line));
+  color: var(--color-paper);
+}
+
+.filter-chip-on {
+  border-color: color-mix(in srgb, var(--color-copper) 55%, var(--color-line));
+  background: color-mix(in srgb, var(--color-copper) 10%, var(--color-panel));
+  color: var(--color-paper);
+}
+
+.filter-chip-on::before {
+  background: var(--color-copper);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-copper) 22%, transparent);
+}
+
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  padding: 2px;
+}
+
+.seg-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 0.9rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  background: transparent;
+}
+
+.seg-btn:hover {
+  color: var(--color-paper);
+}
+
+.seg-btn-on {
+  background: color-mix(in srgb, var(--color-copper) 18%, var(--color-panel));
+  color: var(--color-paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-copper) 60%, transparent);
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 0.65rem;
+  padding: 0 0.9rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  background: transparent;
+}
+
+.btn:hover {
+  border-color: color-mix(in srgb, var(--color-paper) 28%, var(--color-line));
+  background: rgba(235, 230, 219, 0.04);
+  color: var(--color-paper);
+}
+
+.btn-copper {
+  border-color: color-mix(in srgb, var(--color-copper) 72%, transparent);
+  color: var(--color-paper);
+}
+
+.btn-copper:hover {
+  background: color-mix(in srgb, var(--color-copper) 14%, transparent);
+}
+
+.btn-on {
+  border-color: var(--color-copper);
+  background: color-mix(in srgb, var(--color-copper) 14%, transparent);
+  color: var(--color-paper);
+}
+
+.chain-card {
+  min-height: 13.5rem;
+  width: 17.5rem;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgba(235, 230, 219, 0.03), transparent 46%),
+    var(--color-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 230, 219, 0.05),
+    0 18px 36px -28px rgba(0, 0, 0, 0.9);
+  padding: 1rem 1rem 1rem 1.05rem;
+  text-align: left;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.chain-card:hover {
+  border-color: color-mix(in srgb, var(--seg, var(--color-copper)) 58%, var(--color-line));
+}
+
+.chain-card-on {
+  border-color: var(--seg, var(--color-copper));
+  box-shadow:
+    inset 3px 0 0 var(--seg, var(--color-copper)),
+    inset 0 1px 0 rgba(235, 230, 219, 0.06),
+    0 18px 36px -24px rgba(0, 0, 0, 0.92);
+}
+
+.flow-mark {
+  color: var(--color-copper);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.card-title {
+  margin-top: 0.2rem;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.table-frame {
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+  background: var(--color-panel);
+  box-shadow: inset 0 1px 0 rgba(235, 230, 219, 0.04);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.data-table thead th {
+  background: color-mix(in srgb, var(--color-panel-2) 88%, var(--color-bg));
+  padding: 0.7rem 0.85rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.data-table tbody td {
+  border-top: 1px solid var(--color-line);
+  padding: 0.8rem 0.85rem;
+  vertical-align: top;
+  transition: background-color 140ms ease;
+}
+
+.data-table tbody tr:hover td {
+  background: rgba(235, 230, 219, 0.045);
+}
+
+.data-table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dossier {
+  border: 1px solid var(--color-line);
+  border-radius: 0.85rem;
+  background: var(--color-panel);
+  padding: 0.8rem 1rem;
+}
+
+.dossier summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+}
+
+.dossier summary::-webkit-details-marker {
+  display: none;
+}
+
+.dossier summary::after {
+  content: "+";
+  color: var(--color-copper);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.dossier[open] summary::after {
+  content: "–";
+}
+
+.layer-block {
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 0.7rem 0.75rem 0.85rem;
+  opacity: 0.78;
+  transition:
+    opacity 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.layer-block-on {
+  border-color: color-mix(in srgb, var(--seg, var(--color-copper)) 48%, var(--color-line));
+  background: color-mix(in srgb, var(--seg, var(--color-copper)) 7%, transparent);
+  opacity: 1;
+}
+
+.bar-track {
+  display: block;
+  height: 0.72rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-panel-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.chart-frame {
+  padding: 0.85rem 0.9rem 0.7rem;
+}
+
+.chart-caption {
+  margin-bottom: 0.45rem;
+  color: var(--color-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.desk-chart .chart-grid {
+  stroke: color-mix(in srgb, var(--color-line) 85%, transparent);
+}
+
+.desk-chart .chart-zero {
+  stroke: var(--color-clay);
+  stroke-dasharray: 3 3;
+}
+
+.desk-chart .chart-tick,
+.desk-chart .chart-tag {
+  font-family: var(--font-mono), monospace;
+}
+
+.desk-chart .chart-tick {
+  fill: var(--color-muted);
+}
+
+.desk-chart .chart-tag {
+  stroke: var(--color-panel);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+
+.desk-chart .plot-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms ease;
+}
+
+.desk-chart .plot-dot:hover {
+  transform: scale(1.55);
+}
+
+.shock-readout {
+  min-width: 7.5ch;
+  border: 1px solid color-mix(in srgb, var(--color-copper) 32%, transparent);
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--color-copper) 10%, transparent);
+  padding: 0.35rem 0.6rem;
+  color: var(--color-copper);
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+
+.index-figure {
+  margin-top: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.field {
+  margin-top: 0.3rem;
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 0.65rem;
+  background: var(--color-bg);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field:hover {
+  border-color: color-mix(in srgb, var(--color-copper) 42%, var(--color-line));
+}
+
+.field-invalid {
+  border-color: var(--color-clay);
+}
+
+.sheet {
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.sheet-dirty {
+  border-style: dashed;
+  border-color: var(--color-copper);
+  background: color-mix(in srgb, var(--color-copper) 4%, transparent);
+}
+
+.empty-state,
+.empty-inline {
+  border: 1px dashed color-mix(in srgb, var(--color-copper) 38%, var(--color-line));
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgba(224, 161, 90, 0.05), transparent 46%),
+    var(--color-panel);
+}
+
+.empty-state {
+  min-height: 16rem;
+  padding: 1.35rem 1.15rem;
+}
+
+.empty-inline {
+  padding: 0.85rem 0.9rem;
+}
+
+.skeleton {
+  border-radius: 0.55rem;
+  background: linear-gradient(90deg, var(--color-panel-2) 0%, color-mix(in srgb, var(--color-paper) 8%, var(--color-panel-2)) 50%, var(--color-panel-2) 100%);
+  background-size: 200% 100%;
+  animation: desk-sheen 1.35s ease-in-out infinite;
+}
+
+.swap-in {
+  animation: desk-in 180ms ease;
+}
+
+.prose-desk {
+  max-width: 42rem;
+}
+
+.prose-desk h1 {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.prose-desk h2 {
+  margin-top: 2.15rem;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.prose-desk a {
+  color: var(--color-copper);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose-desk a:hover {
+  color: var(--color-paper);
+}
+
+.desk-footer {
+  border-top: 1px solid var(--color-line);
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+}
+
+@keyframes desk-sheen {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@keyframes desk-in {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 768px) {
+  .desk-brand { font-size: 1.55rem; }
+  .desk-sub { font-size: 0.925rem; }
+  .desk-aside { font-size: 0.925rem; }
+  .section-title { font-size: 1.7rem; }
+}
+
+@media (min-width: 1024px) {
+  .chain-card { width: auto; height: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press:active {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .filter-chip,
+  .filter-chip::before,
+  .bar-fill,
+  .layer-block,
+  .chain-card,
+  .field,
+  .sheet,
+  .data-table tbody td,
+  .desk-chart .plot-dot,
+  .skeleton,
+  .swap-in {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .panel,
+  .chain-card,
+  .table-frame,
+  .empty-state,
+  .empty-inline,
+  .callout,
+  .dossier,
+  .sheet {
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  .skeleton,
+  .swap-in {
+    animation: none !important;
+  }
 }

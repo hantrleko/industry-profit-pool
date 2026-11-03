@@ -1,4 +1,4 @@
-import { Fragment, useState, type KeyboardEvent } from "react"
+import { Fragment, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { PoolBars } from "../components/PoolBars.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
 import { Callout, Gate, KindBadge } from "../components/States.tsx"
@@ -6,7 +6,7 @@ import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { latestPoint, metricOf, poolRow, toUsd, yoyRatio } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
-import { formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
+import { cn, formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { nextTab } from "../lib/tabs.ts"
 import type { Company, Segment, SegmentId } from "../lib/types.ts"
@@ -38,7 +38,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
   }
 
   return (
-    <div className="space-y-8">
+    <div className="swap-in space-y-8">
       <Callout title={t.howToRead}>
         <p>
           {locale === "en"
@@ -62,7 +62,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
               {index > 0 ? (
                 <div aria-hidden className="flex w-8 shrink-0 items-center justify-center text-faint lg:w-auto lg:flex-col lg:gap-1">
                   <span className="hidden font-mono text-[11px] tracking-widest lg:inline">{t.productFlow}</span>
-                  <span className="text-copper">→</span>
+                  <span className="flow-mark" aria-hidden="true">→</span>
                 </div>
               ) : null}
               <button
@@ -74,11 +74,11 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
                 tabIndex={segmentId === id ? 0 : -1}
                 onClick={() => setSegmentId(id)}
                 onKeyDown={(event) => onChainKey(event, id)}
-                className="min-h-44 w-[17.5rem] shrink-0 snap-start rounded-lg border bg-panel p-4 text-left lg:w-auto"
-                style={{ borderColor: segmentId === id ? SEGMENT_COLOR[id] : "#35413a" }}
+                className={cn("chain-card press", segmentId === id && "chain-card-on")}
+                style={{ "--seg": SEGMENT_COLOR[id] } as CSSProperties}
               >
                 <p className="font-mono text-[11px] tracking-widest text-faint">{segmentKicker(item, locale)}</p>
-                <h2 className="mt-1 font-serif text-2xl">{segmentLabel(item, locale)}</h2>
+                <h2 className="card-title">{segmentLabel(item, locale)}</h2>
                 <p className="mt-2 text-sm text-muted">{item.summary}</p>
                 <ul className="mt-3 space-y-1 text-sm">
                   {names.map((company) => (
@@ -98,10 +98,10 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
       <ScenarioBoard data={data} highlight={segmentId} detail={false} />
       <CompanyTable companies={companies} />
       <section>
-        <h2 className="font-serif text-2xl">{t.leftBlank}</h2>
+        <h2 className="section-title">{t.leftBlank}</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {data.gaps.map((gap) => (
-            <article key={gap.topic} className="rounded-lg border border-line bg-panel p-4">
+            <article key={gap.topic} className="panel p-4">
               <h3 className="font-medium">{gap.topic}</h3>
               <p className="mt-1 text-sm text-muted">{gap.detail}</p>
             </article>
@@ -127,13 +127,13 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
   const revenueSum = convertible.reduce((total, item) => total + (item.usd?.usdMillion ?? 0), 0)
 
   return (
-    <section id="segment-panel" role="tabpanel" aria-labelledby={`chain-tab-${segment.id}`} className="space-y-4">
-      <h2 className="font-serif text-2xl">
+    <section id="segment-panel" role="tabpanel" aria-labelledby={`chain-tab-${segment.id}`} key={segment.id} className="swap-in space-y-4">
+      <h2 className="section-title">
         {segmentLabel(segment, locale)}
       </h2>
       <div className="grid gap-3 lg:grid-cols-2">
-        <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.revenueScale}</h3>
+        <article className="panel p-4">
+          <h3 className="kicker">{t.revenueScale}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {revenue.map((item) => (
               <li key={item.company.id}>
@@ -156,8 +156,8 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
             {convertible.length !== revenue.length ? ` ${t.noBridgeExcluded}` : ""}
           </p>
         </article>
-        <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.profitChange}</h3>
+        <article className="panel p-4">
+          <h3 className="kicker">{t.profitChange}</h3>
           <div className="mt-3 space-y-2 text-sm text-muted">
             {segment.profitChange.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -179,8 +179,8 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
             })}
           </ul>
         </article>
-        <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.capacityRhythm}</h3>
+        <article className="panel p-4">
+          <h3 className="kicker">{t.capacityRhythm}</h3>
           <div className="mt-3 space-y-2 text-sm text-muted">
             {segment.capacityRhythm.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -188,8 +188,8 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
           </div>
           <p className="mt-3 text-xs text-faint">{t.capexPaceNote}</p>
         </article>
-        <article className="rounded-lg border border-line bg-panel p-4">
-          <h3 className="font-mono text-[11px] tracking-widest text-copper">{t.mainRisks}</h3>
+        <article className="panel p-4">
+          <h3 className="kicker">{t.mainRisks}</h3>
           <ul className="mt-3 list-disc space-y-2 pl-4 text-sm text-muted">
             {segment.risks.map((risk) => (
               <li key={risk}>{risk}</li>
@@ -207,32 +207,32 @@ function CompanyTable({ companies }: { companies: Company[] }) {
   const t = useT()
   return (
     <section>
-      <h2 className="font-serif text-2xl">{t.companiesInLayer}</h2>
+      <h2 className="section-title">{t.companiesInLayer}</h2>
       <p className="mt-1 text-xs text-faint">{t.scrollHint}</p>
-      <div className="mt-3 overflow-x-auto rounded-lg border border-line">
-        <table className="w-full min-w-[860px] text-left text-sm">
-          <thead className="bg-panel-2 text-xs text-muted">
+      <div className="table-frame chart-scroll mt-3">
+        <table className="data-table min-w-[860px]">
+          <thead>
             <tr>
-              <th className="px-3 py-2 font-medium">{t.colCompany}</th>
-              <th className="px-3 py-2 font-medium">{t.colRevenue}</th>
-              <th className="px-3 py-2 font-medium">{t.colPool}</th>
-              <th className="px-3 py-2 font-medium">{t.colCapex}</th>
-              <th className="px-3 py-2 font-medium">{t.colInventory}</th>
-              <th className="px-3 py-2 font-medium">{t.colBlank}</th>
+              <th>{t.colCompany}</th>
+              <th>{t.colRevenue}</th>
+              <th>{t.colPool}</th>
+              <th>{t.colCapex}</th>
+              <th>{t.colInventory}</th>
+              <th>{t.colBlank}</th>
             </tr>
           </thead>
           <tbody>
             {companies.map((company) => (
-              <tr key={company.id} className="border-t border-line align-top">
-                <td className="px-3 py-3">
+              <tr key={company.id}>
+                <td>
                   <p>{companyLabel(company, locale)}</p>
                   <p className="font-mono text-xs text-faint">{company.ticker}</p>
                   <p className="mt-1 text-xs text-muted">{company.role}</p>
                 </td>
-                <td className="px-3 py-3">
+                <td>
                   <MetricCell company={company} id="revenue" />
                 </td>
-                <td className="px-3 py-3">
+                <td>
                   <MetricCell company={company} id={company.poolBasis} />
                   {company.poolBasis === "grossProfit" ? (
                     <div className="mt-2">
@@ -240,13 +240,13 @@ function CompanyTable({ companies }: { companies: Company[] }) {
                     </div>
                   ) : null}
                 </td>
-                <td className="px-3 py-3">
+                <td>
                   <MetricCell company={company} id="capex" />
                 </td>
-                <td className="px-3 py-3">
+                <td>
                   <MetricCell company={company} id="inventory" />
                 </td>
-                <td className="px-3 py-3 text-muted">
+                <td className="text-muted">
                   <p>{t.ordersBlank} —</p>
                   <p>{t.capacityBlank} —</p>
                   <p className="mt-1 text-xs text-faint">{metricOf(company, "orders")?.gap}</p>
@@ -258,7 +258,7 @@ function CompanyTable({ companies }: { companies: Company[] }) {
       </div>
       <div className="mt-3 space-y-2">
         {companies.map((company) => (
-          <details key={company.id} className="rounded-lg border border-line bg-panel px-4 py-3">
+          <details key={company.id} className="dossier">
             <summary className="text-sm">
               {companyLabel(company, locale)}
               <span className="ml-2 font-mono text-xs text-faint">{t.dossier}</span>

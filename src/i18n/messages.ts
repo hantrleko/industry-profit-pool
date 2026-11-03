@@ -1,6 +1,8 @@
+import { DESK_VERSION } from "../lib/site.ts"
+
 export const messages = {
   zh: {
-    brandKicker: "SEMICONDUCTOR · V1.2 · VIEW ONLY",
+    brandKicker: `SEMICONDUCTOR · ${DESK_VERSION} · VIEW ONLY`,
     brandTitle: "产业链利润池与资本开支周期研究台",
     brandSub: "Industry Profit Pool & Capex Cycle Lab",
     brandAside: "只看生产、竞争和利润留在哪一层。不是选股器，没有目标价，也不做回测。",
@@ -185,7 +187,7 @@ export const messages = {
     segAll: "全部样本",
   },
   en: {
-    brandKicker: "SEMICONDUCTOR · V1.2 · VIEW ONLY",
+    brandKicker: `SEMICONDUCTOR · ${DESK_VERSION} · VIEW ONLY`,
     brandTitle: "Industry Profit Pool & Capex Cycle Lab",
     brandSub: "产业链利润池与资本开支周期研究台",
     brandAside: "Production, competition, and which layer keeps the accounting profit. Not a screener, no target prices, and no backtest.",

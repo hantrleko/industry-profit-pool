@@ -1,9 +1,9 @@
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { poolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
-import { formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
+import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
@@ -27,22 +27,22 @@ export function ScenarioBoard({
   const t = useT()
 
   return (
-    <section className="space-y-4" aria-labelledby="scenario-heading">
+    <section className="swap-in space-y-4" aria-labelledby="scenario-heading">
       <div>
-        <h2 id="scenario-heading" className="font-serif text-2xl">
+        <h2 id="scenario-heading" className="section-title">
           {t.scenarioTitle}
         </h2>
-        <p className="text-sm text-muted">{t.scenarioLede}</p>
+        <p className="section-lede">{t.scenarioLede}</p>
       </div>
       <Callout title={t.scenarioCallout}>
         <p>{scenario.disclaimer}</p>
       </Callout>
-      <div className="rounded-lg border border-line bg-panel p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="panel p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="demand-shock" className="text-sm text-muted">
             {t.demandShock}
           </label>
-          <p className="font-mono text-2xl text-copper">{formatPct(shock / 100, locale)}</p>
+          <p className="shock-readout">{formatPct(shock / 100, locale)}</p>
         </div>
         <input
           id="demand-shock"
@@ -68,7 +68,7 @@ export function ScenarioBoard({
           <p id="demand-shock-note" className="font-mono text-xs text-faint">
             {shock === 0 ? t.matchesObserved : t.scenarioTag}. {t.scenarioFormula}
           </p>
-          <button type="button" className="inline-flex min-h-11 items-center rounded border border-line px-3 text-sm text-muted" onClick={() => setShock(0)}>
+          <button type="button" className="btn press" onClick={() => setShock(0)}>
             {t.resetShock}
           </button>
         </div>
@@ -82,34 +82,36 @@ export function ScenarioBoard({
           return (
             <article
               key={id}
-              className="rounded-lg border bg-panel p-4"
-              style={{ borderColor: active ? SEGMENT_COLOR[id] : "#35413a" }}
+              className={cn("panel p-4", active && "chain-card-on")}
+              style={{ "--seg": SEGMENT_COLOR[id] } as CSSProperties}
             >
               <p className="font-mono text-[11px] tracking-widest text-faint">{segment ? segmentKicker(segment, locale) : ""}</p>
-              <h3 className="font-serif text-xl">{segment ? segmentLabel(segment, locale) : ""}</h3>
-              <p className="mt-3 font-mono text-3xl" style={{ color: SEGMENT_COLOR[id] }}>
+              <h3 className="card-title">{segment ? segmentLabel(segment, locale) : ""}</h3>
+              <p className="index-figure" style={{ color: SEGMENT_COLOR[id] }}>
                 {formatIndex(index, locale)}
               </p>
-              <p className="text-xs text-muted">
+              <p className="mt-2 text-xs text-muted">
                 {locale === "en" ? "Profit index" : "利润指数"} · {locale === "en" ? "elasticity" : "弹性"} {spec.elasticity}
               </p>
-              {shock === 0 ? <p className="mt-2 text-xs text-sage">{t.matchesObserved}</p> : <p className="mt-2 text-xs text-copper">{t.scenarioTag}</p>}
+              <p className={cn("mt-2 min-h-5 text-xs", shock === 0 ? "text-sage" : "text-copper")}>
+                {shock === 0 ? t.matchesObserved : t.scenarioTag}
+              </p>
               {detail ? <p className="mt-3 text-sm text-muted">{spec.rationale}</p> : null}
             </article>
           )
         })}
       </div>
       {detail ? (
-        <div className="chart-scroll rounded-lg border border-line">
+        <div className="table-frame chart-scroll">
           <p className="px-3 pt-2 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-panel-2 text-xs text-muted">
+          <table className="data-table min-w-[720px]">
+            <thead>
               <tr>
-                <th className="px-3 py-2 font-medium">{t.colCompany}</th>
-                <th className="px-3 py-2 font-medium">{t.observedBasisCol}</th>
-                <th className="px-3 py-2 font-medium">{t.latestYear}</th>
-                <th className="px-3 py-2 font-medium">{t.observedProfit}</th>
-                <th className="px-3 py-2 font-medium">{t.scenarioProfit}</th>
+                <th>{t.colCompany}</th>
+                <th>{t.observedBasisCol}</th>
+                <th>{t.latestYear}</th>
+                <th className="num">{t.observedProfit}</th>
+                <th className="num">{t.scenarioProfit}</th>
               </tr>
             </thead>
             <tbody>
@@ -117,15 +119,15 @@ export function ScenarioBoard({
                 const elasticity = scenario.segments[row.company.segment].elasticity
                 const shocked = row.usd ? shockedUsd(row.usd.usdMillion, elasticity, shock) : null
                 return (
-                  <tr key={row.company.id} className="border-t border-line">
-                    <td className="px-3 py-2">
+                  <tr key={row.company.id}>
+                    <td>
                       {companyLabel(row.company, locale)}
                       <span className="ml-2 font-mono text-xs text-faint">{row.company.ticker}</span>
                     </td>
-                    <td className="px-3 py-2 text-muted">{row.metricId === "grossProfit" ? t.grossProfit : t.operatingProfit}</td>
-                    <td className="px-3 py-2 font-mono text-xs">{row.point.fiscalLabel}</td>
-                    <td className="px-3 py-2 font-mono">{row.usd ? formatUsdMillion(row.usd.usdMillion, locale) : "—"}</td>
-                    <td className="px-3 py-2 font-mono text-copper">
+                    <td className="text-muted">{row.metricId === "grossProfit" ? t.grossProfit : t.operatingProfit}</td>
+                    <td className="font-mono text-xs">{row.point.fiscalLabel}</td>
+                    <td className="num font-mono">{row.usd ? formatUsdMillion(row.usd.usdMillion, locale) : "—"}</td>
+                    <td className="num font-mono text-copper">
                       {shocked === null ? "—" : formatUsdMillion(shocked, locale)}
                       <span className="ml-2 text-[11px] text-faint">{shock === 0 ? t.sameAsObserved : t.scenarioTag}</span>
                     </td>

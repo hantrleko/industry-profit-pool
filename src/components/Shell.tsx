@@ -39,44 +39,39 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#desk" className="skip-link">
         {t.skip}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 md:py-4">
+      <header className="desk-header sticky top-0 z-30">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 md:py-3.5">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] tracking-[0.16em] text-copper md:text-[11px]">{t.brandKicker}</p>
-            <h1 className="mt-0.5 font-serif text-lg leading-tight text-paper md:text-3xl">{t.brandTitle}</h1>
-            <p className="truncate text-xs text-muted sm:whitespace-normal sm:text-sm">{t.brandSub}</p>
+            <p className="kicker">{t.brandKicker}</p>
+            <h1 className="desk-brand text-paper">{t.brandTitle}</h1>
+            <p className="desk-sub truncate sm:whitespace-normal">{t.brandSub}</p>
           </div>
           <button
             type="button"
             id="lang"
             onClick={toggleLocale}
-            className="lang-toggle no-print inline-flex min-h-11 shrink-0 items-center rounded-full border border-copper/70 px-3 font-mono text-xs tracking-widest text-copper hover:bg-copper/10"
+            className="lang-toggle press no-print inline-flex min-h-11 shrink-0 items-center rounded-full border border-copper/70 px-3 font-mono text-xs tracking-widest text-copper"
             aria-label={t.langAria}
             lang={locale === "en" ? "zh-CN" : "en"}
           >
             {t.langButton}
           </button>
         </div>
-        <p className="mx-auto max-w-6xl px-4 pb-2 text-xs leading-snug text-muted md:text-sm">{t.brandAside}</p>
-        <nav className="chart-scroll no-print mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 py-1" aria-label={t.navLabel}>
+        <p className="desk-aside mx-auto max-w-6xl px-4 pb-2">{t.brandAside}</p>
+        <nav className="chart-scroll no-print mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-3 py-1.5" aria-label={t.navLabel}>
           {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === "/"}
-              className={({ isActive }) =>
-                cn(
-                  "inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-sm",
-                  isActive ? "border-copper bg-copper/15 text-paper" : "border-line text-muted hover:text-paper",
-                )
-              }
+              className={({ isActive }) => cn("nav-link press", isActive && "nav-link-on")}
             >
               {item.label}
               <span className="ml-2 font-mono text-[10px] tracking-wider text-faint">{item.en}</span>
             </NavLink>
           ))}
         </nav>
-        <p className="fixture-chip border-t border-copper/40 px-4 py-1.5 text-center text-[11px] leading-snug text-copper" role="note">
+        <p className="fixture-chip px-4 py-1.5 text-center text-[11px] leading-snug" role="note">
           <span className="block" lang="zh-CN">
             {fill(messages.zh.fixtureChip, { date: compiled })}
           </span>
@@ -88,10 +83,10 @@ export function Shell({ children }: { children: ReactNode }) {
           {t.langNow}
         </p>
       </header>
-      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-56 px-4 py-4 outline-none md:scroll-mt-48 md:py-6">
+      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-56 px-4 py-6 outline-none md:scroll-mt-48 md:py-8">
         {children}
       </main>
-      <footer className="no-print mx-auto max-w-6xl px-4 pb-10 text-xs leading-relaxed text-faint">
+      <footer className="desk-footer no-print mx-auto max-w-6xl px-4 pb-10 text-xs leading-relaxed text-faint">
         {fill(t.footer, { date: compiled })}
       </footer>
     </div>

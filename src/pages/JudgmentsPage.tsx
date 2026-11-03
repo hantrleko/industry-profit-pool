@@ -23,10 +23,10 @@ export function JudgmentsPage() {
 function JudgmentDesk({ data }: { data: ChainFile }) {
   const t = useT()
   return (
-    <div className="space-y-5">
+    <div className="swap-in space-y-5">
       <div>
-        <h2 className="font-serif text-2xl">{t.judgmentsTitle}</h2>
-        <p className="text-sm text-muted">{fill(t.judgmentsLede, { date: data.meta.compiledAt })}</p>
+        <h2 className="section-title">{t.judgmentsTitle}</h2>
+        <p className="section-lede">{fill(t.judgmentsLede, { date: data.meta.compiledAt })}</p>
       </div>
       <Callout title={t.howVerdict}>
         <p>{t.howVerdictBody}</p>
@@ -113,15 +113,15 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
   const noticeText = notice === "saved" ? t.savedLocal : notice === "cleared" ? t.clearedSheet : ""
 
   return (
-    <article className="rounded-lg border border-line bg-panel p-4">
+    <article className="panel p-4 md:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] tracking-widest text-faint">{spec.titleEn}</p>
-          <h3 className="font-serif text-xl">{spec.title}</h3>
+          <h3 className="card-title">{spec.title}</h3>
         </div>
         <p
           className={cn(
-            "rounded-full border px-3 py-1 font-mono text-xs",
+            "rounded-full border px-3 py-1 font-mono text-xs transition-colors",
             verdict.status === "pending" && "border-line text-muted",
             verdict.status === "incomplete" && "border-mist text-mist",
             verdict.status === "confirmed" && "border-sage text-sage",
@@ -136,8 +136,8 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
         {waiting ? ` · ${t.notYetDue}` : ""}
       </p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-copper/40 bg-bg/40 p-3">
-          <p className="font-mono text-[11px] tracking-widest text-copper">{t.sealedRule}</p>
+        <div className="rounded-lg border border-copper/35 bg-bg/50 p-3">
+          <p className="kicker">{t.sealedRule}</p>
           <p className="mt-2 text-sm">{spec.claim}</p>
           <h4 className="mt-3 text-sm text-copper">{t.ruleHeading}</h4>
           <p className="mt-2 text-sm text-muted">{spec.rule}</p>
@@ -154,7 +154,7 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
             ))}
           </ul>
         </div>
-        <form onSubmit={onSubmit} onKeyDown={onKeyDown} className={cn("min-w-0 rounded-lg border p-3", dirty ? "border-dashed border-copper" : "border-line")}>
+        <form onSubmit={onSubmit} onKeyDown={onKeyDown} className={cn("sheet", dirty && "sheet-dirty")}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm text-copper">{t.localSheet}</h4>
             <span className={cn("rounded-full border px-2 py-0.5 font-mono text-[11px]", dirty ? "border-copper text-copper" : "border-line text-faint")}>
@@ -193,10 +193,7 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
                     spellCheck={false}
                     aria-invalid={invalid || undefined}
                     aria-describedby={hintId}
-                    className={cn(
-                      "mt-1 min-h-11 w-full rounded border bg-bg px-3 py-2 font-mono",
-                      invalid ? "border-clay" : "border-line",
-                    )}
+                    className={cn("field", invalid && "field-invalid")}
                   />
                   <span id={hintId} className="mt-1 block text-xs text-faint">
                     {input.hint}
@@ -220,14 +217,14 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
             <button
               type="submit"
               aria-keyshortcuts="Control+Enter"
-              className="inline-flex min-h-11 items-center rounded border border-copper px-3 text-sm text-paper"
+              className="btn btn-copper press"
             >
               {t.saveSheet}
             </button>
             <button
               type="button"
               onClick={clear}
-              className="inline-flex min-h-11 items-center rounded border border-line px-3 text-sm text-muted"
+              className="btn press"
             >
               {t.clearSheet}
             </button>

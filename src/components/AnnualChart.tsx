@@ -39,8 +39,8 @@ export function AnnualChart({
         .map((point) => ({ company: item.company, point })),
     )
     return (
-      <div role="status" aria-live="polite" className="rounded-lg border border-dashed border-line px-4 py-6">
-        <p className="font-serif text-lg">{edge === "single-year" ? t.chartSingleYearTitle : t.chartEmptyTitle}</p>
+      <div role="status" aria-live="polite" className="empty-state">
+        <p className="section-title">{edge === "single-year" ? t.chartSingleYearTitle : t.chartEmptyTitle}</p>
         <p className="mt-2 max-w-2xl text-sm text-muted">{edge === "single-year" ? t.chartSingleYearBody : t.chartEmptyBody}</p>
         {edge === "single-year" ? (
           <ul className="mt-3 space-y-1 text-sm">
@@ -99,32 +99,46 @@ export function AnnualChart({
       }
     })
     .sort((a, b) => a.y - b.y)
-  let previous = -999
-  for (const label of endLabels) {
-    if (label.y - previous < 12) label.y = previous + 12
-    previous = label.y
+  const labelGap = 16
+  for (let index = 1; index < endLabels.length; index += 1) {
+    const prev = endLabels[index - 1]
+    const label = endLabels[index]
+    if (!prev || !label) continue
+    if (label.y < prev.y + labelGap) label.y = prev.y + labelGap
+  }
+  const labelTop = padT + 8
+  const labelBottom = height - padB - 2
+  const lastLabel = endLabels.at(-1)
+  if (lastLabel && lastLabel.y > labelBottom) {
+    const shift = lastLabel.y - labelBottom
+    for (const label of endLabels) label.y -= shift
+  }
+  const firstLabel = endLabels[0]
+  if (firstLabel && firstLabel.y < labelTop) {
+    const shift = labelTop - firstLabel.y
+    for (const label of endLabels) label.y += shift
   }
 
   return (
     <figure>
-      <p className="mb-2 font-mono text-[11px] tracking-wide text-faint">{unitCaption}</p>
+      <p className="chart-caption">{unitCaption}</p>
       <p className="mb-1 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
       <div className="chart-scroll">
         <div className="min-w-[40rem] md:min-w-0">
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={t.chartAria}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="desk-chart h-auto w-full" role="img" aria-label={t.chartAria}>
         {yTicks.map((tick) => (
           <g key={tick}>
-            <line x1={padL} x2={width - padR} y1={yOf(tick)} y2={yOf(tick)} stroke="#35413a" />
-            <text x={padL - 8} y={yOf(tick) + 4} textAnchor="end" fill="#b7c0b6" fontSize="11" fontFamily="IBM Plex Mono, monospace">
+            <line className="chart-grid" x1={padL} x2={width - padR} y1={yOf(tick)} y2={yOf(tick)} />
+            <text className="chart-tick" x={padL - 8} y={yOf(tick) + 4} textAnchor="end" fontSize="11">
               {yFormat(tick)}
             </text>
           </g>
         ))}
         {minY < 0 && maxY > 0 ? (
-          <line x1={padL} x2={width - padR} y1={yOf(0)} y2={yOf(0)} stroke="#e39b8c" strokeDasharray="3 3" />
+          <line className="chart-zero" x1={padL} x2={width - padR} y1={yOf(0)} y2={yOf(0)} />
         ) : null}
         {years.map((year) => (
-          <text key={year} x={xOf(year)} y={height - 8} textAnchor="middle" fill="#b7c0b6" fontSize="12" fontFamily="IBM Plex Mono, monospace">
+          <text key={year} className="chart-tick" x={xOf(year)} y={height - 8} textAnchor="middle" fontSize="12">
             {year}
           </text>
         ))}
@@ -154,6 +168,7 @@ export function AnnualChart({
                   fill={point.kind === "reported" ? color : "#121614"}
                   stroke={color}
                   strokeWidth="2"
+                  className="plot-dot"
                 >
                   <title>{`${companyLabel(item.company, locale)} ${point.fiscalLabel} ${yFormat(point.y)} ${point.kind}`}</title>
                 </circle>
@@ -167,8 +182,8 @@ export function AnnualChart({
             x={width - padR + 8}
             y={label.y + 3}
             fill={label.color}
+            className="chart-tag"
             fontSize="10"
-            fontFamily="IBM Plex Mono, monospace"
           >
             {label.ticker}
           </text>
