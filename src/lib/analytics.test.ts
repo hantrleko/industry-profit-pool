@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
-import { annualRuns, indexSeries, poolRow, segmentRows, sumPool, type PlotSeries } from "./analytics.ts"
+import { annualRuns, chartEdge, indexSeries, poolRow, segmentRows, sumPool, type PlotSeries } from "./analytics.ts"
 import { evaluateJudgment } from "./judgments.ts"
 import { parseChain } from "./parse.ts"
-import { profitIndex, shockedUsd } from "./scenario.ts"
+import { profitIndex, shockValueText, shockedUsd } from "./scenario.ts"
+import { nextTab } from "./tabs.ts"
 import type { PlotPoint } from "./analytics.ts"
 
 const data = parseChain(JSON.parse(readFileSync(resolve("public/data/semiconductor.json"), "utf8")))
@@ -111,6 +112,57 @@ describe("judgments", () => {
     expect(evaluateJudgment(spec, { sk2026: "14289390", dell2026: "100", dell2027: "110" }).status).toBe("confirmed")
     expect(evaluateJudgment(spec, { sk2026: "20000000", dell2026: "100", dell2027: "110" }).status).toBe("rejected")
     expect(evaluateJudgment(spec, { sk2026: "100" }).status).toBe("incomplete")
+  })
+})
+
+describe("chart edge", () => {
+  const company = data.companies[0]
+  if (!company) throw new Error("fixture has no company")
+
+  function series(xs: number[]): PlotSeries {
+    return {
+      company,
+      unit: "usd_m",
+      definition: "test",
+      proxySeries: false,
+      points: xs.map((x) => point(x)),
+    }
+  }
+
+  it("stays empty when nothing was reported, including a missing layer", () => {
+    expect(chartEdge([])).toBe("empty")
+    expect(chartEdge([series([])])).toBe("empty")
+  })
+
+  it("does not treat one year as a line", () => {
+    expect(chartEdge([series([2024])])).toBe("single-year")
+    expect(chartEdge([series([2024]), series([2024])])).toBe("single-year")
+  })
+
+  it("plots once two different years exist", () => {
+    expect(chartEdge([series([2023, 2024])])).toBe("plot")
+    expect(chartEdge([series([2023]), series([2025])])).toBe("plot")
+  })
+})
+
+describe("scenario slider text", () => {
+  it("names observed at zero and scenario anywhere else, without translating the figure", () => {
+    expect(shockValueText(0, "+0.0%", "en")).toBe("+0.0%, observed")
+    expect(shockValueText(0, "+0.0%", "zh")).toBe("+0.0%，观察值")
+    expect(shockValueText(10, "+10.0%", "en")).toBe("+10.0%, scenario")
+    expect(shockValueText(-10, "-10.0%", "zh")).toBe("-10.0%，情景")
+  })
+})
+
+describe("tabs", () => {
+  const ids = ["materials", "devices", "systems"] as const
+
+  it("moves along the chain and ignores other keys", () => {
+    expect(nextTab(ids, "materials", "ArrowRight")).toBe("devices")
+    expect(nextTab(ids, "materials", "ArrowLeft")).toBe("systems")
+    expect(nextTab(ids, "devices", "Home")).toBe("materials")
+    expect(nextTab(ids, "devices", "End")).toBe("systems")
+    expect(nextTab(ids, "devices", "Enter")).toBeNull()
   })
 })
 

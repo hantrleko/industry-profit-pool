@@ -1,3 +1,4 @@
+import type { Locale } from "./locale.ts"
 import type { ScenarioSpec } from "./types.ts"
 
 export function profitIndex(elasticity: number, shockPct: number): number {
@@ -6,6 +7,12 @@ export function profitIndex(elasticity: number, shockPct: number): number {
 
 export function shockedUsd(observedUsdMillion: number, elasticity: number, shockPct: number): number {
   return observedUsdMillion * (1 + elasticity * (shockPct / 100))
+}
+
+/** Slider announcement: the formatted percent, then observed or scenario. The number itself is not translated. */
+export function shockValueText(shockPct: number, formatted: string, locale: Locale): string {
+  if (shockPct === 0) return locale === "en" ? `${formatted}, observed` : `${formatted}，观察值`
+  return locale === "en" ? `${formatted}, scenario` : `${formatted}，情景`
 }
 
 export function clampShock(spec: ScenarioSpec, shockPct: number): number {

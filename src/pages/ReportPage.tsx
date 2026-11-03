@@ -21,7 +21,7 @@ export function ReportPage() {
         {t.reportLede}
         {state.status === "ready" ? ` ${fill(t.reportCompiled, { date: state.data.meta.compiledAt })}` : ""}
       </p>
-      <p className="flex flex-wrap gap-3 text-sm">
+      <p className="no-print flex flex-wrap gap-3 text-sm">
         <Link to="/judgments" className="text-copper underline">
           {t.openJudgments}
         </Link>
