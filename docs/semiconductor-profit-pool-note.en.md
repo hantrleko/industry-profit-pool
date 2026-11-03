@@ -1,8 +1,8 @@
 # Reading one chain: semiconductor profit pools and capital expenditure
 
-Industry Profit Pool & Capex Cycle Lab — semiconductor note, compiled 2026-11-02.
+Industry Profit Pool & Capex Cycle Lab. Semiconductor note, compiled 2026-11-02.
 
-This is not an industry panorama and not a list of tradable views. It answers one question: in the latest disclosed fiscal year, whose statements hold the profit across materials, devices, and systems; whose capital expenditure slows first; and which figures this desk refuses to fill in.
+This note does not cover the whole industry, and it is not a list of trades. It answers one question: in the latest disclosed fiscal year, whose statements hold the profit across materials, devices, and systems; whose capital expenditure slows first; and which figures this desk refuses to fill in.
 
 中文摘要：毛利和营业利润分开堆放。产能、稼动率、订单和售价留空。财年没有被拧成同一个十二月。下面三条前瞻判断有验证日，只有后续披露到达之后才能标成成立或不成立。
 
@@ -81,4 +81,4 @@ TSMC's 2026 full-year gross margin is strictly above the 56.1% of full-year 2024
 
 ## Where you can stop
 
-Three sentences are enough. Device gross profit sat high in 2025. Wafer capital expenditure has already turned down while foundry capital expenditure is still rising. Systems revenue is not semiconductor profit. The other blank cells are the edge of the fixture, not a chart that has not been finished.
+Keep three sentences. Device gross profit sat high in 2025. Wafer capital expenditure has already turned down while foundry capital expenditure is still rising. Systems revenue is not semiconductor profit. The other blank cells are the edge of the fixture, not a chart that has not been finished.

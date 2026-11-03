@@ -1,6 +1,6 @@
 # 半导体利润池与资本开支：一条链的读法
 
-Industry Profit Pool & Capex Cycle Lab — semiconductor note, compiled 2026-11-02.
+Industry Profit Pool & Capex Cycle Lab. Semiconductor note, compiled 2026-11-02.
 
 这不是行业全景，也不是可交易的观点清单。它只回答一个问题：在材料、器件、整机这三层里，最近一个已披露财年的利润记在谁的报表上，资本开支谁先慢下来，以及哪些数字我们拒绝填写。
 

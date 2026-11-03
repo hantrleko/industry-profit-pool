@@ -81,7 +81,7 @@ describe("language switch", () => {
     expect(chrome).not.toContain("Market Pulse")
     expect(chrome.toLowerCase()).not.toContain("portal")
     expect(chrome).not.toContain("门户")
-    expect(DESK_VERSION).toBe("V1.6")
+    expect(DESK_VERSION).toBe("V1.7")
   })
 
   it("translates the desk without moving companies, points, or blank series", () => {

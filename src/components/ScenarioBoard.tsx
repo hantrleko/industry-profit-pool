@@ -130,7 +130,7 @@ export function ScenarioBoard({
                 />
               </div>
               <p className="mt-2 text-xs text-muted">
-                {locale === "en" ? "Elasticity" : "弹性"} {spec.elasticity}
+                {t.elasticityLabel} {spec.elasticity}
               </p>
               <p className={cn("mt-2 min-h-5 text-xs", shock === 0 ? "text-sage" : "text-copper")}>
                 {shock === 0 ? t.matchesObserved : t.scenarioTag}

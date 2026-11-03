@@ -8,6 +8,18 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
+## V1.7
+
+The on-screen sentences are rewritten in both languages. A finance reader should be able to read them straight through: one idea, a verb, and the number or mechanism when the desk already has one. Charts, folds, elasticities, blank series, judgment bounds, the two teaching fixtures, the compare, and the browser download stay. The fixture date is still 2026-11-02.
+
+The welcome guide still has three steps. The wording changed, so the first visit shows it again. Dismissing it stores `ippl-onboard-1.7.0`. Replay guide opens it again. The version chip reads 1.7.0. The stamp on the teaching fixtures is still 教学 / 应用夹具，不是预测 / Teaching / application fixture, not a forecast.
+
+## V1.7 做了什么
+
+界面上的句子用中文和英文重写了一遍。读起来应是研究台的书面语：一句一事，有动词，数字和机制还在原来的地方。图、折叠、弹性、空白序列、判断边界、两则教学夹具、对照和浏览器下载都还在。资料编译日仍是 2026-11-02。
+
+初次指引仍是三步。文字改过，所以会再出现一次。关掉后记在 `ippl-onboard-1.7.0`。重新指引可以再打开。版本是 1.7.0。教学夹具上的标记仍是「教学 / 应用夹具，不是预测」。
+
 ## V1.6
 
 Charts carry the comparison. Long notes start folded. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, and scoring are unchanged. The two teaching fixtures, the compare, and the browser download stay.

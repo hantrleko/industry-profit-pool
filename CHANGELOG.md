@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0
+
+On-screen copy, in Chinese and English. Methods, charts, folds, scenario packs, compare, and the browser download are unchanged. The fixture date is still 2026-11-02.
+
+- Welcome, headers, fold titles, empty states, scenario blurbs, the memo, and other interface sentences are written as short full sentences. The honesty stamp stays「教学 / 应用夹具，不是预测」/ “Teaching / application fixture, not a forecast”.
+- The welcome text changed enough to show once more. Dismissing it stores `ippl-onboard-1.7.0`. Replay guide still opens it. The version chip reads 1.7.0.
+
+界面文案，中文和英文一起改。方法、图、折叠、情景包、对照和浏览器下载都没有改。资料编译日仍是 2026-11-02。
+
+- 欢迎、页眉、折叠标题、空白状态、情景说明、备忘和其他界面句子改成短的完整句。诚实标记仍是「教学 / 应用夹具，不是预测」。
+- 欢迎文字改得够多，所以会再出现一次。关掉后记在 `ippl-onboard-1.7.0`。重新指引仍能打开。版本是 1.7.0。
+
 ## 1.6.0
 
 Charts first, and the long notes fold. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, scoring, the teaching fixtures, the compare, and the browser download are unchanged.
