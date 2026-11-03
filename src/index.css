@@ -115,14 +115,16 @@ label {
   }
 
   .fixture-chip,
-  .version-chip {
+  .version-chip,
+  .teaching-chip {
     display: inline-flex !important;
     border: 1px solid #111 !important;
     color: #111 !important;
     background: #fff !important;
   }
 
-  .fixture-chip {
+  .fixture-chip,
+  .teaching-chip {
     display: block !important;
   }
 
@@ -965,6 +967,53 @@ input[type="checkbox"]:not(.sr-only) {
 
 .desk-footer a:hover {
   color: var(--color-paper);
+}
+
+#application-pack,
+#scenario-compare,
+#desk-export {
+  scroll-margin-top: 16rem;
+}
+
+.teaching-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--color-sage) 55%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-sage) 10%, transparent);
+  padding: 0.55rem 0.75rem;
+  color: var(--color-sage);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.pack-card {
+  width: 100%;
+  text-align: left;
+}
+
+.memo-field {
+  min-height: 8.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.sibling-strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sibling-note {
+  margin-left: 0.35rem;
+  color: var(--color-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
 }
 
 @keyframes desk-sheen {

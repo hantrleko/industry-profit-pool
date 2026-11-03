@@ -4,9 +4,9 @@ export const PAGES_HOME = "https://hantrleko.github.io/industry-profit-pool/"
 
 export const FAMILY_NAME = "Eugene Finance"
 
-export const DESK_VERSION = "V1.4"
+export const DESK_VERSION = "V1.5"
 
-export const DESK_VERSION_LABEL = "1.4.0"
+export const DESK_VERSION_LABEL = "1.5.0"
 
 export const DATA_FILE = "data/semiconductor.json"
 

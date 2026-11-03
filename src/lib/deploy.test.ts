@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { SIBLING_DESKS } from "./siblings.ts"
 import { chainDataUrl, DESK_VERSION, DESK_VERSION_LABEL, FAMILY_NAME, PAGES_BASE, PAGES_HOME } from "./site.ts"
 
 describe("pages deploy contract", () => {
@@ -41,9 +42,9 @@ describe("pages deploy contract", () => {
     expect(pkg.name).toBe("industry-profit-pool")
     expect(pkg.homepage).toBe(PAGES_HOME)
     expect(pkg.license).toBe("MIT")
-    expect(pkg.version).toBe("1.4.0")
-    expect(DESK_VERSION).toBe("V1.4")
-    expect(DESK_VERSION_LABEL).toBe("1.4.0")
+    expect(pkg.version).toBe("1.5.0")
+    expect(DESK_VERSION).toBe("V1.5")
+    expect(DESK_VERSION_LABEL).toBe("1.5.0")
     expect(DESK_VERSION_LABEL).toBe(pkg.version)
     expect(FAMILY_NAME).toBe("Eugene Finance")
     const shell = readFileSync("src/components/Shell.tsx", "utf8")
@@ -58,5 +59,21 @@ describe("pages deploy contract", () => {
     expect(html).not.toContain("Market Pulse")
     expect(readFileSync("LICENSE", "utf8")).toContain("MIT License")
     expect(readFileSync("LICENSE", "utf8")).toContain("Han Yuchen")
+  })
+
+  it("lists other research pages without turning the footer into a portal", () => {
+    expect(SIBLING_DESKS.length).toBeGreaterThanOrEqual(2)
+    const hrefs = SIBLING_DESKS.map((desk) => desk.href)
+    expect(new Set(hrefs).size).toBe(hrefs.length)
+    for (const desk of SIBLING_DESKS) {
+      expect(desk.href.startsWith("https://hantrleko.github.io/")).toBe(true)
+      expect(desk.href).not.toBe(PAGES_HOME)
+      expect(`${desk.nameZh} ${desk.nameEn}`).not.toMatch(/QuantLab|Market Pulse|EF LAB|portal|门户/)
+    }
+    const shell = readFileSync("src/components/Shell.tsx", "utf8")
+    expect(shell).toContain("SIBLING_DESKS")
+    expect(shell).not.toContain("QuantLab")
+    expect(shell).not.toContain("Market Pulse")
+    expect(shell).not.toContain("EF LAB")
   })
 })
