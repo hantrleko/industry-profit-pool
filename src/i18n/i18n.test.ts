@@ -32,6 +32,10 @@ describe("language switch", () => {
     expect(messages.en.footerLead).toContain(messages.en.brandTitle)
     expect(messages.zh.footer).toContain("离线资料")
     expect(messages.en.footer.toLowerCase()).toContain("offline fixture")
+    expect(messages.zh.welcomeStep1).toContain("不是选股器")
+    expect(messages.zh.welcomeStep1).toContain("折")
+    expect(messages.en.welcomeStep1.toLowerCase()).toContain("not a screener")
+    expect(messages.en.welcomeStep1.toLowerCase()).toContain("fold")
     expect(messages.zh.welcomeStep2).toContain("产业链")
     expect(messages.zh.welcomeStep2).toContain("时间线")
     expect(messages.zh.welcomeStep2).toContain("三条判断")
@@ -77,7 +81,7 @@ describe("language switch", () => {
     expect(chrome).not.toContain("Market Pulse")
     expect(chrome.toLowerCase()).not.toContain("portal")
     expect(chrome).not.toContain("门户")
-    expect(DESK_VERSION).toBe("V1.5")
+    expect(DESK_VERSION).toBe("V1.6")
   })
 
   it("translates the desk without moving companies, points, or blank series", () => {

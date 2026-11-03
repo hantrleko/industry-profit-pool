@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6.0
+
+Charts first, and the long notes fold. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, scoring, the teaching fixtures, the compare, and the browser download are unchanged.
+
+- Chain revenue, profit change, and capital expenditure draw as bars and sparklines. Profit indexes and the demand shock draw against a fixed center (index 100, shock 0). The scenario compare draws the two columns as paired marks. No new chart library.
+- Method notes, the sample-sum sentence, company tables, scenario amounts, the compare grid, timeline levels, sealed judgment rules, and report sections start closed. The teaching-fixture chip, the offline chip, and the capacity blank stay on the page.
+- The slider, the two fixtures, the compare, and JSON / CSV / memo download stay on the scenario page without the essays in front of them.
+- The welcome guide still has the same three steps. The first step adds one clause: charts compare, long notes fold. Dismissing it stores `ippl-onboard-1.6.0`. Replay guide still opens it. The version chip reads 1.6.0.
+
+图放在前面，长说明折起来。资料编译日仍是 2026-11-02。弹性、空白序列、判断边界、计分、教学夹具、对照和浏览器下载都没有改。
+
+- 产业链的收入、利润变化和资本开支画成条和走势线。利润指数和需求冲击对着固定中线（指数 100，冲击 0）。情景对照把两列画成成对的记号。没有新的图表库。
+- 方法说明、样本合计、公司表、情景金额、对照数字、时间线原值、封存的判断规则和报告分节默认收起。教学夹具的标记、离线说明，以及产能留白仍留在页面上。
+- 滑杆、两则夹具、对照，以及 JSON / CSV / 备忘下载都在需求情景页上，前面不再先排长文。
+- 初次指引仍是原来的三步。第一步补了一句：对照先看图，长说明折起来。关掉后记在 `ippl-onboard-1.6.0`。重新指引仍能打开。版本是 1.6.0。
+
 ## 1.5.0
 
 Application scenarios, a compare, and a browser download. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, and scoring are unchanged.

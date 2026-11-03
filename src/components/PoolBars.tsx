@@ -5,6 +5,8 @@ import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel } from "../lib/labels.ts"
 import type { SegmentId } from "../lib/types.ts"
+import { Fold } from "./Fold.tsx"
+import { ShareBar } from "./Viz.tsx"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
 
@@ -16,6 +18,8 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
   const positives = rows.map((row) => row.usd?.usdMillion ?? 0).filter((value) => value > 0)
   const max = Math.max(...positives, 1)
   const min = Math.min(...positives, max)
+  const layerGross = ORDER.map((id) => sumPool(segmentRows(rows, id), "grossProfit").usdMillion ?? 0)
+  const grossMax = Math.max(...layerGross, 1)
 
   const widthOf = (usd: number) => {
     if (!log) return (usd / max) * 100
@@ -39,7 +43,29 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
           {log ? t.poolLogOn : t.poolLogOff}
         </button>
       </div>
-      <p className="text-sm text-muted">{t.poolLinearNote}</p>
+      <ul className="meter-list">
+        {ORDER.map((id, index) => {
+          const gross = layerGross[index] ?? 0
+          const name = layerName(id)
+          return (
+            <li key={id} className="meter-row">
+              <span className="meter-name" style={{ color: SEGMENT_COLOR[id] }}>
+                {name}
+              </span>
+              <span className="meter-fig font-mono">{gross > 0 ? formatUsdMillion(gross, locale) : "—"}</span>
+              <ShareBar
+                pct={gross > 0 ? (gross / grossMax) * 100 : 0}
+                color={SEGMENT_COLOR[id]}
+                label={`${name} ${gross > 0 ? formatUsdMillion(gross, locale) : "—"}`}
+              />
+            </li>
+          )
+        })}
+      </ul>
+      <Fold title={t.foldScale}>
+        <p>{t.poolApart}</p>
+        <p>{t.poolLinearNote}</p>
+      </Fold>
       <p className="text-xs text-faint md:hidden">{t.chartScrollHint}</p>
       <div className="chart-scroll">
       <div className="min-w-[32rem] space-y-5 md:min-w-0">

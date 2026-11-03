@@ -9,7 +9,9 @@ import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { htmlLang } from "../lib/locale.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
-import { Callout, NextStep } from "./States.tsx"
+import { Fold } from "./Fold.tsx"
+import { IndexMeter, ShockMeter } from "./Viz.tsx"
+import { NextStep } from "./States.tsx"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
 
@@ -48,9 +50,6 @@ export function ScenarioBoard({
         <p className="section-lede">{t.scenarioLede}</p>
         {detail ? <NextStep to="/judgments">{t.nextScenario}</NextStep> : null}
       </div>
-      <Callout title={t.scenarioCallout}>
-        <p>{scenario.disclaimer}</p>
-      </Callout>
       <div className="panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="demand-shock" className="text-sm text-muted">
@@ -78,9 +77,10 @@ export function ScenarioBoard({
           <span>0%</span>
           <span>{formatPct(scenario.shockMaxPct / 100, locale)}</span>
         </div>
+        <ShockMeter shockPct={shock} label={`${t.demandShock} ${formatPct(shock / 100, locale)}`} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <p id="demand-shock-note" className="font-mono text-xs text-faint">
-            {shock === 0 ? t.matchesObserved : t.scenarioTag}. {t.scenarioFormula}
+            {shock === 0 ? t.matchesObserved : t.scenarioTag}
           </p>
           <button type="button" className="btn press" onClick={() => setShock(0)}>
             {t.resetShock}
@@ -100,6 +100,11 @@ export function ScenarioBoard({
           </p>
         ) : null}
       </div>
+      <Fold title={t.foldScenarioNotes}>
+        <p className="text-paper">{t.scenarioCallout}</p>
+        <p>{scenario.disclaimer}</p>
+        <p className="font-mono text-xs">{t.scenarioFormula}</p>
+      </Fold>
       <div className="grid gap-3 md:grid-cols-3">
         {ORDER.map((id) => {
           const segment = data.segments.find((item) => item.id === id)
@@ -117,18 +122,39 @@ export function ScenarioBoard({
               <p className="index-figure" style={{ color: SEGMENT_COLOR[id] }}>
                 {formatIndex(index, locale)}
               </p>
+              <div className="mt-3">
+                <IndexMeter
+                  index={index}
+                  color={SEGMENT_COLOR[id]}
+                  label={`${segment ? segmentLabel(segment, locale) : id} ${formatIndex(index, locale)}`}
+                />
+              </div>
               <p className="mt-2 text-xs text-muted">
-                {locale === "en" ? "Profit index" : "利润指数"} · {locale === "en" ? "elasticity" : "弹性"} {spec.elasticity}
+                {locale === "en" ? "Elasticity" : "弹性"} {spec.elasticity}
               </p>
               <p className={cn("mt-2 min-h-5 text-xs", shock === 0 ? "text-sage" : "text-copper")}>
                 {shock === 0 ? t.matchesObserved : t.scenarioTag}
               </p>
-              {detail ? <p className="mt-3 text-sm text-muted">{spec.rationale}</p> : null}
             </article>
           )
         })}
       </div>
       {detail ? (
+        <Fold title={t.foldElasticities}>
+          {ORDER.map((id) => {
+            const spec = scenario.segments[id]
+            const named = data.segments.find((item) => item.id === id)
+            return (
+              <p key={id}>
+                <span className="text-paper">{named ? segmentLabel(named, locale) : id}. </span>
+                {spec.rationale}
+              </p>
+            )
+          })}
+        </Fold>
+      ) : null}
+      {detail ? (
+        <Fold title={t.foldScenarioRows}>
         <div className="table-frame chart-scroll">
           <p className="px-3 pt-2 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
           <table className="data-table min-w-[720px]">
@@ -164,6 +190,7 @@ export function ScenarioBoard({
             </tbody>
           </table>
         </div>
+        </Fold>
       ) : (
         <p className="text-sm text-muted">
           {t.scenarioHintBefore}{" "}

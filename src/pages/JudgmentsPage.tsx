@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
-import { Callout, Gate, NextStep } from "../components/States.tsx"
+import { Fold } from "../components/Fold.tsx"
+import { Gate, NextStep } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, parseNumeric } from "../lib/format.ts"
@@ -29,9 +30,10 @@ function JudgmentDesk({ data }: { data: ChainFile }) {
         <p className="section-lede">{fill(t.judgmentsLede, { date: data.meta.compiledAt })}</p>
         <NextStep to="/">{t.nextJudgments}</NextStep>
       </div>
-      <Callout title={t.howVerdict}>
+      <Fold title={t.howVerdict}>
         <p>{t.howVerdictBody}</p>
-      </Callout>
+        <p>{t.judgmentsMore}</p>
+      </Fold>
       <div className="space-y-4">
         {data.judgments.map((judgment) => (
           <JudgmentCard key={judgment.id} spec={judgment} compiledAt={data.meta.compiledAt} />
@@ -136,25 +138,25 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
         {t.verifyOn} {spec.verificationDate}
         {waiting ? ` · ${t.notYetDue}` : ""}
       </p>
+      <p className="mt-3 text-sm text-paper">{spec.claim}</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-copper/35 bg-bg/50 p-3">
+        <Fold title={t.foldRule}>
           <p className="kicker">{t.sealedRule}</p>
-          <p className="mt-2 text-sm">{spec.claim}</p>
           <h4 className="mt-3 text-sm text-copper">{t.ruleHeading}</h4>
-          <p className="mt-2 text-sm text-muted">{spec.rule}</p>
+          <p className="mt-2">{spec.rule}</p>
           <h4 className="mt-3 text-sm text-copper">{t.observedAnchors}</h4>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-4">
             {spec.observedBasis.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
           <h4 className="mt-3 text-sm text-copper">{t.notClaimed}</h4>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-4">
             {spec.notClaimed.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </div>
+        </Fold>
         <form onSubmit={onSubmit} onKeyDown={onKeyDown} className={cn("sheet", dirty && "sheet-dirty")}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm text-copper">{t.localSheet}</h4>
@@ -230,7 +232,9 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
               {t.clearSheet}
             </button>
           </div>
-          <p className="no-print mt-2 text-xs text-faint">{t.sheetKeys}</p>
+          <Fold title={t.foldKeys}>
+            <p>{t.sheetKeys}</p>
+          </Fold>
         </form>
       </div>
     </article>

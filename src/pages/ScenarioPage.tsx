@@ -57,6 +57,7 @@ function ScenarioDesk({ data }: { data: ChainFile }) {
   return (
     <div className="space-y-8">
       <ApplicationPack data={data} loadedId={loadedId} shock={shock} onLoad={load} />
+      <ScenarioBoard data={data} detail shock={shock} onShock={applyShock} loadedName={loadedName} />
       <ScenarioCompare
         data={data}
         shock={shock}
@@ -65,7 +66,6 @@ function ScenarioDesk({ data }: { data: ChainFile }) {
         onLeft={setCompareLeft}
         onRight={setCompareRight}
       />
-      <ScenarioBoard data={data} detail shock={shock} onShock={applyShock} loadedName={loadedName} />
       <DeskExport
         data={data}
         locale={locale}
