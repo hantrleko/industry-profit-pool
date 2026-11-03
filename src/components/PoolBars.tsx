@@ -40,7 +40,9 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
         </button>
       </div>
       <p className="text-sm text-muted">{t.poolLinearNote}</p>
-      <div className="space-y-5">
+      <p className="text-xs text-faint md:hidden">{t.chartScrollHint}</p>
+      <div className="chart-scroll">
+      <div className="min-w-[32rem] space-y-5 md:min-w-0">
         {ORDER.map((id) => {
           const group = segmentRows(rows, id)
           const gross = sumPool(group, "grossProfit")
@@ -60,6 +62,11 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
                   {operating.rows.length === 0 ? t.noOpSample : ""}
                 </span>
               </div>
+              {group.length === 0 ? (
+                <p role="status" className="rounded border border-dashed border-line px-3 py-3 text-sm text-muted">
+                  {t.emptySegment}
+                </p>
+              ) : (
               <ul className="space-y-2">
                 {group.map((row) => {
                   const usd = row.usd?.usdMillion
@@ -95,9 +102,11 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
                   )
                 })}
               </ul>
+              )}
             </div>
           )
         })}
+      </div>
       </div>
     </section>
   )

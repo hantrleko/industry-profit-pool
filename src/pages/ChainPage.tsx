@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { Fragment, useState, type KeyboardEvent } from "react"
 import { PoolBars } from "../components/PoolBars.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
 import { Callout, Gate, KindBadge } from "../components/States.tsx"
@@ -8,6 +8,7 @@ import { latestPoint, metricOf, poolRow, toUsd, yoyRatio } from "../lib/analytic
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
+import { nextTab } from "../lib/tabs.ts"
 import type { Company, Segment, SegmentId } from "../lib/types.ts"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
@@ -28,6 +29,13 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
   const { locale } = useLocale()
   const t = useT()
   if (!segment) return null
+  const onChainKey = (event: KeyboardEvent<HTMLButtonElement>, id: SegmentId) => {
+    const next = nextTab(ORDER, id, event.key)
+    if (!next) return
+    event.preventDefault()
+    setSegmentId(next)
+    window.requestAnimationFrame(() => document.getElementById(`chain-tab-${next}`)?.focus())
+  }
 
   return (
     <div className="space-y-8">
@@ -39,26 +47,34 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
           {data.meta.alignment}
         </p>
       </Callout>
-      <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch">
+      <p className="text-xs text-faint lg:hidden">{t.chartScrollHint}</p>
+      <div
+        className="chart-scroll -mx-4 flex snap-x snap-mandatory items-stretch gap-2 px-4 pb-2 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0"
+        role="tablist"
+        aria-label={t.chainTabs}
+      >
         {ORDER.map((id, index) => {
           const item = data.segments.find((segmentItem) => segmentItem.id === id)
           const names = data.companies.filter((company) => company.segment === id)
           if (!item) return null
           return (
-            <div key={id} className="contents">
+            <Fragment key={id}>
               {index > 0 ? (
-                <div className="flex items-center justify-center gap-2 text-faint lg:flex-col lg:gap-1">
-                  <span className="font-mono text-[11px] tracking-widest">{t.productFlow}</span>
-                  <span aria-hidden className="inline-block rotate-90 text-copper lg:rotate-0">
-                    →
-                  </span>
+                <div aria-hidden className="flex w-8 shrink-0 items-center justify-center text-faint lg:w-auto lg:flex-col lg:gap-1">
+                  <span className="hidden font-mono text-[11px] tracking-widest lg:inline">{t.productFlow}</span>
+                  <span className="text-copper">→</span>
                 </div>
               ) : null}
               <button
                 type="button"
-                aria-pressed={segmentId === id}
+                id={`chain-tab-${id}`}
+                role="tab"
+                aria-selected={segmentId === id}
+                aria-controls="segment-panel"
+                tabIndex={segmentId === id ? 0 : -1}
                 onClick={() => setSegmentId(id)}
-                className="rounded-lg border bg-panel p-4 text-left"
+                onKeyDown={(event) => onChainKey(event, id)}
+                className="min-h-44 w-[17.5rem] shrink-0 snap-start rounded-lg border bg-panel p-4 text-left lg:w-auto"
                 style={{ borderColor: segmentId === id ? SEGMENT_COLOR[id] : "#35413a" }}
               >
                 <p className="font-mono text-[11px] tracking-widest text-faint">{segmentKicker(item, locale)}</p>
@@ -73,7 +89,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
                   ))}
                 </ul>
               </button>
-            </div>
+            </Fragment>
           )
         })}
       </div>
@@ -111,8 +127,8 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
   const revenueSum = convertible.reduce((total, item) => total + (item.usd?.usdMillion ?? 0), 0)
 
   return (
-    <section className="space-y-4" aria-labelledby="segment-detail">
-      <h2 id="segment-detail" className="font-serif text-2xl">
+    <section id="segment-panel" role="tabpanel" aria-labelledby={`chain-tab-${segment.id}`} className="space-y-4">
+      <h2 className="font-serif text-2xl">
         {segmentLabel(segment, locale)}
       </h2>
       <div className="grid gap-3 lg:grid-cols-2">

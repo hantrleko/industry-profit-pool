@@ -5,7 +5,7 @@ import { poolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
-import { profitIndex, shockedUsd } from "../lib/scenario.ts"
+import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
 import { Callout } from "./States.tsx"
 
@@ -52,7 +52,12 @@ export function ScenarioBoard({
           step={scenario.shockStepPct}
           value={shock}
           onChange={(event) => setShock(Number(event.target.value))}
-          aria-valuetext={formatPct(shock / 100, locale)}
+          aria-valuemin={scenario.shockMinPct}
+          aria-valuemax={scenario.shockMaxPct}
+          aria-valuenow={shock}
+          aria-valuetext={shockValueText(shock, formatPct(shock / 100, locale), locale)}
+          aria-describedby="demand-shock-note"
+          className="min-h-11"
         />
         <div className="mt-1 flex justify-between font-mono text-[11px] text-faint">
           <span>{formatPct(scenario.shockMinPct / 100, locale)}</span>
@@ -60,8 +65,10 @@ export function ScenarioBoard({
           <span>{formatPct(scenario.shockMaxPct / 100, locale)}</span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-xs text-faint">{t.scenarioFormula}</p>
-          <button type="button" className="rounded border border-line px-3 py-1 text-sm text-muted" onClick={() => setShock(0)}>
+          <p id="demand-shock-note" className="font-mono text-xs text-faint">
+            {shock === 0 ? t.matchesObserved : t.scenarioTag}. {t.scenarioFormula}
+          </p>
+          <button type="button" className="inline-flex min-h-11 items-center rounded border border-line px-3 text-sm text-muted" onClick={() => setShock(0)}>
             {t.resetShock}
           </button>
         </div>
@@ -93,7 +100,8 @@ export function ScenarioBoard({
         })}
       </div>
       {detail ? (
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div className="chart-scroll rounded-lg border border-line">
+          <p className="px-3 pt-2 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-panel-2 text-xs text-muted">
               <tr>

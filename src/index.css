@@ -43,8 +43,8 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-copper);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-copper);
+  outline-offset: 3px;
 }
 
 label:has(:focus-visible) {
@@ -67,6 +67,75 @@ label:has(:focus-visible) {
 
 .skip-link:focus {
   transform: translateY(0);
+  outline: 3px solid #1a140c;
+}
+
+button,
+a,
+summary,
+label {
+  touch-action: manipulation;
+}
+
+.chart-scroll {
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  .chart-scroll {
+    box-shadow: inset -16px 0 14px -12px rgba(224, 161, 90, 0.75);
+    padding-bottom: 0.25rem;
+  }
+}
+
+@media print {
+  header {
+    position: static !important;
+    background: #fff !important;
+  }
+
+  body,
+  header,
+  main,
+  article,
+  section,
+  aside {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .skip-link,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  .fixture-chip {
+    display: block !important;
+    border: 1px solid #111 !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+
+  .text-muted,
+  .text-faint,
+  .text-paper,
+  .text-copper,
+  .text-sage,
+  .text-clay,
+  .text-mist {
+    color: #222 !important;
+  }
+
+  a {
+    color: #111 !important;
+  }
+
+  input {
+    border: 1px solid #333 !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
 }
 
 summary {

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react"
 import { NavLink, useLocation } from "react-router-dom"
-import { fill } from "../i18n/messages.ts"
+import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { useChain } from "../lib/use-chain.ts"
 import { cn } from "../lib/format.ts"
@@ -39,28 +39,26 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#desk" className="skip-link">
         {t.skip}
       </a>
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/92 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.18em] text-copper">{t.brandKicker}</p>
-            <h1 className="mt-1 font-serif text-2xl leading-tight text-paper md:text-3xl">{t.brandTitle}</h1>
-            <p className="text-sm text-muted">{t.brandSub}</p>
+      <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 md:py-4">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] tracking-[0.16em] text-copper md:text-[11px]">{t.brandKicker}</p>
+            <h1 className="mt-0.5 font-serif text-lg leading-tight text-paper md:text-3xl">{t.brandTitle}</h1>
+            <p className="truncate text-xs text-muted sm:whitespace-normal sm:text-sm">{t.brandSub}</p>
           </div>
-          <div className="flex items-start gap-3 md:max-w-sm md:flex-col md:items-end">
-            <button
-              type="button"
-              id="lang"
-              onClick={toggleLocale}
-              className="shrink-0 rounded-full border border-copper/70 px-3 py-1 font-mono text-xs tracking-widest text-copper hover:bg-copper/10"
-              aria-label={t.langAria}
-              lang={locale === "en" ? "zh-CN" : "en"}
-            >
-              {t.langButton}
-            </button>
-            <p className="text-sm text-muted">{t.brandAside}</p>
-          </div>
+          <button
+            type="button"
+            id="lang"
+            onClick={toggleLocale}
+            className="lang-toggle no-print inline-flex min-h-11 shrink-0 items-center rounded-full border border-copper/70 px-3 font-mono text-xs tracking-widest text-copper hover:bg-copper/10"
+            aria-label={t.langAria}
+            lang={locale === "en" ? "zh-CN" : "en"}
+          >
+            {t.langButton}
+          </button>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-3" aria-label={t.navLabel}>
+        <p className="mx-auto max-w-6xl px-4 pb-2 text-xs leading-snug text-muted md:text-sm">{t.brandAside}</p>
+        <nav className="chart-scroll no-print mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 py-1" aria-label={t.navLabel}>
           {nav.map((item) => (
             <NavLink
               key={item.to}
@@ -68,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
               end={item.to === "/"}
               className={({ isActive }) =>
                 cn(
-                  "shrink-0 rounded-full border px-3 py-1.5 text-sm",
+                  "inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 text-sm",
                   isActive ? "border-copper bg-copper/15 text-paper" : "border-line text-muted hover:text-paper",
                 )
               }
@@ -78,11 +76,24 @@ export function Shell({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
+        <p className="fixture-chip border-t border-copper/40 px-4 py-1.5 text-center text-[11px] leading-snug text-copper" role="note">
+          <span className="block" lang="zh-CN">
+            {fill(messages.zh.fixtureChip, { date: compiled })}
+          </span>
+          <span className="block" lang="en">
+            {fill(messages.en.fixtureChip, { date: compiled })}
+          </span>
+        </p>
+        <p className="sr-only" aria-live="polite">
+          {t.langNow}
+        </p>
       </header>
-      <main id="desk" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-6">
+      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-56 px-4 py-4 outline-none md:scroll-mt-48 md:py-6">
         {children}
       </main>
-      <footer className="mx-auto max-w-6xl px-4 pb-10 text-xs leading-relaxed text-faint">{fill(t.footer, { date: compiled })}</footer>
+      <footer className="no-print mx-auto max-w-6xl px-4 pb-10 text-xs leading-relaxed text-faint">
+        {fill(t.footer, { date: compiled })}
+      </footer>
     </div>
   )
 }

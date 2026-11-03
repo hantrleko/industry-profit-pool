@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import { hasHan, translateCitation } from "./citations.ts"
 import { localizeChain } from "./localize.ts"
 import { messages } from "./messages.ts"
+import { formatValue } from "../lib/format.ts"
+import { DESK_VERSION } from "../lib/site.ts"
 import { parseChain } from "../lib/parse.ts"
 
 const data = parseChain(JSON.parse(readFileSync(resolve("public/data/semiconductor.json"), "utf8")))
@@ -20,6 +22,12 @@ describe("language switch", () => {
     expect(Object.keys(messages.en).sort()).toEqual(Object.keys(messages.zh).sort())
     expect(messages.zh.langButton).toBe("EN")
     expect(messages.en.langButton).toBe("中文")
+    expect(messages.zh.brandKicker).toContain(DESK_VERSION)
+    expect(messages.en.brandKicker).toContain(DESK_VERSION)
+    expect(messages.en.noLocalVerification).toBe("No local verification yet")
+    expect(messages.zh.noLocalVerification).toBe("尚无本地核验")
+    expect(messages.zh.fixtureChip).toContain("{date}")
+    expect(messages.en.fixtureChip).toContain("{date}")
     expect(messages.en.brandAside.toLowerCase()).toContain("not a screener")
     expect(messages.zh.brandAside).toContain("不是选股器")
   })
@@ -44,6 +52,11 @@ describe("language switch", () => {
     expect(localized.judgments.map((item) => item.marginLowerExclusive ?? item.sumcoCapex2024OkuJpy ?? item.skInventory2025MillionKrw)).toEqual(
       data.judgments.map((item) => item.marginLowerExclusive ?? item.sumcoCapex2024OkuJpy ?? item.skInventory2025MillionKrw),
     )
+    expect(localized.meta.compiledAt).toBe("2026-11-02")
+    expect(localized.companies.map((company) => company.ticker)).toEqual(data.companies.map((company) => company.ticker))
+    expect(formatValue(56.1, "pct", "en")).toBe("56.1%")
+    expect(formatValue(56.1, "pct", "zh")).toBe("56.1%")
+    expect(formatValue(62.3, "pct", "en")).toBe(formatValue(62.3, "pct", "zh"))
     expect(localized.scenario.segments.devices.elasticity).toBe(1.7)
     expect(localized.judgments.find((item) => item.id === "margin-path")?.rule).toContain("56.1")
     expect(localized.judgments.find((item) => item.id === "margin-path")?.rule).toContain("62.3")

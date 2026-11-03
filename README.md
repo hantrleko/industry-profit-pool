@@ -6,11 +6,23 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
-## What’s new in this polish
+## V1.2
+
+The fixture date is still 2026-11-02. This polish does not advance it, and it does not fill capacity, orders, or ASP.
+
+The Pages workflow runs tests and lint before the build. The header stays usable on a narrow screen, charts that overflow can be scrolled, and focus rings stay visible. A chip on every page says the file is an offline fixture. Print hides the navigation and keeps that chip. Judgment worksheets save and clear from the keyboard. The sealed rule sits apart from a local draft. An empty sheet says 尚无本地核验 / No local verification yet. Capacity and orders stay blank, with the reason in both languages. One year of data does not draw an empty chart. The 中文 / EN control remains in the header. Numbers and identity do not follow the locale.
+
+## What’s new in V1.1
 
 V1.1 adds an in-app 中文 / EN switch, the same control as the other research desks: the button names the language you are switching to, and the choice stays in this browser (`ippl-lang`). Desk copy, units, the long note, and the judgment worksheet follow that switch. Numbers, source labels’ figures, and the three judgment bounds do not.
 
 The package `homepage` is the GitHub Pages URL. The license is MIT. The Pages workflow still copies `index.html` to `404.html` and uploads `dist`, on current action majors.
+
+## V1.2 改了什么
+
+资料编译日仍是 2026-11-02。这一版没有把日期往后挪，也没有补产能、订单或售价。
+
+Pages 工作流在构建前跑测试和 lint。窄屏上顶栏仍能用，超出屏幕的图可以横滑，焦点环看得见。每一页都有一条离线资料说明。打印时导航收起，这条说明留下。判断工作表可以用键盘保存和清空。封存的规则和本地草稿分开。空白的工作表同时写着「尚无本地核验」和 “No local verification yet”。产能和订单仍是空白，两种语言都说明为什么空着。只有一个年份时不画一张空图。页眉的中文 / EN 开关还在。数字和身份不跟着语言翻。
 
 ## 这一版打磨了什么
 
@@ -50,7 +62,7 @@ The chain map, timeline, scenario slider, report, and three judgments are separa
 
 ## 数据边界
 
-数字在 `public/data/semiconductor.json`。编译日 2026-11-02。来源是公司业绩稿、年报和说明会，不是实时行情。
+数字在 `public/data/semiconductor.json`。编译日 2026-11-02。V1.2 没有改这个日期，也没有在发布后补过数。来源是公司业绩稿、年报和说明会，不是实时行情。
 
 刻意没有写进去的内容：
 

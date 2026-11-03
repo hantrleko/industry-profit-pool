@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from "react"
+import { useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
 import { Callout, Gate } from "../components/States.tsx"
-import { fill } from "../i18n/messages.ts"
+import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, parseNumeric } from "../lib/format.ts"
 import {
@@ -40,15 +40,31 @@ function JudgmentDesk({ data }: { data: ChainFile }) {
   )
 }
 
+function sameInputs(left: Record<string, string>, right: Record<string, string>): boolean {
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)])
+  for (const key of keys) {
+    if ((left[key] ?? "") !== (right[key] ?? "")) return false
+  }
+  return true
+}
+
+function hasEntry(raw: Record<string, string>): boolean {
+  return Object.values(raw).some((value) => value.trim() !== "")
+}
+
 function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: string }) {
   const { locale } = useLocale()
   const t = useT()
-  const raw = useSyncExternalStore(
+  const saved = useSyncExternalStore(
     subscribeJudgments,
     () => judgmentInputs(spec.id),
     () => judgmentInputs(spec.id),
   )
-  const verdict = evaluateJudgment(spec, raw, locale)
+  const [draft, setDraft] = useState<Record<string, string>>(() => ({ ...judgmentInputs(spec.id) }))
+  const [notice, setNotice] = useState<"" | "saved" | "cleared">("")
+  const verdict = evaluateJudgment(spec, draft, locale)
+  const dirty = !sameInputs(draft, saved)
+  const emptySheet = !hasEntry(draft) && !hasEntry(saved)
   const waiting = spec.verificationDate > compiledAt
   const statusLabel: Record<VerdictStatus, string> = {
     pending: t.pending,
@@ -58,13 +74,48 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
   }
 
   const write = (key: string, value: string) => {
-    setJudgmentInputs(spec.id, { ...raw, [key]: value })
+    setNotice("")
+    setDraft((current) => ({ ...current, [key]: value }))
   }
+
+  const save = () => {
+    setJudgmentInputs(spec.id, { ...draft })
+    setNotice("saved")
+  }
+
+  const clear = () => {
+    setDraft({})
+    clearJudgmentInputs(spec.id)
+    setNotice("cleared")
+  }
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    save()
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault()
+      save()
+      return
+    }
+    if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+      event.preventDefault()
+    }
+    if (event.key === "Escape") {
+      event.preventDefault()
+      setDraft({ ...saved })
+      setNotice("")
+    }
+  }
+
+  const noticeText = notice === "saved" ? t.savedLocal : notice === "cleared" ? t.clearedSheet : ""
 
   return (
     <article className="rounded-lg border border-line bg-panel p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono text-[11px] tracking-widest text-faint">{spec.titleEn}</p>
           <h3 className="font-serif text-xl">{spec.title}</h3>
         </div>
@@ -80,15 +131,17 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
           {statusLabel[verdict.status]}
         </p>
       </div>
-      <p className="mt-3 text-sm">{spec.claim}</p>
       <p className="mt-2 text-xs text-faint">
         {t.verifyOn} {spec.verificationDate}
         {waiting ? ` · ${t.notYetDue}` : ""}
-        <span className="ml-2 rounded border border-line px-1.5 py-0.5">{t.localSheet}</span>
       </p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div>
-          <h4 className="text-sm text-copper">{t.observedAnchors}</h4>
+        <div className="rounded-lg border border-copper/40 bg-bg/40 p-3">
+          <p className="font-mono text-[11px] tracking-widest text-copper">{t.sealedRule}</p>
+          <p className="mt-2 text-sm">{spec.claim}</p>
+          <h4 className="mt-3 text-sm text-copper">{t.ruleHeading}</h4>
+          <p className="mt-2 text-sm text-muted">{spec.rule}</p>
+          <h4 className="mt-3 text-sm text-copper">{t.observedAnchors}</h4>
           <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-muted">
             {spec.observedBasis.map((item) => (
               <li key={item}>{item}</li>
@@ -101,22 +154,38 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
             ))}
           </ul>
         </div>
-        <div>
-          <h4 className="text-sm text-copper">{t.ruleHeading}</h4>
-          <p className="mt-2 text-sm text-muted">{spec.rule}</p>
+        <form onSubmit={onSubmit} onKeyDown={onKeyDown} className={cn("min-w-0 rounded-lg border p-3", dirty ? "border-dashed border-copper" : "border-line")}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm text-copper">{t.localSheet}</h4>
+            <span className={cn("rounded-full border px-2 py-0.5 font-mono text-[11px]", dirty ? "border-copper text-copper" : "border-line text-faint")}>
+              {dirty ? t.draftBadge : emptySheet ? t.noLocalVerification : t.savedLocal}
+            </span>
+          </div>
+          {emptySheet ? (
+            <p role="status" className="mt-3 rounded border border-dashed border-line px-3 py-2 text-sm">
+              <span className="block" lang="zh-CN">
+                {messages.zh.noLocalVerification}
+              </span>
+              <span className="block" lang="en">
+                {messages.en.noLocalVerification}
+              </span>
+            </p>
+          ) : null}
           <div className="mt-3 space-y-3">
             {spec.inputs.map((input) => {
-              const value = raw[input.key] ?? ""
+              const value = draft[input.key] ?? ""
               const trimmed = value.trim()
               const parsed = parseNumeric(trimmed)
               const invalid = trimmed !== "" && parsed === null
               const decimalShare = spec.id === "margin-path" && parsed !== null && parsed > 0 && parsed < 5
               const hintId = `${spec.id}-${input.key}-hint`
+              const inputId = `${spec.id}-${input.key}`
               return (
-                <label key={input.key} className="block text-sm">
+                <label key={input.key} htmlFor={inputId} className="block text-sm">
                   <span>{input.label}</span>
                   <span className="ml-2 font-mono text-xs text-faint">{input.unit}</span>
                   <input
+                    id={inputId}
                     value={value}
                     onChange={(event) => write(input.key, event.target.value)}
                     inputMode="decimal"
@@ -125,7 +194,7 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
                     aria-invalid={invalid || undefined}
                     aria-describedby={hintId}
                     className={cn(
-                      "mt-1 w-full rounded border bg-bg px-3 py-2 font-mono",
+                      "mt-1 min-h-11 w-full rounded border bg-bg px-3 py-2 font-mono",
                       invalid ? "border-clay" : "border-line",
                     )}
                   />
@@ -138,17 +207,33 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
               )
             })}
           </div>
+          {dirty ? <p className="mt-3 text-xs text-copper">{t.draftReading}</p> : null}
           <p role="status" aria-live="polite" className="mt-3 rounded border border-line bg-bg px-3 py-2 text-sm text-paper">
             {verdict.detail}
           </p>
-          <button
-            type="button"
-            onClick={() => clearJudgmentInputs(spec.id)}
-            className="mt-3 rounded border border-line px-3 py-1.5 text-sm text-muted"
-          >
-            {t.clearSheet}
-          </button>
-        </div>
+          {noticeText ? (
+            <p role="status" aria-live="polite" className="mt-2 text-xs text-sage">
+              {noticeText}
+            </p>
+          ) : null}
+          <div className="no-print mt-3 flex flex-wrap gap-2">
+            <button
+              type="submit"
+              aria-keyshortcuts="Control+Enter"
+              className="inline-flex min-h-11 items-center rounded border border-copper px-3 text-sm text-paper"
+            >
+              {t.saveSheet}
+            </button>
+            <button
+              type="button"
+              onClick={clear}
+              className="inline-flex min-h-11 items-center rounded border border-line px-3 text-sm text-muted"
+            >
+              {t.clearSheet}
+            </button>
+          </div>
+          <p className="no-print mt-2 text-xs text-faint">{t.sheetKeys}</p>
+        </form>
       </div>
     </article>
   )

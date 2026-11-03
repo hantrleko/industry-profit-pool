@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { chainDataUrl, PAGES_BASE, PAGES_HOME } from "./site.ts"
+import { chainDataUrl, DESK_VERSION, PAGES_BASE, PAGES_HOME } from "./site.ts"
 
 describe("pages deploy contract", () => {
   it("builds the fixture url from the vite base", () => {
@@ -26,13 +26,23 @@ describe("pages deploy contract", () => {
     expect(workflow).toContain("actions/checkout@v7")
     expect(workflow).toContain("actions/setup-node@v7")
     expect(workflow).toContain("path: dist")
+    const testAt = workflow.indexOf("npm test")
+    const lintAt = workflow.indexOf("npm run lint")
+    const buildAt = workflow.indexOf("npm run build")
+    const uploadAt = workflow.indexOf("actions/upload-pages-artifact@v5")
+    expect(testAt).toBeGreaterThan(-1)
+    expect(lintAt).toBeGreaterThan(testAt)
+    expect(buildAt).toBeGreaterThan(lintAt)
+    expect(uploadAt).toBeGreaterThan(buildAt)
   })
 
   it("names the package for this repo and points homepage at pages", () => {
-    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { name: string; homepage: string; license: string }
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { name: string; homepage: string; license: string; version: string }
     expect(pkg.name).toBe("industry-profit-pool")
     expect(pkg.homepage).toBe(PAGES_HOME)
     expect(pkg.license).toBe("MIT")
+    expect(pkg.version).toBe("1.2.0")
+    expect(DESK_VERSION).toBe("V1.2")
     expect(readFileSync("LICENSE", "utf8")).toContain("MIT License")
     expect(readFileSync("LICENSE", "utf8")).toContain("Han Yuchen")
   })

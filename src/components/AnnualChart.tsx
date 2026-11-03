@@ -1,5 +1,5 @@
 import { useLocale, useT } from "../i18n/use-t.ts"
-import { annualRuns, type PlotSeries } from "../lib/analytics.ts"
+import { annualRuns, chartEdge, type PlotSeries } from "../lib/analytics.ts"
 import { COMPANY_COLOR } from "../lib/colors.ts"
 import { chartTag, companyLabel } from "../lib/labels.ts"
 
@@ -30,8 +30,32 @@ export function AnnualChart({
 }) {
   const { locale } = useLocale()
   const t = useT()
+  const edge = chartEdge(series)
   const active = series.filter((item) => item.points.length > 0)
-  if (active.length === 0) return null
+  if (edge !== "plot") {
+    const listed = series.flatMap((item) =>
+      item.points
+        .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
+        .map((point) => ({ company: item.company, point })),
+    )
+    return (
+      <div role="status" aria-live="polite" className="rounded-lg border border-dashed border-line px-4 py-6">
+        <p className="font-serif text-lg">{edge === "single-year" ? t.chartSingleYearTitle : t.chartEmptyTitle}</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted">{edge === "single-year" ? t.chartSingleYearBody : t.chartEmptyBody}</p>
+        {edge === "single-year" ? (
+          <ul className="mt-3 space-y-1 text-sm">
+            {listed.map(({ company, point }) => (
+              <li key={`${company.id}-${point.periodEnd}`}>
+                <span className="text-paper">{companyLabel(company, locale)}</span>
+                <span className="ml-2 font-mono text-xs text-faint">{point.fiscalLabel}</span>
+                <span className="ml-2 font-mono">{yFormat(point.y)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    )
+  }
 
   const width = 820
   const height = 320
@@ -84,6 +108,9 @@ export function AnnualChart({
   return (
     <figure>
       <p className="mb-2 font-mono text-[11px] tracking-wide text-faint">{unitCaption}</p>
+      <p className="mb-1 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
+      <div className="chart-scroll">
+        <div className="min-w-[40rem] md:min-w-0">
       <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" role="img" aria-label={t.chartAria}>
         {yTicks.map((tick) => (
           <g key={tick}>
@@ -147,6 +174,8 @@ export function AnnualChart({
           </text>
         ))}
       </svg>
+        </div>
+      </div>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         {active.map((item) => (
           <span key={item.company.id} className="inline-flex items-center gap-1.5">

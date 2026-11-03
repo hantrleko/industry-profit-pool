@@ -245,6 +245,24 @@ export function gapText(company: Company, metricId: string): string | null {
   return metric.gap ?? "未披露，保持空白"
 }
 
+export type ChartEdge = "empty" | "single-year" | "plot"
+
+/** A line needs two different years. One year, or no finite points, is not a blank chart. */
+export function chartEdge(series: PlotSeries[]): ChartEdge {
+  const years = new Set<number>()
+  let count = 0
+  for (const item of series) {
+    for (const point of item.points) {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue
+      count += 1
+      years.add(point.x)
+    }
+  }
+  if (count === 0) return "empty"
+  if (years.size < 2) return "single-year"
+  return "plot"
+}
+
 export function sameUnit(series: PlotSeries[]): string | null {
   const units = new Set(series.filter((item) => item.points.length > 0).map((item) => item.unit))
   if (units.size !== 1) return null
