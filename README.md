@@ -8,6 +8,22 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
+## V1.8
+
+The address can bring the same desk back. A method note leads with one sentence. Charts, folds, elasticities, blank series, judgment bounds, the two teaching fixtures, the compare, and the browser download stay. The fixture date is still 2026-11-02.
+
+The fragment sits after the page path, so the GitHub Pages base `/industry-profit-pool/` is unchanged. `l` is the language. Other keys appear only when they differ from the default: `seg` chain layer, `m` timeline metric (`margin` is gross margin), `ly` timeline layer, `al=fis` fiscal-year numbers, `sc=lvl` levels, `px=1` wafer-output proxy, `co` company ids (`-` means none), `sk` demand shock, `pk` teaching fixture, `cl` and `cr` compare columns, `log=1` log scale, `f` open notes. A missing or unknown value falls back to the default. The welcome guide is not in the address. It still opens on the first visit and after this version, and dismissing it stores `ippl-onboard-1.8.0`.
+
+Open a method note and the conclusion is already in the summary. 展开细节 / Show details holds the formula and the longer note. The version chip reads 1.8.0. A JSON download includes `"live": false` and, when the browser has an address, `share`.
+
+## V1.8 做了什么
+
+地址可以带回同一张台。方法说明先给一句结论。图、折叠、弹性、空白序列、判断边界、两则教学夹具、对照和浏览器下载都还在。资料编译日仍是 2026-11-02。
+
+片段写在页面路径后面，GitHub Pages 的 `/industry-profit-pool/` 不变。`l` 是语言。其余只在和默认不同时出现：`seg` 产业链的层，`m` 时间线指标（`margin` 是毛利率），`ly` 时间线的层，`al=fis` 按财年编号，`sc=lvl` 原值，`px=1` 出货量代理，`co` 公司（`-` 表示一个都不勾），`sk` 需求冲击，`pk` 教学夹具，`cl` 和 `cr` 对照两列，`log=1` 对数刻度，`f` 打开的说明。缺了或认不出的值回到默认。地址里没有初次指引。指引仍在第一次来访和这一版出现，关掉后记在 `ippl-onboard-1.8.0`。
+
+打开一条方法说明，结论已经在标题下面。公式和更长的说明在「展开细节」里。版本是 1.8.0。JSON 下载带 `"live": false`，浏览器有地址时还有 `share`。
+
 ## V1.7
 
 The on-screen sentences are rewritten in both languages. A finance reader should be able to read them straight through: one idea, a verb, and the number or mechanism when the desk already has one. Charts, folds, elasticities, blank series, judgment bounds, the two teaching fixtures, the compare, and the browser download stay. The fixture date is still 2026-11-02.

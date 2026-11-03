@@ -5,6 +5,7 @@ import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, kindLabel } from "../lib/format.ts"
 import type { PointKind } from "../lib/types.ts"
 import { useChain } from "../lib/use-chain.ts"
+import { useShareHash } from "../lib/use-share.ts"
 import type { ChainFile } from "../lib/types.ts"
 
 export function Loading() {
@@ -74,9 +75,10 @@ export function Callout({ title, children }: { title: string; children: ReactNod
 }
 
 export function NextStep({ to, children }: { to: string; children: ReactNode }) {
+  const hash = useShareHash()
   return (
     <p className="next-step no-print">
-      <Link to={to}>{children}</Link>
+      <Link to={{ pathname: to, hash }}>{children}</Link>
     </p>
   )
 }
@@ -84,10 +86,11 @@ export function NextStep({ to, children }: { to: string; children: ReactNode }) 
 export function ChainCue({ lead }: { lead: string }) {
   const t = useT()
   const { locale } = useLocale()
+  const hash = useShareHash()
   return (
     <p className="next-step no-print mt-2">
       {lead}
-      <Link to="/">{t.navChain}</Link>
+      <Link to={{ pathname: "/", hash }}>{t.navChain}</Link>
       {locale === "en" ? "." : "。"}
     </p>
   )

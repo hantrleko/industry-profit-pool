@@ -1,17 +1,19 @@
-import { useState, type CSSProperties } from "react"
+import { type CSSProperties } from "react"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { segmentRows, sumPool, type PoolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel } from "../lib/labels.ts"
+import { patchShare } from "../lib/share.ts"
 import type { SegmentId } from "../lib/types.ts"
-import { Fold } from "./Fold.tsx"
+import { useShare } from "../lib/use-share.ts"
+import { MethodNote } from "./Fold.tsx"
 import { ShareBar } from "./Viz.tsx"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
 
 export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: SegmentId }) {
-  const [log, setLog] = useState(false)
+  const log = useShare().log
   const { locale } = useLocale()
   const t = useT()
   const layerName = (id: SegmentId) => (id === "materials" ? t.upstream : id === "devices" ? t.coreDevices : t.downstream)
@@ -37,7 +39,7 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
         <button
           type="button"
           className={cn("btn press shrink-0", log && "btn-on")}
-          onClick={() => setLog((value) => !value)}
+          onClick={() => patchShare({ log: !log })}
           aria-pressed={log}
         >
           {log ? t.poolLogOn : t.poolLogOff}
@@ -62,10 +64,10 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
           )
         })}
       </ul>
-      <Fold title={t.foldScale}>
+      <MethodNote id="scale" title={t.foldScale} conclusion={t.concludeScale}>
         <p>{t.poolApart}</p>
         <p>{t.poolLinearNote}</p>
-      </Fold>
+      </MethodNote>
       <p className="text-xs text-faint md:hidden">{t.chartScrollHint}</p>
       <div className="chart-scroll">
       <div className="min-w-[32rem] space-y-5 md:min-w-0">

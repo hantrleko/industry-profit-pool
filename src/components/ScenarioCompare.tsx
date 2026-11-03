@@ -228,7 +228,7 @@ export function ScenarioCompare({
           },
         ]}
       />
-      <Fold title={t.foldCompare}>
+      <Fold id="compare" title={t.foldCompare} lead={t.compareLede}>
       <div className="table-frame chart-scroll">
         <p className="px-3 pt-2 text-xs text-faint md:hidden">{t.chartScrollHint}</p>
         <table className="data-table min-w-[640px]">

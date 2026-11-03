@@ -1,13 +1,15 @@
-import { useState, type KeyboardEvent } from "react"
+import { type KeyboardEvent } from "react"
 import { AnnualChart } from "../components/AnnualChart.tsx"
-import { Fold } from "../components/Fold.tsx"
+import { MethodNote } from "../components/Fold.tsx"
 import { ChainCue, Gate, KindBadge, NextStep } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, axisScale, formatValue } from "../lib/format.ts"
 import { gapText, indexSeries, plotMetric, sameUnit, type PlotSeries } from "../lib/analytics.ts"
 import { companyLabel } from "../lib/labels.ts"
+import { patchShare } from "../lib/share.ts"
 import { nextTab } from "../lib/tabs.ts"
+import { useShare } from "../lib/use-share.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
 
 const METRICS = ["revenue", "grossMargin", "inventory", "capex", "capacity", "orders"] as const
@@ -18,12 +20,13 @@ export function TimelinePage() {
 }
 
 function TimelineDesk({ data }: { data: ChainFile }) {
-  const [segment, setSegment] = useState<SegmentId | "all">("devices")
-  const [metric, setMetric] = useState<(typeof METRICS)[number]>("grossMargin")
-  const [align, setAlign] = useState<"calendar" | "fiscal">("calendar")
-  const [scale, setScale] = useState<"index" | "level">("index")
-  const [outputProxy, setOutputProxy] = useState(false)
-  const [picked, setPicked] = useState<string[] | null>(null)
+  const share = useShare()
+  const segment = share.layer
+  const metric = share.metric
+  const align = share.align
+  const scale = share.scale
+  const outputProxy = share.proxy
+  const picked = share.companies
   const { locale } = useLocale()
   const t = useT()
 
@@ -39,7 +42,11 @@ function TimelineDesk({ data }: { data: ChainFile }) {
     id === "materials" ? t.segMaterials : id === "devices" ? t.segDevices : id === "systems" ? t.segSystems : t.segAll
 
   const pool = segment === "all" ? data.companies : data.companies.filter((company) => company.segment === segment)
-  const selectedIds = picked ?? pool.map((company) => company.id)
+  const inLayer = picked === null ? null : pool.filter((company) => picked.includes(company.id)).map((company) => company.id)
+  const selectedIds =
+    inLayer === null || (inLayer.length === 0 && picked !== null && picked.length > 0)
+      ? pool.map((company) => company.id)
+      : inLayer
   const selected = pool.filter((company) => selectedIds.includes(company.id))
 
   const plottedMetric = metric === "capacity" && outputProxy ? "waferShipments" : metric
@@ -62,8 +69,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
   const axis = axisScale(unit, axisValues, locale)
   const yFormat = (value: number) => axis.format(value)
   const chooseMetric = (id: (typeof METRICS)[number]) => {
-    setMetric(id)
-    setScale(id === "grossMargin" ? "level" : "index")
+    patchShare({ metric: id, scale: id === "grossMargin" ? "level" : "index" })
   }
   const onMetricKey = (event: KeyboardEvent<HTMLButtonElement>, id: (typeof METRICS)[number]) => {
     const next = nextTab(METRICS, id, event.key)
@@ -76,8 +82,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
     const next = nextTab(LAYERS, id, event.key)
     if (!next) return
     event.preventDefault()
-    setSegment(next)
-    setPicked(null)
+    patchShare({ layer: next, companies: null })
     window.requestAnimationFrame(() => document.getElementById(`layer-tab-${next}`)?.focus())
   }
 
@@ -86,9 +91,9 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       <div>
         <h2 className="section-title">{t.timelineTitle}</h2>
         <NextStep to="/judgments">{t.nextTimeline}</NextStep>
-        <Fold title={t.foldRead}>
+        <MethodNote id="read-time" title={t.foldRead} conclusion={t.concludeTime}>
           <p>{data.meta.alignment}</p>
-        </Fold>
+        </MethodNote>
       </div>
       <div className="panel control-deck">
       <div>
@@ -125,10 +130,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
             aria-controls="timeline-panel"
             tabIndex={segment === id ? 0 : -1}
             className="tab press"
-            onClick={() => {
-              setSegment(id)
-              setPicked(null)
-            }}
+            onClick={() => patchShare({ layer: id, companies: null })}
             onKeyDown={(event) => onLayerKey(event, id)}
           >
             {segmentLabelText(id)}
@@ -153,7 +155,10 @@ function TimelineDesk({ data }: { data: ChainFile }) {
                   const current = new Set(selectedIds)
                   if (current.has(company.id)) current.delete(company.id)
                   else current.add(company.id)
-                  setPicked([...current])
+                  const next = [...current]
+                  const allIds = pool.map((item) => item.id)
+                  const same = next.length === allIds.length && allIds.every((item) => next.includes(item))
+                  patchShare({ companies: same ? null : next })
                 }}
               />
               {companyLabel(company, locale)}
@@ -167,7 +172,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
           type="button"
           aria-pressed={align === "calendar"}
           className={cn("seg-btn press", align === "calendar" && "seg-btn-on")}
-          onClick={() => setAlign("calendar")}
+          onClick={() => patchShare({ align: "calendar" })}
         >
           {t.alignCalendar}
         </button>
@@ -175,7 +180,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
           type="button"
           aria-pressed={align === "fiscal"}
           className={cn("seg-btn press", align === "fiscal" && "seg-btn-on")}
-          onClick={() => setAlign("fiscal")}
+          onClick={() => patchShare({ align: "fiscal" })}
         >
           {t.alignFiscal}
         </button>
@@ -185,7 +190,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
             type="button"
             aria-pressed={useIndex}
             className={cn("btn press", useIndex && "btn-on")}
-            onClick={() => setScale((value) => (value === "index" ? "level" : "index"))}
+            onClick={() => patchShare({ scale: scale === "index" ? "level" : "index" })}
           >
             {useIndex ? t.scaleIndex : t.scaleLevel}
           </button>
@@ -193,18 +198,18 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       </div>
       </div>
       {align === "fiscal" ? (
-        <Fold title={t.fiscalWarningTitle}>
+        <MethodNote id="fiscal" title={t.fiscalWarningTitle} conclusion={t.concludeFiscal}>
           <p>{t.fiscalWarningBody}</p>
-        </Fold>
+        </MethodNote>
       ) : null}
       {!blank && !canUseLevel && metric !== "grossMargin" && metric !== "capacity" ? (
-        <Fold title={t.mixedTitle}>
+        <MethodNote id="mixed" title={t.mixedTitle} conclusion={t.concludeMixed}>
           <p>{t.mixedCurrency}</p>
-        </Fold>
+        </MethodNote>
       ) : null}
       {metric === "capacity" ? (
         <label className="flex items-start gap-2 text-sm text-muted">
-          <input type="checkbox" checked={outputProxy} onChange={(event) => setOutputProxy(event.target.checked)} />
+          <input type="checkbox" checked={outputProxy} onChange={(event) => patchShare({ proxy: event.target.checked })} />
           <span>{t.outputProxy}</span>
         </label>
       ) : null}
@@ -239,7 +244,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
               <AnnualChart series={series} yFormat={yFormat} unitCaption={axis.caption} />
             </div>
           )}
-          <Fold title={t.foldSeries}>
+          <MethodNote id="series" title={t.foldSeries} conclusion={t.concludeSeries}>
             <p>{t.chartNote}</p>
             <SeriesTable series={rawSeries} />
             <ul className="space-y-1">
@@ -251,7 +256,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
                   </li>
                 ))}
             </ul>
-          </Fold>
+          </MethodNote>
         </>
       )}
       </div>

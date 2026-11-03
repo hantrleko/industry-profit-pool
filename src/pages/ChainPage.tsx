@@ -1,5 +1,5 @@
-import { Fragment, useState, type CSSProperties, type KeyboardEvent } from "react"
-import { Fold } from "../components/Fold.tsx"
+import { Fragment, type CSSProperties, type KeyboardEvent } from "react"
+import { Fold, MethodNote } from "../components/Fold.tsx"
 import { PoolBars } from "../components/PoolBars.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
 import { Gate, KindBadge, NextStep } from "../components/States.tsx"
@@ -10,7 +10,10 @@ import { latestPoint, metricOf, poolRow, sortedPoints, toUsd, yoyRatio } from ".
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
+import { lastSentence } from "../lib/lead.ts"
+import { applySharedShock, patchShare } from "../lib/share.ts"
 import { nextTab } from "../lib/tabs.ts"
+import { useShare } from "../lib/use-share.ts"
 import type { ChainFile, Company, Segment, SegmentId } from "../lib/types.ts"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
@@ -35,7 +38,9 @@ function layerRevenueUsd(data: ChainFile, id: SegmentId): number {
 }
 
 function ChainDesk({ data }: { data: ChainFile }) {
-  const [segmentId, setSegmentId] = useState<SegmentId>("devices")
+  const share = useShare()
+  const segmentId = share.segment
+  const setSegmentId = (id: SegmentId) => patchShare({ segment: id })
   const segment = data.segments.find((item) => item.id === segmentId) ?? data.segments[0]
   const companies = data.companies.filter((company) => company.segment === segmentId)
   const rows = data.companies.map(poolRow)
@@ -54,11 +59,11 @@ function ChainDesk({ data }: { data: ChainFile }) {
 
   return (
     <div className="swap-in space-y-6">
-      <Fold title={t.foldRead}>
+      <MethodNote id="read-chain" title={t.foldRead} conclusion={t.concludeChain}>
         <p>
           {t.mapArrows} {data.meta.alignment}
         </p>
-      </Fold>
+      </MethodNote>
       <NextStep to="/timeline">{t.nextChain}</NextStep>
       <p className="text-xs text-faint lg:hidden">{t.chartScrollHint}</p>
       <div
@@ -109,11 +114,17 @@ function ChainDesk({ data }: { data: ChainFile }) {
       </div>
       <SegmentDetail segment={segment} companies={companies} />
       <PoolBars rows={rows} highlight={segmentId} />
-      <ScenarioBoard data={data} highlight={segmentId} detail={false} />
-      <Fold title={t.companiesInLayer}>
+      <ScenarioBoard
+        data={data}
+        highlight={segmentId}
+        detail={false}
+        shock={share.shock}
+        onShock={(next) => applySharedShock(data.scenario, next)}
+      />
+      <Fold id="companies" title={t.companiesInLayer}>
         <CompanyTable companies={companies} />
       </Fold>
-      <Fold title={t.leftBlank}>
+      <MethodNote id="gaps" title={t.leftBlank} conclusion={t.concludeGaps}>
         <div className="grid gap-3 md:grid-cols-2">
           {data.gaps.map((gap) => (
             <article key={gap.topic}>
@@ -125,7 +136,7 @@ function ChainDesk({ data }: { data: ChainFile }) {
         <p className="mt-3">
           {t.notInV1}: {data.meta.notInScope.join(locale === "en" ? "; " : "；")}.
         </p>
-      </Fold>
+      </MethodNote>
     </div>
   )
 }
@@ -227,7 +238,7 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
           <p className="mt-3 text-xs text-faint">{t.capexPaceNote}</p>
         </article>
       </div>
-      <Fold title={t.foldLayer}>
+      <MethodNote id="layer" title={t.foldLayer} conclusion={lastSentence(segment.summary)}>
         <p>{segment.summary}</p>
         {segment.profitChange.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
@@ -249,13 +260,17 @@ function SegmentDetail({ segment, companies }: { segment: Segment; companies: Co
               {companyLabel(company, locale)}: {company.windowNote}
             </p>
           ))}
-      </Fold>
-      <Fold title={t.foldSample}>
+      </MethodNote>
+      <MethodNote
+        id="sample"
+        title={t.foldSample}
+        conclusion={convertible.length > 0 ? fill(t.sampleSumLead, { amount: formatUsdMillion(revenueSum, locale) }) : t.sampleSumNone}
+      >
         <p>
           {convertible.length > 0 ? fill(t.sampleSum, { amount: formatUsdMillion(revenueSum, locale) }) : t.sampleSumNone}
           {convertible.length !== revenue.length ? ` ${t.noBridgeExcluded}` : ""}
         </p>
-      </Fold>
+      </MethodNote>
     </section>
   )
 }
@@ -315,12 +330,17 @@ function CompanyTable({ companies }: { companies: Company[] }) {
       </div>
       <div className="space-y-2">
         {companies.map((company) => (
-          <details key={company.id} className="dossier">
-            <summary className="text-sm">
-              {companyLabel(company, locale)}
-              <span className="ml-2 font-mono text-xs text-faint">{t.dossier}</span>
-            </summary>
-            <div className="fold-body space-y-2">
+          <Fold
+            key={company.id}
+            id={`co-${company.id}`}
+            title={
+              <>
+                {companyLabel(company, locale)}
+                <span className="ml-2 font-mono text-xs text-faint">{t.dossier}</span>
+              </>
+            }
+          >
+            <div className="space-y-2">
               <p>
                 <span className="text-copper">{t.exposure}. </span>
                 {company.exposure}
@@ -351,7 +371,7 @@ function CompanyTable({ companies }: { companies: Company[] }) {
                 </ul>
               ) : null}
             </div>
-          </details>
+          </Fold>
         ))}
       </div>
     </div>

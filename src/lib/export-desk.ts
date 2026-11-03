@@ -30,6 +30,8 @@ export interface CompanyExportRow {
 export interface DeskExportDocument {
   desk: "industry-profit-pool"
   version: string
+  /** Offline fixture. The desk does not read a live feed. */
+  live: false
   family: typeof FAMILY_NAME
   kind: "teaching-application-fixture"
   teaching: typeof TEACHING_MARK
@@ -38,6 +40,8 @@ export interface DeskExportDocument {
   locale: Locale
   source: string
   fixture: string
+  /** Present when the browser can name the current desk address. */
+  share?: string
   demandShockPct: number
   loadedScenarioId: ApplicationScenarioId | null
   headline: ScenarioHeadline
@@ -56,6 +60,7 @@ export interface DeskExportInput {
   compareRight: CompareSlot
   memo: string
   exportedAt: string
+  shareUrl?: string
 }
 
 export function companyRows(data: ChainFile, shockPct: number): CompanyExportRow[] {
@@ -81,6 +86,7 @@ export function buildDeskExport(input: DeskExportInput): DeskExportDocument {
   return {
     desk: "industry-profit-pool",
     version: input.version,
+    live: false,
     family: FAMILY_NAME,
     kind: "teaching-application-fixture",
     teaching: TEACHING_MARK,
@@ -89,6 +95,7 @@ export function buildDeskExport(input: DeskExportInput): DeskExportDocument {
     locale: input.locale,
     source: PAGES_HOME,
     fixture: DATA_FILE,
+    ...(input.shareUrl ? { share: input.shareUrl } : {}),
     demandShockPct: input.shockPct,
     loadedScenarioId: input.loadedScenarioId,
     headline: buildHeadline(input.data, input.shockPct, "slider"),
@@ -191,6 +198,8 @@ export function deskCsvRows(doc: DeskExportDocument): CsvDraft[] {
   const rows: CsvDraft[] = [
     draft({ record: "meta", id: doc.desk, metric: "kind", fiscalLabel: doc.kind, note: "teaching-application-fixture" }),
     draft({ record: "meta", id: "compiledAt", metric: "compiledAt", fiscalLabel: doc.compiledAt, note: "offline-fixture" }),
+    draft({ record: "meta", id: "live", metric: "live", fiscalLabel: "false", note: "live:false" }),
+    ...(doc.share ? [draft({ record: "meta", id: "share", metric: "url", note: doc.share })] : []),
     draft({
       record: "headline",
       id: "materials",

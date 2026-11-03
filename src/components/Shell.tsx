@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { NavLink, useLocation } from "react-router-dom"
+import { FixtureShare } from "./FixtureShare.tsx"
 import { WelcomePanel } from "./WelcomePanel.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
@@ -15,6 +16,7 @@ import {
 } from "../lib/onboarding.ts"
 import { SIBLING_DESKS } from "../lib/siblings.ts"
 import { DESK_VERSION, DESK_VERSION_LABEL, FAMILY_NAME, PAGES_HOME } from "../lib/site.ts"
+import { useShareHash } from "../lib/use-share.ts"
 
 function memoryStore(): OnboardStore {
   const data = new Map<string, string>()
@@ -52,6 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const returnFocus = useRef(false)
   const secondaryLocale: Locale = locale === "en" ? "zh" : "en"
   const secondary = messages[secondaryLocale]
+  const hash = useShareHash()
 
   useEffect(() => {
     const page =
@@ -153,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {nav.map((item) => (
             <NavLink
               key={item.to}
-              to={item.to}
+              to={{ pathname: item.to, hash }}
               end={item.to === "/"}
               className={({ isActive }) => cn("nav-link press", isActive && "nav-link-on")}
             >
@@ -175,6 +178,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </p>
       </header>
       <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-56 px-4 py-6 outline-none md:scroll-mt-48 md:py-8">
+        {state.status === "ready" ? <FixtureShare data={state.data} /> : null}
         <WelcomePanel open={guideOpen} compiled={compiled} onDismiss={dismissGuide} />
         {children}
       </main>

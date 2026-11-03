@@ -195,11 +195,13 @@ input[type="range"] {
 
 .desk-brand {
   margin-top: 0.2rem;
+  min-width: 0;
   font-family: var(--font-serif);
   font-size: 1.28rem;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -727,6 +729,8 @@ input[type="checkbox"]:not(.sr-only) {
 }
 
 .dossier {
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid var(--color-line);
   border-radius: 0.85rem;
   background: var(--color-panel);
@@ -735,9 +739,10 @@ input[type="checkbox"]:not(.sr-only) {
 
 .dossier summary {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
+  min-width: 0;
   min-height: 2.75rem;
   border-radius: 0.45rem;
 }
@@ -746,14 +751,16 @@ input[type="checkbox"]:not(.sr-only) {
   display: none;
 }
 
-.dossier summary::after {
+.dossier > summary::after {
   content: "+";
+  flex: none;
   color: var(--color-copper);
   font-family: var(--font-mono);
   font-size: 0.95rem;
+  line-height: 1.35;
 }
 
-.dossier[open] summary::after {
+.dossier[open] > summary::after {
   content: "–";
 }
 
@@ -788,6 +795,38 @@ input[type="checkbox"]:not(.sr-only) {
   height: 100%;
   border-radius: 999px;
   transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fold-title,
+.fold-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fold-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fold-kicker {
+  color: var(--color-paper);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.method-conclusion {
+  color: var(--color-muted);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dossier-nest {
+  margin-top: 0.15rem;
+  background: transparent;
+  box-shadow: none;
 }
 
 .fold-body {

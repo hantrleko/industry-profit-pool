@@ -16,7 +16,7 @@ function memoryStore(): OnboardStore {
 
 describe("first-visit guide", () => {
   it("uses a versioned key and stays closed only after dismiss", () => {
-    expect(ONBOARD_STORAGE_KEY).toBe("ippl-onboard-1.7.0")
+    expect(ONBOARD_STORAGE_KEY).toBe("ippl-onboard-1.8.0")
     const store = memoryStore()
     expect(isOnboardDismissed(store)).toBe(false)
     dismissOnboard(store)
