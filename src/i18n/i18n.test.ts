@@ -42,6 +42,16 @@ describe("language switch", () => {
     expect(messages.en.welcomeStep3).toContain("{date}")
     expect(messages.zh.replayGuide).toBe("重新指引")
     expect(messages.en.replayGuide).toBe("Replay guide")
+    expect(messages.zh.packBadge).toBe("教学 / 应用夹具，不是预测")
+    expect(messages.en.packBadge).toBe("Teaching / application fixture, not a forecast")
+    expect(messages.zh.scenarioMidName).toContain("周期中段")
+    expect(messages.zh.scenarioLateName).toContain("周期后段")
+    expect(messages.en.scenarioMidName).toBe("Mid-cycle")
+    expect(messages.en.scenarioLateName.toLowerCase()).toContain("late")
+    expect(messages.zh.exportLede).toContain("浏览器")
+    expect(messages.en.exportLede.toLowerCase()).toContain("browser")
+    expect(messages.zh.siblingLead).not.toContain("门户")
+    expect(messages.en.siblingLead.toLowerCase()).not.toContain("portal")
     expect(messages.en.noLocalVerification).toBe("No local verification yet")
     expect(messages.zh.noLocalVerification).toBe("尚无本地核验")
     expect(messages.zh.fixtureChip).toContain("{date}")
@@ -55,11 +65,19 @@ describe("language switch", () => {
       messages.en.footerLead,
       messages.zh.welcomeTitle,
       messages.en.welcomeTitle,
+      messages.zh.packBadge,
+      messages.en.packBadge,
+      messages.zh.siblingLead,
+      messages.en.siblingLead,
+      messages.zh.exportLede,
+      messages.en.exportLede,
     ].join("\n")
     expect(chrome).not.toContain("EF LAB")
     expect(chrome).not.toContain("QuantLab")
     expect(chrome).not.toContain("Market Pulse")
-    expect(DESK_VERSION).toBe("V1.4")
+    expect(chrome.toLowerCase()).not.toContain("portal")
+    expect(chrome).not.toContain("门户")
+    expect(DESK_VERSION).toBe("V1.5")
   })
 
   it("translates the desk without moving companies, points, or blank series", () => {

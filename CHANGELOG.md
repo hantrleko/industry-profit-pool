@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0
+
+Application scenarios, a compare, and a browser download. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, and scoring are unchanged.
+
+- Two teaching fixtures on the scenario page: Mid-cycle (+10% demand shock) and Late cycle, spending still on the books (−10%). Loading one moves the existing slider. Profit indexes use the fixture elasticities. Capital expenditure, inventory changes, capacity, and orders stay observed or blank.
+- The block is labeled 教学 / 应用夹具，不是预测 / Teaching / application fixture, not a forecast.
+- A compare table sets the two fixtures side by side. Either column can switch to the live slider. Capacity points and order points stay 0.
+- JSON, CSV, and a short memo download in the browser. The memo starts as an editable prompt. Nothing is uploaded.
+- The footer lists other research pages on their own GitHub Pages sites. The welcome guide, replay control, offline chip, and the test-then-lint Pages workflow stay. The version chip reads 1.5.0.
+
+应用情景、对照，以及浏览器里的下载。资料编译日仍是 2026-11-02。弹性、空白序列、判断边界和计分都没有改。
+
+- 需求情景页有两则教学夹具：周期中段（+10%）和「周期后段 · 开支仍在」（−10%）。载入一则会移动原来的滑杆。利润指数用资料里的弹性。资本开支、存货变化、产能和订单留在观察值上，或继续空白。
+- 这一块标着「教学 / 应用夹具，不是预测」。
+- 对照表把两则夹具并排。任一列可以改成当前滑杆。产能点数和订单点数仍是 0。
+- JSON、CSV 和短备忘从浏览器下载。备忘先是一段可改的提示稿。没有上传。
+- 页脚列出其他研究页面，各自开在 GitHub Pages 上。初次指引、重新指引、离线说明，以及先测试再 lint 的 Pages 工作流都还在。版本是 1.5.0。
+
 ## 1.4.0
 
 Chrome for the Eugene Finance research desks, and a first-visit guide. The fixture date is still 2026-11-02. Methods, blank series, judgment bounds, and scoring are unchanged.

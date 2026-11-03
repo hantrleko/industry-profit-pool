@@ -1,10 +1,12 @@
 import { useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
+import { messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { poolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
+import { htmlLang } from "../lib/locale.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
 import { Callout, NextStep } from "./States.tsx"
@@ -15,13 +17,24 @@ export function ScenarioBoard({
   data,
   highlight,
   detail,
+  shock: shockProp,
+  onShock,
+  loadedName,
 }: {
   data: ChainFile
   highlight?: SegmentId
   detail: boolean
+  shock?: number
+  onShock?: (shockPct: number) => void
+  loadedName?: string | null
 }) {
   const { scenario } = data
-  const [shock, setShock] = useState(0)
+  const [shockState, setShockState] = useState(0)
+  const shock = shockProp ?? shockState
+  const setShock = (next: number) => {
+    if (onShock) onShock(next)
+    if (shockProp === undefined) setShockState(next)
+  }
   const rows = data.companies.map(poolRow)
   const { locale } = useLocale()
   const t = useT()
@@ -73,6 +86,19 @@ export function ScenarioBoard({
             {t.resetShock}
           </button>
         </div>
+        {detail && loadedName ? (
+          <p className="teaching-chip mt-3" role="note">
+            <span className="block" lang="zh-CN">
+              {messages.zh.packBadge}
+            </span>
+            <span className="block" lang="en">
+              {messages.en.packBadge}
+            </span>
+            <span className="block text-paper" lang={htmlLang(locale)}>
+              {loadedName}
+            </span>
+          </p>
+        ) : null}
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {ORDER.map((id) => {

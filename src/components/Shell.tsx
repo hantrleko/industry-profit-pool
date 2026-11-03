@@ -13,6 +13,7 @@ import {
   reopenOnboard,
   type OnboardStore,
 } from "../lib/onboarding.ts"
+import { SIBLING_DESKS } from "../lib/siblings.ts"
 import { DESK_VERSION, DESK_VERSION_LABEL, FAMILY_NAME, PAGES_HOME } from "../lib/site.ts"
 
 function memoryStore(): OnboardStore {
@@ -191,6 +192,21 @@ export function Shell({ children }: { children: ReactNode }) {
         <p className="mt-2">
           <a href={PAGES_HOME}>{PAGES_HOME}</a>
         </p>
+        <nav className="sibling-strip" aria-label={t.siblingLabel}>
+          <p lang={htmlLang(locale)}>{t.siblingLead}</p>
+          <ul>
+            {SIBLING_DESKS.map((desk) => (
+              <li key={desk.id}>
+                <a href={desk.href} rel="noreferrer">
+                  {locale === "en" ? desk.nameEn : desk.nameZh}
+                </a>
+                <span className="sibling-note" lang={htmlLang(secondaryLocale)}>
+                  {locale === "en" ? desk.nameZh : desk.nameEn}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </footer>
       <p className="sr-only" aria-live="polite">
         {guideLive}

@@ -8,6 +8,32 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
+## V1.5
+
+Application scenarios, a side-by-side compare, and a download of the desk you are looking at. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, and scoring are unchanged.
+
+Two teaching fixtures sit on the scenario page. Mid-cycle loads a +10% demand shock. Late cycle, spending still on the books loads −10%. Loading one moves the existing slider. Profit indexes use the elasticities already in the fixture. Capital expenditure, inventory changes, capacity, and orders stay on the observed print, or stay blank. A chip on that block reads 教学 / 应用夹具，不是预测 / Teaching / application fixture, not a forecast.
+
+The compare table puts headline metrics in two columns. Either column can be switched to the live slider. Sample sums stay sample sums. Capacity points and order points stay 0.
+
+Download JSON, CSV, or a short memo from the browser. Nothing is uploaded. The memo starts as a prompt you can edit. The welcome guide, replay control, offline chip, skip link, focus rings, print rules, and the test-then-lint Pages workflow stay. The version chip reads 1.5.0. The footer lists other research pages, each on its own GitHub Pages site:
+
+- [全球资本流动图谱 / Global Capital Flow Atlas](https://hantrleko.github.io/global-capital-flow-atlas/)
+- [地缘政治风险与避险资产 / Geopolitical Risk and Haven Assets](https://hantrleko.github.io/gpr-haven-lab/)
+
+## V1.5 做了什么
+
+应用情景、并排对照，以及把当前台面下载下来。资料编译日仍是 2026-11-02。弹性、空白序列、判断边界和计分都没有改。
+
+需求情景页上有两则教学夹具。周期中段把需求冲击放在 +10%。「周期后段 · 开支仍在」放在 −10%。载入一则会把原来的滑杆移过去。利润指数仍用资料里的弹性。资本开支、存货变化、产能和订单留在观察值上，或者继续空白。这一块写着「教学 / 应用夹具，不是预测」。
+
+对照表把头条指标分成两列。任一列都可以改成当前滑杆。样本合计仍是样本合计。产能点数和订单点数仍是 0。
+
+JSON、CSV 和一段短备忘都从这台浏览器下载，没有上传。备忘先给一段提示稿，可以改。初次指引、重新指引、离线说明、跳过链接、焦点环、打印样式，以及先测试再 lint 的 Pages 工作流都还在。版本是 1.5.0。页脚列出其他研究页面，每条各自开在 GitHub Pages 上：
+
+- [全球资本流动图谱](https://hantrleko.github.io/global-capital-flow-atlas/)
+- [地缘政治风险与避险资产](https://hantrleko.github.io/gpr-haven-lab/)
+
 ## V1.4
 
 The fixture date is still 2026-11-02. This pass unifies the chrome with the other Eugene Finance research desks and adds a first-visit guide. It does not add a method, fill a blank series, move a judgment bound, or change scoring. The sticky offline chip, skip link, focus rings, print rules, and the test-then-lint Pages workflow stay.
