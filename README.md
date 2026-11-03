@@ -6,6 +6,12 @@ Industry Profit Pool & Capex Cycle Lab
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
 
+## V1.3
+
+The fixture date is still 2026-11-02. This pass is visual and interaction polish: type, panels, charts, tables, and control feedback. It does not add a method, fill a blank series, or move a judgment bound. The sticky offline chip, skip link, focus rings, print rules, and the test-then-lint Pages workflow stay.
+
+资料编译日仍是 2026-11-02。这一版只打磨字号、面板、图、表和控件反馈，不新增方法，不补空白序列，也不改判断边界。置顶的离线说明、跳过链接、焦点环、打印样式，以及先测试再 lint 的 Pages 工作流都还在。
+
 ## V1.2
 
 The fixture date is still 2026-11-02. This polish does not advance it, and it does not fill capacity, orders, or ASP.

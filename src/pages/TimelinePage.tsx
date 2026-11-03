@@ -3,7 +3,7 @@ import { AnnualChart } from "../components/AnnualChart.tsx"
 import { Callout, Gate, KindBadge } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
-import { axisScale, formatValue } from "../lib/format.ts"
+import { cn, axisScale, formatValue } from "../lib/format.ts"
 import { gapText, indexSeries, plotMetric, sameUnit, type PlotSeries } from "../lib/analytics.ts"
 import { companyLabel } from "../lib/labels.ts"
 import { nextTab } from "../lib/tabs.ts"
@@ -81,11 +81,14 @@ function TimelineDesk({ data }: { data: ChainFile }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="swap-in space-y-5">
       <div>
-        <h2 className="font-serif text-2xl">{t.timelineTitle}</h2>
-        <p className="text-sm text-muted">{data.meta.alignment}</p>
+        <h2 className="section-title">{t.timelineTitle}</h2>
+        <p className="section-lede">{data.meta.alignment}</p>
       </div>
+      <div className="panel control-deck">
+      <div>
+        <p className="control-label">{t.metricTabs}</p>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.metricTabs}>
         {METRICS.map((id) => (
           <button
@@ -96,7 +99,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
             aria-selected={metric === id}
             aria-controls="timeline-panel"
             tabIndex={metric === id ? 0 : -1}
-            className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${metric === id ? "border-copper text-paper" : "border-line text-muted"}`}
+            className="tab press"
             onClick={() => chooseMetric(id)}
             onKeyDown={(event) => onMetricKey(event, id)}
           >
@@ -104,6 +107,9 @@ function TimelineDesk({ data }: { data: ChainFile }) {
           </button>
         ))}
       </div>
+      </div>
+      <div>
+        <p className="control-label">{t.segmentTabs}</p>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.segmentTabs}>
         {LAYERS.map((id) => (
           <button
@@ -114,7 +120,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
             aria-selected={segment === id}
             aria-controls="timeline-panel"
             tabIndex={segment === id ? 0 : -1}
-            className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${segment === id ? "border-copper text-paper" : "border-line text-muted"}`}
+            className="tab press"
             onClick={() => {
               setSegment(id)
               setPicked(null)
@@ -125,14 +131,15 @@ function TimelineDesk({ data }: { data: ChainFile }) {
           </button>
         ))}
       </div>
+      </div>
       <fieldset className="flex flex-wrap gap-2">
-        <legend className="sr-only">{t.legendCompanies}</legend>
+        <legend className="control-label">{t.legendCompanies}</legend>
         {pool.map((company) => {
           const on = selectedIds.includes(company.id)
           return (
             <label
               key={company.id}
-              className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3 text-sm ${on ? "border-line bg-panel text-paper" : "border-line text-faint"}`}
+              className={cn("filter-chip", on && "filter-chip-on")}
             >
               <input
                 type="checkbox"
@@ -150,11 +157,12 @@ function TimelineDesk({ data }: { data: ChainFile }) {
           )
         })}
       </fieldset>
-      <div className="flex flex-wrap gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className="seg" role="group" aria-label={t.alignCalendar}>
         <button
           type="button"
           aria-pressed={align === "calendar"}
-          className={`inline-flex min-h-11 items-center rounded border px-3 ${align === "calendar" ? "border-copper text-paper" : "border-line text-muted"}`}
+          className={cn("seg-btn press", align === "calendar" && "seg-btn-on")}
           onClick={() => setAlign("calendar")}
         >
           {t.alignCalendar}
@@ -162,20 +170,23 @@ function TimelineDesk({ data }: { data: ChainFile }) {
         <button
           type="button"
           aria-pressed={align === "fiscal"}
-          className={`inline-flex min-h-11 items-center rounded border px-3 ${align === "fiscal" ? "border-copper text-paper" : "border-line text-muted"}`}
+          className={cn("seg-btn press", align === "fiscal" && "seg-btn-on")}
           onClick={() => setAlign("fiscal")}
         >
           {t.alignFiscal}
         </button>
+        </div>
         {canUseLevel ? (
           <button
             type="button"
-            className="inline-flex min-h-11 items-center rounded border border-line px-3 text-muted"
+            aria-pressed={useIndex}
+            className={cn("btn press", useIndex && "btn-on")}
             onClick={() => setScale((value) => (value === "index" ? "level" : "index"))}
           >
             {useIndex ? t.scaleIndex : t.scaleLevel}
           </button>
         ) : null}
+      </div>
       </div>
       {align === "fiscal" ? (
         <Callout title={t.fiscalWarningTitle}>
@@ -195,7 +206,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       ) : null}
       <div id="timeline-panel" role="tabpanel" aria-labelledby={`metric-tab-${metric}`}>
       {selected.length === 0 ? (
-        <p role="status" aria-live="polite" className="rounded-lg border border-dashed border-line bg-panel px-4 py-6 text-sm text-muted">
+        <p role="status" aria-live="polite" className="empty-state text-sm text-muted">
           {t.noCompanies}
         </p>
       ) : blank ? (
@@ -218,7 +229,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
               {t.noPoints}
             </p>
           ) : (
-            <div className="rounded-lg border border-line bg-panel p-3">
+            <div className="panel chart-frame">
               <AnnualChart series={series} yFormat={yFormat} unitCaption={axis.caption} />
             </div>
           )}
@@ -258,8 +269,8 @@ function EmptyLane({
   const primary = locale === "en" ? messages.en : messages.zh
   const secondary = locale === "en" ? messages.zh : messages.en
   return (
-    <section role="status" aria-live="polite" className="rounded-lg border border-dashed border-line bg-panel px-4 py-6">
-      <h3 className="font-serif text-xl">{primary[titleKey]}</h3>
+    <section role="status" aria-live="polite" className="empty-state">
+      <h3 className="section-title">{primary[titleKey]}</h3>
       <p className="mt-2 max-w-2xl text-sm text-paper" lang={locale === "en" ? "en" : "zh-CN"}>
         {fill(primary[bodyKey], { date: compiledAt })}
       </p>
@@ -267,7 +278,7 @@ function EmptyLane({
         {fill(secondary[bodyKey], { date: compiledAt })}
       </p>
       {onCapex ? (
-        <button type="button" onClick={onCapex} className="mt-3 inline-flex min-h-11 items-center rounded border border-line px-3 text-sm text-paper">
+        <button type="button" onClick={onCapex} className="btn press mt-3 text-paper">
           {t.showCapex}
         </button>
       ) : null}
@@ -301,32 +312,32 @@ function SeriesTable({ series }: { series: PlotSeries[] }) {
     )
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <div className="table-frame chart-scroll">
       <p className="px-3 pt-2 text-xs text-faint">{t.scrollHint}</p>
-      <table className="w-full min-w-[760px] text-left text-sm">
-        <thead className="bg-panel-2 text-xs text-muted">
+      <table className="data-table min-w-[760px]">
+        <thead>
           <tr>
-            <th className="px-3 py-2 font-medium">{t.colCompany}</th>
-            <th className="px-3 py-2 font-medium">{t.colFiscal}</th>
-            <th className="px-3 py-2 font-medium">{t.colPeriod}</th>
-            <th className="px-3 py-2 font-medium">{t.colValue}</th>
-            <th className="px-3 py-2 font-medium">{t.colKind}</th>
-            <th className="px-3 py-2 font-medium">{t.colSource}</th>
+            <th>{t.colCompany}</th>
+            <th>{t.colFiscal}</th>
+            <th>{t.colPeriod}</th>
+            <th className="num">{t.colValue}</th>
+            <th>{t.colKind}</th>
+            <th>{t.colSource}</th>
           </tr>
         </thead>
         <tbody>
           {rows
             .sort((a, b) => a.point.periodEnd.localeCompare(b.point.periodEnd) || a.company.localeCompare(b.company, locale === "en" ? "en" : "zh"))
             .map((row) => (
-              <tr key={`${row.company}-${row.point.periodEnd}-${row.point.kind}`} className="border-t border-line align-top">
-                <td className="px-3 py-2">{row.company}</td>
-                <td className="px-3 py-2">{row.point.fiscalLabel}</td>
-                <td className="px-3 py-2 font-mono text-xs">{row.point.periodEnd}</td>
-                <td className="px-3 py-2 font-mono">{formatValue(row.point.y, row.unit, locale)}</td>
-                <td className="px-3 py-2">
+              <tr key={`${row.company}-${row.point.periodEnd}-${row.point.kind}`}>
+                <td>{row.company}</td>
+                <td>{row.point.fiscalLabel}</td>
+                <td className="font-mono text-xs">{row.point.periodEnd}</td>
+                <td className="num font-mono">{formatValue(row.point.y, row.unit, locale)}</td>
+                <td>
                   <KindBadge kind={row.point.kind} />
                 </td>
-                <td className="px-3 py-2 text-xs text-muted">
+                <td className="text-xs text-muted">
                   {row.point.source}
                   {row.point.note ? <span className="mt-1 block">{row.point.note}</span> : null}
                 </td>

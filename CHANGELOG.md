@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0
+
+Visual and interaction polish on the V1.2 desk. The fixture date is still 2026-11-02. Methods, blank series, and the three judgment bounds are unchanged.
+
+- One type scale, shared panel elevation, and a quieter ground so the pages read as one research desk.
+- Tabs, company filters, the demand slider, and the log toggle keep their size. Hover, press, and selected states change color and weight.
+- Charts and tables: a calmer grid, bar width that eases when the scale changes, row hover, and tabular figures.
+- Loading and empty lanes keep their wording, inside a steadier frame.
+- The sticky offline disclosure, skip link, focus rings, print rules, and the test-then-lint Pages workflow stay.
+
+界面与交互打磨。研究方法和资料语义不变。编译日仍是 2026-11-02。
+
+- 字号、面板高程和底色收成同一套研究台。
+- 标签、公司筛选、需求滑杆和对数开关尺寸不变。悬停、按下和选中只改颜色和轻重。
+- 图和表：网格更安静，比例切换时柱宽有过渡，行可悬停，数字等宽。
+- 加载和空白状态保留原文，外框更稳。
+- 置顶的离线说明、跳过链接、焦点环、打印样式，以及先测试再 lint 的 Pages 工作流都还在。
+
 ## 1.2.0
 
 Polish on the V1.1 desk. The fixture is still the compile dated 2026-11-02. This release does not add capacity, orders, ASP, or a new judgment bound.

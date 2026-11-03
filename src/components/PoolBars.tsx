@@ -1,8 +1,8 @@
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { segmentRows, sumPool, type PoolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
-import { formatUsdMillion } from "../lib/format.ts"
+import { cn, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel } from "../lib/labels.ts"
 import type { SegmentId } from "../lib/types.ts"
 
@@ -24,15 +24,15 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
   }
 
   return (
-    <section className="space-y-4">
+    <section className="panel space-y-4 p-4 md:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl">{t.poolTitle}</h2>
-          <p className="text-sm text-muted">{t.poolLede}</p>
+          <h2 className="section-title">{t.poolTitle}</h2>
+          <p className="section-lede">{t.poolLede}</p>
         </div>
         <button
           type="button"
-          className={`rounded-full border px-3 py-1 text-sm ${log ? "border-copper text-paper" : "border-line text-muted"}`}
+          className={cn("btn press shrink-0", log && "btn-on")}
           onClick={() => setLog((value) => !value)}
           aria-pressed={log}
         >
@@ -48,7 +48,11 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
           const gross = sumPool(group, "grossProfit")
           const operating = sumPool(group, "operatingProfit")
           return (
-            <div key={id} className={highlight === id ? "opacity-100" : "opacity-80"}>
+            <div
+              key={id}
+              className={cn("layer-block", highlight === id && "layer-block-on")}
+              style={{ "--seg": SEGMENT_COLOR[id] } as CSSProperties}
+            >
               <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 <span className="font-medium" style={{ color: SEGMENT_COLOR[id] }}>
                   {layerName(id)}
@@ -63,7 +67,7 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
                 </span>
               </div>
               {group.length === 0 ? (
-                <p role="status" className="rounded border border-dashed border-line px-3 py-3 text-sm text-muted">
+                <p role="status" className="empty-inline text-sm text-muted">
                   {t.emptySegment}
                 </p>
               ) : (
@@ -84,10 +88,10 @@ export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: Segm
                           {row.usd && row.usd.fxKind === "proxy" ? ` · ${t.fxProxy}` : ""}
                         </span>
                       </span>
-                      <span className="h-3 rounded-sm bg-panel-2">
+                      <span className="bar-track">
                         {usd && usd > 0 ? (
                           <span
-                            className="block h-3 rounded-sm"
+                            className="bar-fill"
                             style={{
                               width: `${Math.max(widthOf(usd), 1.5)}%`,
                               background:

@@ -15,21 +15,21 @@ export function ReportPage() {
   const t = useT()
   const report = locale === "en" ? reportEn : reportZh
   return (
-    <div className="space-y-4">
+    <div className="swap-in space-y-4">
       {state.status === "error" ? <LoadError message={state.message} onRetry={state.retry} /> : null}
       <p className="text-sm text-muted">
         {t.reportLede}
         {state.status === "ready" ? ` ${fill(t.reportCompiled, { date: state.data.meta.compiledAt })}` : ""}
       </p>
       <p className="no-print flex flex-wrap gap-3 text-sm">
-        <Link to="/judgments" className="text-copper underline">
+        <Link to="/judgments" className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
           {t.openJudgments}
         </Link>
-        <Link to="/timeline" className="text-copper underline">
+        <Link to="/timeline" className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
           {t.openTimeline}
         </Link>
       </p>
-      <article className="max-w-3xl space-y-3 text-[17px] leading-7">
+      <article className="prose-desk space-y-3 text-[17px] leading-7">
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
           {report}
         </ReactMarkdown>
