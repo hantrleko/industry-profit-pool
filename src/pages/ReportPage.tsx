@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import reportEn from "../../docs/semiconductor-profit-pool-note.en.md?raw"
 import reportZh from "../../docs/semiconductor-profit-pool-note.md?raw"
-import { LoadError } from "../components/States.tsx"
+import { LoadError, NextStep } from "../components/States.tsx"
 import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { useChain } from "../lib/use-chain.ts"
@@ -21,6 +21,7 @@ export function ReportPage() {
         {t.reportLede}
         {state.status === "ready" ? ` ${fill(t.reportCompiled, { date: state.data.meta.compiledAt })}` : ""}
       </p>
+      <NextStep to="/">{t.nextReport}</NextStep>
       <p className="no-print flex flex-wrap gap-3 text-sm">
         <Link to="/judgments" className="text-copper underline decoration-copper/40 underline-offset-[3px] transition-colors hover:text-paper">
           {t.openJudgments}

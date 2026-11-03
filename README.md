@@ -1,10 +1,26 @@
 # 产业链利润池与资本开支周期研究台
 
+Eugene Finance · 研究台 / Eugene Finance · Research Desk
+
 Industry Profit Pool & Capex Cycle Lab
 
 只读的半导体产业链研究界面。看材料、器件、整机三层的收入、利润、存货和资本开支，以及一条需求情景。不做筛选，不做回测，不给目标价。
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
+
+## V1.4
+
+The fixture date is still 2026-11-02. This pass unifies the chrome with the other Eugene Finance research desks and adds a first-visit guide. It does not add a method, fill a blank series, move a judgment bound, or change scoring. The sticky offline chip, skip link, focus rings, print rules, and the test-then-lint Pages workflow stay.
+
+The header kicker reads Eugene Finance · Research Desk（中文：Eugene Finance · 研究台）. The product title stays 产业链利润池与资本开支周期研究台 / Industry Profit Pool & Capex Cycle Lab. A 1.4.0 chip sits on the brand line. The footer names the family, this desk, the MIT license, the offline fixture, and the Pages URL, in both languages. The document title is the page, the desk name, then Eugene Finance.
+
+A welcome panel on the first visit explains the desk, the path from chain to timeline to judgments, and the offline fixture. Dismissing it stores `ippl-onboard-v14`. 重新指引 / Replay guide opens it again. Escape closes it while focus is in the panel. The page stays usable underneath.
+
+资料编译日仍是 2026-11-02。这一版把页眉页脚收成 Eugene Finance 研究台，并加上第一次来访的指引。不新增方法，不补空白序列，不改判断边界，也不改计分。置顶的离线说明、跳过链接、焦点环、打印样式，以及先测试再 lint 的 Pages 工作流都还在。
+
+页眉眉题是「Eugene Finance · 研究台」（English: Eugene Finance · Research Desk）。产品名仍是产业链利润池与资本开支周期研究台 / Industry Profit Pool & Capex Cycle Lab。品牌行旁有 1.4.0。页脚用两种语言写产品族、这张台、MIT、离线资料和 Pages 地址。文档标题是页面、台名、Eugene Finance。
+
+第一次打开会看到一块可关掉的指引：这张台是做什么的、建议从产业链到时间线再到三条判断、数字是离线资料。关掉后记在 `ippl-onboard-v14`。页眉的「重新指引」可以再打开。焦点在指引里时按 Esc 收起。指引打开时页面仍可操作。
 
 ## V1.3
 

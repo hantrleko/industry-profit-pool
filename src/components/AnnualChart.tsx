@@ -1,3 +1,4 @@
+import { ChainCue } from "./States.tsx"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { annualRuns, chartEdge, type PlotSeries } from "../lib/analytics.ts"
 import { COMPANY_COLOR } from "../lib/colors.ts"
@@ -42,6 +43,7 @@ export function AnnualChart({
       <div role="status" aria-live="polite" className="empty-state">
         <p className="section-title">{edge === "single-year" ? t.chartSingleYearTitle : t.chartEmptyTitle}</p>
         <p className="mt-2 max-w-2xl text-sm text-muted">{edge === "single-year" ? t.chartSingleYearBody : t.chartEmptyBody}</p>
+        <ChainCue lead={edge === "single-year" ? t.chartSingleYearNext : t.emptyChartNext} />
         {edge === "single-year" ? (
           <ul className="mt-3 space-y-1 text-sm">
             {listed.map(({ company, point }) => (

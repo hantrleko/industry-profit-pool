@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react"
 import { AnnualChart } from "../components/AnnualChart.tsx"
-import { Callout, Gate, KindBadge } from "../components/States.tsx"
+import { Callout, ChainCue, Gate, KindBadge, NextStep } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, axisScale, formatValue } from "../lib/format.ts"
@@ -85,6 +85,7 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       <div>
         <h2 className="section-title">{t.timelineTitle}</h2>
         <p className="section-lede">{data.meta.alignment}</p>
+        <NextStep to="/judgments">{t.nextTimeline}</NextStep>
       </div>
       <div className="panel control-deck">
       <div>
@@ -206,9 +207,10 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       ) : null}
       <div id="timeline-panel" role="tabpanel" aria-labelledby={`metric-tab-${metric}`}>
       {selected.length === 0 ? (
-        <p role="status" aria-live="polite" className="empty-state text-sm text-muted">
-          {t.noCompanies}
-        </p>
+        <div role="status" aria-live="polite" className="empty-state text-sm text-muted">
+          <p>{t.noCompanies}</p>
+          <ChainCue lead={t.noCompaniesNext} />
+        </div>
       ) : blank ? (
         <EmptyLane
           kind={metric === "orders" ? "orders" : "capacity"}
@@ -225,9 +227,10 @@ function TimelineDesk({ data }: { data: ChainFile }) {
             </p>
           ) : null}
           {series.every((item) => item.points.length === 0) ? (
-            <p role="status" aria-live="polite" className="text-sm text-muted">
-              {t.noPoints}
-            </p>
+            <div role="status" aria-live="polite" className="text-sm text-muted">
+              <p>{t.noPoints}</p>
+              <ChainCue lead={t.noPointsNext} />
+            </div>
           ) : (
             <div className="panel chart-frame">
               <AnnualChart series={series} yFormat={yFormat} unitCaption={axis.caption} />
@@ -277,6 +280,7 @@ function EmptyLane({
       <p className="mt-2 max-w-2xl text-sm text-muted" lang={locale === "en" ? "zh-CN" : "en"}>
         {fill(secondary[bodyKey], { date: compiledAt })}
       </p>
+      <p className="mt-2 max-w-2xl text-sm text-muted">{t.emptyLaneNext}</p>
       {onCapex ? (
         <button type="button" onClick={onCapex} className="btn press mt-3 text-paper">
           {t.showCapex}
@@ -306,9 +310,10 @@ function SeriesTable({ series }: { series: PlotSeries[] }) {
   )
   if (rows.length === 0) {
     return (
-      <p role="status" className="text-sm text-muted">
-        {t.noPoints}
-      </p>
+      <div role="status" className="text-sm text-muted">
+        <p>{t.noPoints}</p>
+        <ChainCue lead={t.noPointsNext} />
+      </div>
     )
   }
   return (

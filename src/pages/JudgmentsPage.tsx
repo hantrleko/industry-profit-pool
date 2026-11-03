@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
-import { Callout, Gate } from "../components/States.tsx"
+import { Callout, Gate, NextStep } from "../components/States.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, parseNumeric } from "../lib/format.ts"
@@ -27,6 +27,7 @@ function JudgmentDesk({ data }: { data: ChainFile }) {
       <div>
         <h2 className="section-title">{t.judgmentsTitle}</h2>
         <p className="section-lede">{fill(t.judgmentsLede, { date: data.meta.compiledAt })}</p>
+        <NextStep to="/">{t.nextJudgments}</NextStep>
       </div>
       <Callout title={t.howVerdict}>
         <p>{t.howVerdictBody}</p>

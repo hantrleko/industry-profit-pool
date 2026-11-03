@@ -22,14 +22,44 @@ describe("language switch", () => {
     expect(Object.keys(messages.en).sort()).toEqual(Object.keys(messages.zh).sort())
     expect(messages.zh.langButton).toBe("EN")
     expect(messages.en.langButton).toBe("中文")
-    expect(messages.zh.brandKicker).toContain(DESK_VERSION)
-    expect(messages.en.brandKicker).toContain(DESK_VERSION)
+    expect(messages.zh.brandKicker).toBe("Eugene Finance · 研究台")
+    expect(messages.en.brandKicker).toBe("Eugene Finance · Research Desk")
+    expect(messages.zh.brandTitle).toBe("产业链利润池与资本开支周期研究台")
+    expect(messages.en.brandTitle).toBe("Industry Profit Pool & Capex Cycle Lab")
+    expect(messages.zh.footerLead).toContain("MIT")
+    expect(messages.en.footerLead).toContain("MIT")
+    expect(messages.zh.footerLead).toContain(messages.zh.brandTitle)
+    expect(messages.en.footerLead).toContain(messages.en.brandTitle)
+    expect(messages.zh.footer).toContain("离线资料")
+    expect(messages.en.footer.toLowerCase()).toContain("offline fixture")
+    expect(messages.zh.welcomeStep2).toContain("产业链")
+    expect(messages.zh.welcomeStep2).toContain("时间线")
+    expect(messages.zh.welcomeStep2).toContain("三条判断")
+    expect(messages.en.welcomeStep2.toLowerCase()).toContain("chain")
+    expect(messages.en.welcomeStep2.toLowerCase()).toContain("timeline")
+    expect(messages.en.welcomeStep2.toLowerCase()).toContain("judgment")
+    expect(messages.zh.welcomeStep3).toContain("{date}")
+    expect(messages.en.welcomeStep3).toContain("{date}")
+    expect(messages.zh.replayGuide).toBe("重新指引")
+    expect(messages.en.replayGuide).toBe("Replay guide")
     expect(messages.en.noLocalVerification).toBe("No local verification yet")
     expect(messages.zh.noLocalVerification).toBe("尚无本地核验")
     expect(messages.zh.fixtureChip).toContain("{date}")
     expect(messages.en.fixtureChip).toContain("{date}")
     expect(messages.en.brandAside.toLowerCase()).toContain("not a screener")
     expect(messages.zh.brandAside).toContain("不是选股器")
+    const chrome = [
+      messages.zh.brandKicker,
+      messages.en.brandKicker,
+      messages.zh.footerLead,
+      messages.en.footerLead,
+      messages.zh.welcomeTitle,
+      messages.en.welcomeTitle,
+    ].join("\n")
+    expect(chrome).not.toContain("EF LAB")
+    expect(chrome).not.toContain("QuantLab")
+    expect(chrome).not.toContain("Market Pulse")
+    expect(DESK_VERSION).toBe("V1.4")
   })
 
   it("translates the desk without moving companies, points, or blank series", () => {

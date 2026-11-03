@@ -114,11 +114,16 @@ label {
     display: none !important;
   }
 
-  .fixture-chip {
-    display: block !important;
+  .fixture-chip,
+  .version-chip {
+    display: inline-flex !important;
     border: 1px solid #111 !important;
     color: #111 !important;
     background: #fff !important;
+  }
+
+  .fixture-chip {
+    display: block !important;
   }
 
   .text-muted,
@@ -178,13 +183,24 @@ input[type="range"] {
   color: var(--color-clay);
 }
 
+.kicker-brand {
+  letter-spacing: 0.04em;
+}
+
 .desk-brand {
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
   font-family: var(--font-serif);
   font-size: 1.28rem;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.25;
   letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@media (max-width: 420px) {
+  .desk-brand {
+    font-size: 1.12rem;
+  }
 }
 
 .desk-sub {
@@ -307,6 +323,143 @@ nav.chart-scroll::-webkit-scrollbar {
 
 .fixture-chip span {
   text-wrap: pretty;
+}
+
+.version-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-copper) 55%, transparent);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  color: var(--color-copper);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.replay-guide {
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  padding: 0 0.15rem;
+  color: var(--color-faint);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-faint) 55%, transparent);
+  text-underline-offset: 3px;
+}
+
+.replay-guide:hover {
+  color: var(--color-paper);
+}
+
+.welcome-panel {
+  margin-bottom: 1.5rem;
+  scroll-margin-top: 18rem;
+  border: 1px solid color-mix(in srgb, var(--color-copper) 42%, var(--color-line));
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgba(224, 161, 90, 0.08), transparent 46%),
+    var(--color-panel);
+  padding: 0.95rem 1rem 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 230, 219, 0.06),
+    0 18px 40px -32px rgba(0, 0, 0, 0.9);
+  outline: none;
+}
+
+.welcome-panel:focus {
+  outline: 3px solid var(--color-copper);
+  outline-offset: 3px;
+}
+
+.welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.welcome-num {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.1rem;
+  border: 1px solid color-mix(in srgb, var(--color-copper) 55%, transparent);
+  border-radius: 999px;
+  color: var(--color-copper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.welcome-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.35rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-path li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.welcome-path li + li::before {
+  content: "→";
+  color: var(--color-faint);
+  font-size: 0.8rem;
+}
+
+.welcome-path a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 0 0.75rem;
+  color: var(--color-paper);
+  background: transparent;
+}
+
+.welcome-path a:hover {
+  border-color: color-mix(in srgb, var(--color-copper) 45%, var(--color-line));
+  background: rgba(224, 161, 90, 0.08);
+}
+
+.next-step {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.next-step a {
+  color: var(--color-copper);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-copper) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.next-step a:hover {
+  color: var(--color-paper);
 }
 
 .tab {
@@ -802,6 +955,18 @@ input[type="checkbox"]:not(.sr-only) {
   padding-top: 1.25rem;
 }
 
+.desk-footer a {
+  color: var(--color-copper);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-copper) 45%, transparent);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.desk-footer a:hover {
+  color: var(--color-paper);
+}
+
 @keyframes desk-sheen {
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }
@@ -813,6 +978,7 @@ input[type="checkbox"]:not(.sr-only) {
 }
 
 @media (min-width: 768px) {
+  .welcome-panel { scroll-margin-top: 14rem; }
   .desk-brand { font-size: 1.55rem; }
   .desk-sub { font-size: 0.925rem; }
   .desk-aside { font-size: 0.925rem; }

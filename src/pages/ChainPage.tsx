@@ -1,7 +1,7 @@
 import { Fragment, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { PoolBars } from "../components/PoolBars.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
-import { Callout, Gate, KindBadge } from "../components/States.tsx"
+import { Callout, Gate, KindBadge, NextStep } from "../components/States.tsx"
 import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { latestPoint, metricOf, poolRow, toUsd, yoyRatio } from "../lib/analytics.ts"
@@ -47,6 +47,7 @@ function ChainDesk({ data }: { data: Parameters<typeof ScenarioBoard>[0]["data"]
           {data.meta.alignment}
         </p>
       </Callout>
+      <NextStep to="/timeline">{t.nextChain}</NextStep>
       <p className="text-xs text-faint lg:hidden">{t.chartScrollHint}</p>
       <div
         className="chart-scroll -mx-4 flex snap-x snap-mandatory items-stretch gap-2 px-4 pb-2 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0"

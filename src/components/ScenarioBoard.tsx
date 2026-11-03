@@ -7,7 +7,7 @@ import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
-import { Callout } from "./States.tsx"
+import { Callout, NextStep } from "./States.tsx"
 
 const ORDER: SegmentId[] = ["materials", "devices", "systems"]
 
@@ -33,6 +33,7 @@ export function ScenarioBoard({
           {t.scenarioTitle}
         </h2>
         <p className="section-lede">{t.scenarioLede}</p>
+        {detail ? <NextStep to="/judgments">{t.nextScenario}</NextStep> : null}
       </div>
       <Callout title={t.scenarioCallout}>
         <p>{scenario.disclaimer}</p>
