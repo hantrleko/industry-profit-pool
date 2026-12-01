@@ -69,7 +69,7 @@ export function kindLabel(kind: PointKind, locale: Locale = "zh"): string {
   if (locale === "en") {
     switch (kind) {
       case "reported":
-        return "Observed"
+        return "Reported"
       case "derived":
         return "Derived"
       case "proxy":
@@ -78,11 +78,11 @@ export function kindLabel(kind: PointKind, locale: Locale = "zh"): string {
   }
   switch (kind) {
     case "reported":
-      return "已观察"
+      return "财报披露"
     case "derived":
-      return "派生"
+      return "推算值"
     case "proxy":
-      return "代理"
+      return "替代口径"
   }
 }
 

@@ -1,5 +1,5 @@
 import { useLocale, useT } from "../i18n/use-t.ts"
-import { effectiveElasticity } from "../lib/application.ts"
+import { deskSlot, effectiveElasticity } from "../lib/application.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { SEGMENT_ORDER } from "../lib/cycle-analytics.ts"
 import { cn } from "../lib/format.ts"
@@ -42,7 +42,7 @@ export function ElasticityOverrides({ data }: { data: ChainFile }) {
           const segment = data.segments.find((item) => item.id === id)
           const fallback = data.scenario.segments[id].elasticity
           const overridden = overrides[id] !== undefined
-          const effective = effectiveElasticity(data, id, "slider", overrides)
+          const effective = effectiveElasticity(data, id, deskSlot(share.pack), overrides)
           return (
             <li key={id} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[10rem_1fr_7rem]">
               <span className="flex items-center gap-2 text-sm">

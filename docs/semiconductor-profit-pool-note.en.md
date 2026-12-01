@@ -1,84 +1,86 @@
-# Reading one chain: semiconductor profit pools and capital expenditure
+# Following One Supply Chain: Semiconductor Profit Pools and Capex Timing
 
-Industry Profit Pool & Capex Cycle Lab. Semiconductor note, compiled 2026-11-02.
+Industry Profit Pool & Capex Cycle Lab · Research Note (compiled 2026-11-02)
 
-This note does not cover the whole industry, and it is not a list of trades. It answers one question: in the latest disclosed fiscal year, whose statements hold the profit across materials, devices, and systems; whose capital expenditure slows first; and which figures this desk refuses to fill in.
+This note is neither a sweeping industry primer nor a list of stock picks or price estimates. It addresses one concrete question across upstream materials, core devices, and downstream systems: in the latest completed fiscal year, whose financial statements actually capture the profit, where capital spending is rolling over first, and which numbers we refuse to fabricate when filings fall silent.
 
-中文摘要：毛利和营业利润分开堆放。产能、稼动率、订单和售价留空。财年没有被拧成同一个十二月。下面三条前瞻判断有验证日，只有后续披露到达之后才能标成成立或不成立。
+中文摘要：毛利与营业利润分列统计、互不混加；缺乏统一披露的产能、稼动率、订单与均价保持留白；错位财年保留原始结账窗口。文末三项前瞻判断均设定明确核验节点，待后续财报披露后严格按既定边界判定。
 
-## The sample
+## Sample scope
 
-Twelve listed companies, four in each layer.
+The baseline manufacturing note tracks twelve listed companies, four per layer (the interactive Chain view was later expanded in V2 to twenty companies across five layers by adding wafer-fab equipment and fabless design; this note preserves the original three-layer cohort sealed alongside the three forward judgments):
 
-| Layer | Company | What the statement actually is |
+| Layer | Company | Actual statement scope |
 | --- | --- | --- |
-| Upstream materials | Shin-Etsu Chemical 4063.T | Electronic Materials segment, not pure wafers |
-| Upstream materials | SUMCO 3436.T | Silicon wafers |
-| Upstream materials | Entegris ENTG | Filters, chemicals, carriers |
-| Upstream materials | Tokyo Ohka Kogyo 4186.T | Mostly photoresist, only through 2024 |
-| Core devices | TSMC 2330.TW | Wafer foundry |
-| Core devices | Samsung Electronics 005930.KS | DS only, including internal sales |
-| Core devices | SK hynix 000660.KS | Memory |
-| Core devices | Micron MU | Memory, fiscal year ending around August |
-| Downstream systems | Apple AAPL | Product gross profit only, services excluded |
-| Downstream systems | Hon Hai 2317.TW | Electronics manufacturing services |
-| Downstream systems | Dell DELL | PCs and servers, fiscal year ending in January |
-| Downstream systems | Lenovo 0992.HK | Hardware and services consolidated |
+| Upstream materials | Shin-Etsu Chemical 4063.T | Electronic Materials segment only (includes rare-earth magnets and mask blanks, not pure wafers) |
+| Upstream materials | SUMCO 3436.T | Pure-play silicon wafers |
+| Upstream materials | Entegris ENTG | Fab filtration, specialty chemicals, and wafer carriers |
+| Upstream materials | Tokyo Ohka Kogyo 4186.T | Photoresists and high-purity chemicals (data through 2024) |
+| Core devices | TSMC 2330.TW | Pure-play foundry and advanced packaging |
+| Core devices | Samsung Electronics 005930.KS | DS semiconductor operating profit only (includes inter-segment sales) |
+| Core devices | SK hynix 000660.KS | DRAM (including HBM) and NAND memory |
+| Core devices | Micron MU | DRAM and NAND memory (fiscal year ending late August) |
+| Downstream systems | Apple AAPL | Hardware Products gross profit only (Services excluded) |
+| Downstream systems | Hon Hai 2317.TW | Electronics manufacturing and server assembly (EMS) |
+| Downstream systems | Dell DELL | Commercial PCs and enterprise servers (fiscal year ending late January) |
+| Downstream systems | Lenovo 0992.HK | Consolidated PCs, infrastructure, and IT services |
 
-Equipment makers (ASML, Applied Materials, Tokyo Electron) and fabless designers (Nvidia, Broadcom) are not on this map. That is a different profit pool. Bringing them in would let lithography-tool orders drag the capital-expenditure cycle.
+Wafer-fab toolmakers (ASML, Applied Materials) and fabless chip designers (Nvidia, Broadcom) were kept out of this baseline cohort so lithography order backlogs and fabless design margins wouldn't obscure the physical manufacturing capex cycle; both now sit in their own dedicated layers on the interactive five-layer view.
 
-## Where the profit sits
+## Where the profit actually lands
 
-In the latest convertible fiscal year, the device gross-profit sample is TSMC, SK hynix, and Micron. Samsung DS has only operating profit and cannot be added to those three gross profits. The materials gross-profit sample is SUMCO, Entegris, and Tokyo Ohka. Shin-Etsu has only segment operating profit. Inside systems gross profit, Apple's product gross profit and Hon Hai's assembly gross profit are not the same thickness: one is near 37%, the other is 6.15%.
+Across the latest convertible fiscal year, device-layer gross profit comes from TSMC, SK hynix, and Micron. Because Samsung DS discloses operating profit without a gross-profit line, it is tracked separately rather than mixed into the gross-profit sum. Materials splits the same way: SUMCO, Entegris, and Tokyo Ohka report gross profit, whereas Shin-Etsu discloses segment operating profit only. Downstream in systems, Apple and Hon Hai sit in the same layer on paper yet operate in completely different margin worlds—roughly 37% on Apple hardware versus 6.15% on Hon Hai assembly.
 
-So "downstream is larger" is an accounting fact if it means revenue or Apple's product gross profit. It is a misreading if it means semiconductor profit flowed to the systems companies. Apple's product gross profit contains brand, systems, and design. Hon Hai turns a very large revenue into a very thin gross profit.
+That distinction clears up a recurring misreading. Saying "downstream is larger" is true if you mean top-line revenue or Apple's consumer hardware gross profit, but dead wrong if you mean merchant semiconductor profits leaked down to contract assemblers. Apple's hardware gross profit captures industrial design, ecosystem lock-in, and in-house silicon; Hon Hai converts massive assembly revenue into a ~6% gross margin.
 
-The clearest split in materials in 2025 is SUMCO. Sales were JPY 409.7 billion, only a little above JPY 396.6 billion in 2024. Gross profit fell from JPY 72.7 billion to JPY 54.5 billion, and operating profit from JPY 36.9 billion to JPY 1.3 billion. The long-term contracts did not protect profit. Shin-Etsu Electronic Materials operating profit was still rising, but that fiscal year ends in March 2025 and does not cover the second-half memory price move.
+Within materials, SUMCO delivered the sharpest warning sign in 2025: sales edged up from JPY 396.6 billion in 2024 to JPY 409.7 billion in 2025, yet rising depreciation crushed gross profit from JPY 72.7 billion to JPY 54.5 billion and nearly erased operating profit (down from JPY 36.9 billion to JPY 1.3 billion). Long-term wafer contracts steadied volume, not earnings. Shin-Etsu's Electronic Materials operating profit still rose in FY2025/3, but its March year-end closed before second-half 2025 memory pricing inflected.
 
-Devices are a different picture. TSMC's full-year gross margin went from 56.1% in 2024 to 59.9% in 2025, and US-dollar revenue from USD 90.1 billion to USD 122.4 billion. SK hynix gross margin went from about 48.1% to 60.4%. Micron's GAAP gross margin went from 22.4% to 39.8%. Samsung DS operating profit went from a loss of KRW 14.9 trillion in 2023 to KRW 24.9 trillion in 2025. That is an observed cyclical lift, not a new platform.
+Core devices told the opposite story as operating leverage kicked in. TSMC grew revenue from USD 90.1 billion in 2024 to USD 122.4 billion in 2025 while lifting full-year gross margin from 56.1% to 59.9%. SK hynix expanded gross margin from roughly 48.1% to 60.4%, Micron lifted GAAP gross margin from 22.4% in FY2024 to 39.8% in FY2025, and Samsung DS swung from a KRW 14.9 trillion operating loss in 2023 to KRW 24.9 trillion of operating profit in 2025. That surge reflects a sharp cyclical recovery in fab loading and memory pricing—not a guaranteed permanent plateau.
 
-## Capital expenditure
+## Capex timing across the chain
 
-SUMCO acceptance-basis capital expenditure: JPY 315.4 billion in 2023, JPY 214.927 billion in 2024, and JPY 79.9 billion in 2025. Spending came down first. Depreciation was still rising. That is the rhythm visible in materials.
+Upstream silicon-wafer spending has already rolled over. SUMCO's acceptance-basis capex dropped from JPY 315.4 billion in 2023 to JPY 214.927 billion in 2024 and JPY 79.9 billion in 2025: cash outlays braked hard even as depreciation from prior greenfield builds continued to climb.
 
-TSMC capital expenditure: USD 30.45 billion in 2023, USD 29.76 billion in 2024, and USD 40.9 billion in 2025. Foundry spending rose again in 2025. 12-inch equivalent shipments went from 12.9 million wafers to 15.0 million. That is output. The company mentioned higher utilization and did not give a utilization rate, so the desk does not write one.
+Leading-edge foundry spending moved the other way. After spending USD 30.45 billion in 2023 and USD 29.76 billion in 2024, TSMC pushed full-year 2025 capex back up to USD 40.9 billion as 12-inch equivalent shipments rose from 12.9 million to 15.0 million wafers. Management credited higher fab utilization for part of the margin expansion without publishing a utilization percentage, so none is invented here.
 
-SK hynix disclosed capital-expenditure commitments that are contracted and not yet recorded. That is not current-period capital expenditure, so the series is empty. Micron left only FY2025 net capital expenditure of USD 13.8 billion. Shin-Etsu's group capital expenditure includes PVC. Only Electronic Materials capital expenditure for the year to March 2025 enters the materials series.
+Elsewhere, accounting boundaries matter: SK hynix's annual-report footnotes disclose contracted future capex commitments rather than period cash capex, leaving its capex series blank; Micron's extract records FY2025 net capex of USD 13.8 billion; and Shin-Etsu's materials series includes only FY2025/3 Electronic Materials capex because consolidated group totals are dominated by PVC chemicals.
 
-## Left blank on purpose
+## What is intentionally left blank
 
-- Capacity and utilization: none of the twelve has a series that can be aligned.
-- Orders: there is no backlog amount. TSMC does not disclose orders. SUMCO described the direction of customer inventory and said it does not show months of inventory.
-- Price: there is no ASP and no price index.
-- 2026: nothing is backfilled. It appears only in the three judgments below, which are not yet due.
-- Tokyo Ohka 2025 actuals, and any annual forecast the company gave earlier. A forecast is not an actual.
+Five categories stay blank across the dataset rather than filled with guesswork:
 
-The exchange rates used for the dollar comparison are written on each bridge. SK hynix borrows the presentation rate in Samsung's annual report. Tokyo Ohka borrows SUMCO's 151.1 for 2024. Hon Hai borrows the rate implied by TSMC's revenue in two currencies. Those are proxies or derived figures, and the chart marks them.
+- **Installed capacity and utilization**: none of the twelve baseline companies publishes an aligned series.
+- **Order backlog**: no comparable backlog dollar series exists; TSMC discloses no order totals, and SUMCO explicitly declined to publish months of customer wafer stock.
+- **Average selling prices (ASP)**: no third-party wafer, DRAM, or foundry price index is spliced in.
+- **2026 actuals**: left untouched until filings arrive, appearing only as open inputs in the three forward judgments below.
+- **Tokyo Ohka 2025 results**: management's prior full-year guidance is a forecast rather than an audited result and is excluded.
 
-Fiscal years are not forced onto one December. Dell FY2025 ends on 2025-01-31 and lands in 2024 when aligned on the calendar. Lining Dell's "2025" up with TSMC's "2025" by fiscal-year number would treat server stocking and the foundry cycle as the same window.
+Every cross-currency USD conversion documents its rate bridge on the data point: SK hynix uses Samsung's annual-report presentation rate, Tokyo Ohka uses SUMCO's 2024 average rate of 151.1, and Hon Hai uses the rate implied by TSMC's dual-currency revenue—each flagged as derived or proxy on the charts.
 
-## Three judgments
+Fiscal calendars are likewise preserved rather than forced onto December. Dell's FY2025 ended on 2025-01-31, placing eleven of its twelve operating months in calendar 2024; lining up Dell's "FY2025" beside TSMC's calendar "2025" would conflate early AI-server component staging with the subsequent year's foundry run-rate.
 
-The rules were fixed on the compilation date. A missing number is incomplete. Landing on a bound is rejected. The worksheet does not turn a number entered early into a fact.
+## Three verifiable forward judgments
 
-### Inventory sequence: device inventory growth before systems
+All three decision rules were locked on the compilation date (2026-11-02). Missing filings score as Incomplete rather than Rejected, exact boundary ties count as Rejected, and trial numbers entered in the local browser scratchpad never alter the underlying dataset.
 
-Verification date 2027-04-30.
+### 1. Inventory ordering: upstream memory inventory grows slower than downstream OEMs
 
-The year-on-year change in SK hynix inventory at the end of 2026, against the end-2025 baseline of 14,289,390 million won, is smaller than the year-on-year change in Dell FY2027 ending inventory against FY2026 ending inventory. The comparison is a growth rate of amounts, not days of inventory. Samsung consolidated inventory, Apple inventory, and SUMCO's customer inventory do not enter.
+Verification date: 2027-04-30.
 
-### Capital-expenditure turn: wafer spending stays down, foundry spending stays above 2025
+Year-over-year growth in SK hynix ending inventory at 2026-12-31 (versus its end-2025 baseline of 14,289,390 million won) will finish strictly below Dell's FY2027 ending-inventory growth (versus FY2026 ending inventory). The test compares balance-sheet inventory growth rates rather than turnover days, and excludes Samsung group inventory, Apple inventory, and SUMCO customer-stock commentary.
 
-Verification date 2027-03-31.
+### 2. Capex divergence: silicon-wafer capex stays subdued while foundry capex tops 2025
 
-SUMCO's 2026 acceptance-basis capital expenditure stays below JPY 214.927 billion, and TSMC's 2026 capital expenditure stays above USD 40.9 billion. Each company is compared only with its own history. They are not converted into one currency. One filing alone is not judged.
+Verification date: 2027-03-31.
 
-### Margin path: TSMC's 2026 full year sits between two observed anchors
+SUMCO's 2026 acceptance-basis capex stays strictly below JPY 214.927 billion, while TSMC's 2026 full-year capex finishes strictly above USD 40.9 billion. Each firm is measured in its own reporting currency against its own historical benchmark, and neither is scored until both annual filings are out.
 
-Verification date 2027-01-31.
+### 3. Margin band: TSMC's 2026 full-year gross margin lands between two historical benchmarks
 
-TSMC's 2026 full-year gross margin is strictly above the 56.1% of full-year 2024 and strictly below the 62.3% of the fourth quarter of 2025. The upper anchor is one quarter, not the 59.9% of full-year 2025. Equal to 56.1 or 62.3 counts as rejected. The path says this: a quarterly high does not automatically become the full year, and the full year does not go all the way back to the 2024 full-year level in one step. It is not extended to Micron or SK hynix.
+Verification date: 2027-01-31.
 
-## Where you can stop
+TSMC's 2026 full-year consolidated gross margin finishes strictly above full-year 2024's 56.1% and strictly below 4Q25's single-quarter peak of 62.3% (landing right on 56.1 or 62.3 counts as Rejected, and note that the upper benchmark is a single quarter rather than full-year 2025's 59.9%). Put plainly: one peak quarter rarely becomes the full-year average, yet leading-edge demand should keep full-year profitability comfortably above 2024 levels. This call does not extrapolate to memory makers.
 
-Keep three sentences. Device gross profit sat high in 2025. Wafer capital expenditure has already turned down while foundry capital expenditure is still rising. Systems revenue is not semiconductor profit. The other blank cells are the edge of the fixture, not a chart that has not been finished.
+## Key takeaways
+
+Three points carry the whole picture: device-maker margins ran near cyclical highs in 2025; upstream silicon-wafer capex has already pulled back to digest depreciation even as leading-edge foundry capex re-accelerates; and massive OEM hardware revenue should never be mistaken for chipmakers' profit migrating downstream. Every blank cell elsewhere marks where public filing comparability genuinely stops—not an unfinished chart.

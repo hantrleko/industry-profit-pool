@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "purpose": "逐点来源登记试点。目前只覆盖 nvda 一家公司作为格式样板；其余公司仍是数据包里的 point.source 短文。accession 与页码级细节未逐点核对的一律标 to-be-checked，绝不倒填。",
+  "purpose": "逐项数据来源底稿（当前以英伟达 nvda 为样板先行登记，其余公司暂沿用数据包内的 point.source 说明）。尚未逐期核对原始公告编号或页码的历史年度统一标注为 to-be-checked，不做事后倒填。",
   "companies": {
     "nvda": {
       "registrant": "NVIDIA Corporation",
       "cik": "0001045810",
-      "fiscalCalendar": "财年于 1 月最后一个星期日左右结束（52/53 周）",
-      "verifiedAgainst": "SEC EDGAR companyfacts API，核对日 2026-12（会话内实时核对）。FY2026 四个数值与 accession 0001045810-26-000021 完全一致：收入 215938、毛利 153463、购置生产性资产 6042、存货净额 21403（单位 usd_m）。",
+      "fiscalCalendar": "52/53 周财年制，每年 1 月最后一个周日左右结账",
+      "verifiedAgainst": "已对照 SEC EDGAR companyfacts 接口核实（2026-12）：FY2026 四项核心指标与 10-K 原始申报（accession 0001045810-26-000021）逐位一致——营业收入 215,938、毛利 153,463、购置生产性资产 6,042、期末存货净额 21,403（百万美元）。",
       "metrics": {
         "revenue": {
           "reportFamily": "SEC EDGAR 10-K",
           "xbrlTag": "Revenues",
-          "xbrlTagCaution": "FY2026 10-K 使用旧版 Revenues 标签；更早年份可能改用 RevenueFromContractWithCustomerExcludingAssessedTax，更新时需逐期核对标签而非假设唯一。",
+          "xbrlTagCaution": "FY2026 10-K 使用 Revenues 标签；更早财年可能采用 RevenueFromContractWithCustomerExcludingAssessedTax，后续换数时需逐期核对标签名称。",
           "accessionByPeriod": {
             "2026-01-25": "0001045810-26-000021",
             "earlier": "to-be-checked"
           },
           "formula": null,
-          "note": "合并利润表收入行，单位 usd_m。"
+          "note": "合并利润表营业收入，单位百万美元（usd_m）。"
         },
         "grossProfit": {
           "reportFamily": "SEC EDGAR 10-K",
@@ -27,14 +27,14 @@
             "earlier": "to-be-checked"
           },
           "formula": null,
-          "note": "合并利润表毛利行，单位 usd_m。"
+          "note": "合并利润表毛利，单位百万美元（usd_m）。"
         },
         "grossMargin": {
           "reportFamily": "derived-in-desk",
           "xbrlTag": null,
           "accessionByPeriod": null,
           "formula": "grossProfit / revenue * 100",
-          "note": "台内派生口径：分子分母同财年同币种。不是公司直接披露值。"
+          "note": "按同财年同币种的毛利除以营业收入推算得出，并非利润表直接单列行。"
         },
         "capex": {
           "reportFamily": "SEC EDGAR 10-K",
@@ -44,7 +44,7 @@
             "earlier": "to-be-checked"
           },
           "formula": null,
-          "note": "现金流量表购置生产性资产行。注意与 PP&E 口径不同，含设备以外的生产性资产。"
+          "note": "合并现金流量表“购置生产性资产”现金流出，口径略宽于单纯不动产及设备购置。"
         },
         "inventory": {
           "reportFamily": "SEC EDGAR 10-K",
@@ -54,7 +54,7 @@
             "earlier": "to-be-checked"
           },
           "formula": null,
-          "note": "资产负债表期末存货净额。"
+          "note": "合并资产负债表期末存货净额。"
         }
       }
     }

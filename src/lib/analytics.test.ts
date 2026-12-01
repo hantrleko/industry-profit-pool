@@ -163,11 +163,11 @@ describe("chart edge", () => {
 })
 
 describe("scenario slider text", () => {
-  it("names observed at zero and scenario anywhere else, without translating the figure", () => {
-    expect(shockValueText(0, "+0.0%", "en")).toBe("+0.0%, same as observed")
-    expect(shockValueText(0, "+0.0%", "zh")).toBe("+0.0%，与观察值相同")
-    expect(shockValueText(10, "+10.0%", "en")).toBe("+10.0%, scenario, not observed")
-    expect(shockValueText(-10, "-10.0%", "zh")).toBe("-10.0%，情景，不是观察值")
+  it("names reported actuals at zero and scenario simulation anywhere else, without translating the figure", () => {
+    expect(shockValueText(0, "+0.0%", "en")).toBe("+0.0%, matches reported actuals")
+    expect(shockValueText(0, "+0.0%", "zh")).toBe("+0.0%，等于财报实际值")
+    expect(shockValueText(10, "+10.0%", "en")).toBe("+10.0%, scenario simulation")
+    expect(shockValueText(-10, "-10.0%", "zh")).toBe("-10.0%，情景测算值")
   })
 })
 

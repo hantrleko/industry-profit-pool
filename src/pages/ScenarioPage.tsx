@@ -26,7 +26,7 @@ function ScenarioDesk({ data }: { data: ChainFile }) {
   const [live, setLive] = useState("")
 
   const loadedName = loadedId ? t[slotMessageKey(loadedId)] : null
-  const headline = buildHeadline(data, shock, "slider")
+  const headline = buildHeadline(data, shock, "slider", share.elasticity, share.pack)
   const suggestion = suggestedMemo(locale, {
     compiledAt: data.meta.compiledAt,
     shockPct: shock,

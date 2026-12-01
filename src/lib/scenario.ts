@@ -9,10 +9,10 @@ export function shockedUsd(observedUsdMillion: number, elasticity: number, shock
   return observedUsdMillion * (1 + elasticity * (shockPct / 100))
 }
 
-/** Slider announcement: the formatted percent, then observed or scenario. The number itself is not translated. */
+/** Slider announcement: the formatted percent, then actual or scenario. The number itself is not translated. */
 export function shockValueText(shockPct: number, formatted: string, locale: Locale): string {
-  if (shockPct === 0) return locale === "en" ? `${formatted}, same as observed` : `${formatted}，与观察值相同`
-  return locale === "en" ? `${formatted}, scenario, not observed` : `${formatted}，情景，不是观察值`
+  if (shockPct === 0) return locale === "en" ? `${formatted}, matches reported actuals` : `${formatted}，等于财报实际值`
+  return locale === "en" ? `${formatted}, scenario simulation` : `${formatted}，情景测算值`
 }
 
 export function clampShock(spec: ScenarioSpec, shockPct: number): number {

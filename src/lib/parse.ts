@@ -161,10 +161,10 @@ function parseAnchor(value: unknown, path: string): Anchor {
 function parseCompany(value: unknown, path: string): Company {
   if (!isRecord(value)) fail(path, "需要对象")
   const segment = str(value.segment, `${path}.segment`)
-  if (!SEGMENTS.includes(segment as SegmentId)) fail(path, "分部不在三段之内")
+  if (!SEGMENTS.includes(segment as SegmentId)) fail(path, "未知产业链环节")
   const poolBasis = str(value.poolBasis, `${path}.poolBasis`)
   if (poolBasis !== "grossProfit" && poolBasis !== "operatingProfit") {
-    fail(path, "利润池口径只能是毛利或营业利润")
+    fail(path, "利润池口径只能是 grossProfit 或 operatingProfit")
   }
   const metrics = arr(value.metrics, `${path}.metrics`).map((metric, index) =>
     parseMetric(metric, `${path}.metrics[${index}]`),
@@ -304,35 +304,35 @@ export function parseChain(input: unknown): ChainFile {
   if (!isRecord(input)) fail("root", "资料文件需要是对象")
   const meta = input.meta
   if (!isRecord(meta)) fail("meta", "需要对象")
-  if (meta.chainId !== "semiconductors") fail("meta.chainId", "V1 只接受半导体这一条链")
+  if (meta.chainId !== "semiconductors") fail("meta.chainId", "当前仅支持半导体产业链（semiconductors）")
   const companies = arr(input.companies, "companies").map((company, index) =>
     parseCompany(company, `companies[${index}]`),
   )
-  if (companies.length < 16 || companies.length > 20) fail("companies", "样本公司需要 16 到 20 家")
+  if (companies.length < 16 || companies.length > 20) fail("companies", "样本公司数量须在 16 到 20 家之间")
   const ids = new Set(companies.map((company) => company.id))
   if (ids.size !== companies.length) fail("companies", "公司编号重复")
   const segments = arr(input.segments, "segments").map((segment, index) =>
     parseSegment(segment, `segments[${index}]`),
   )
-  if (segments.length !== 5) fail("segments", "需要且仅需要五段")
+  if (segments.length !== 5) fail("segments", "产业链环节须为五层")
   for (const id of SEGMENTS) {
-    if (!segments.some((segment) => segment.id === id)) fail("segments", `缺少 ${id}`)
-    if (!companies.some((company) => company.segment === id)) fail("companies", `${id} 没有公司`)
+    if (!segments.some((segment) => segment.id === id)) fail("segments", `缺少环节 ${id}`)
+    if (!companies.some((company) => company.segment === id)) fail("companies", `环节 ${id} 下没有样本公司`)
   }
   const judgments = arr(input.judgments, "judgments").map((item, index) =>
     parseJudgment(item, `judgments[${index}]`),
   )
-  if (judgments.length !== 3) fail("judgments", "需要且仅需要三条判断")
+  if (judgments.length !== 3) fail("judgments", "前瞻判断须为三条")
   for (const id of JUDGMENT_IDS) {
-    if (!judgments.some((item) => item.id === id)) fail("judgments", `缺少 ${id}`)
+    if (!judgments.some((item) => item.id === id)) fail("judgments", `缺少判断 ${id}`)
   }
   const inventory = judgments.find((item) => item.id === "inventory-sequence")
   const capex = judgments.find((item) => item.id === "capex-inflection")
   const margin = judgments.find((item) => item.id === "margin-path")
-  if (!inventory?.skInventory2025MillionKrw) fail("judgments", "库存判断缺少基线")
-  if (!capex?.sumcoCapex2024OkuJpy || !capex.tsmcCapex2025UsdBn) fail("judgments", "资本开支判断缺少锚")
+  if (!inventory?.skInventory2025MillionKrw) fail("judgments", "存货判断缺少 2025 年基准值")
+  if (!capex?.sumcoCapex2024OkuJpy || !capex.tsmcCapex2025UsdBn) fail("judgments", "资本开支判断缺少对比基准值")
   if (margin?.marginLowerExclusive === undefined || margin.marginUpperExclusive === undefined) {
-    fail("judgments", "毛利率判断缺少上下锚")
+    fail("judgments", "毛利率判断缺少区间上下界")
   }
   return {
     meta: {

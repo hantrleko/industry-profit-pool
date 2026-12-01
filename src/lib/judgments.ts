@@ -28,8 +28,8 @@ export function evaluateJudgment(
       status: "incomplete",
       detail: text(
         locale,
-        `「${unreadable.label}」读不成数字。留空表示尚未披露，不要填文字。`,
-        `"${unreadable.label}" does not read as a number. Leave a cell blank when it is not yet disclosed. Do not type words.`,
+        `「${unreadable.label}」无法识别为有效数字；若财报尚未披露请直接留空。`,
+        `"${unreadable.label}" isn't a valid number—leave the field blank if the filing isn't out yet.`,
       ),
     }
   }
@@ -39,8 +39,8 @@ export function evaluateJudgment(
       status: "pending",
       detail: text(
         locale,
-        "还没有填入验证日之后的披露。判断保持待验证。",
-        "No post-verification filing has been entered. The judgment stays pending.",
+        "尚未填入核验期财报数据，当前保持「待验证」。",
+        "No verification-period figures entered yet; status remains Pending.",
       ),
     }
   }
@@ -49,7 +49,7 @@ export function evaluateJudgment(
     if (!baseline) {
       return {
         status: "incomplete",
-        detail: text(locale, "资料里没有 SK 海力士 2025 存货基线。", "The fixture has no SK hynix 2025 inventory baseline."),
+        detail: text(locale, "数据文件中缺少 SK 海力士 2025 年存货基准值。", "Dataset is missing the SK hynix 2025 inventory baseline."),
       }
     }
     const sk = read(raw, "sk2026")
@@ -60,8 +60,8 @@ export function evaluateJudgment(
         status: "incomplete",
         detail: text(
           locale,
-          "三条披露要齐。缺任何一条都不判成立或不成立。",
-          "All three filings are required. A missing one is neither confirmed nor rejected.",
+          "需填齐全部三项期末存货后才能判定结果，缺项暂记为「数据不足」。",
+          "All three ending-inventory figures are needed before scoring; missing filings stay Incomplete.",
         ),
       }
     }
@@ -70,8 +70,8 @@ export function evaluateJudgment(
         status: "incomplete",
         detail: text(
           locale,
-          "存货金额不能为负，戴尔的分母必须大于零。这条样本不适用时请留空。",
-          "Inventory cannot be negative, and Dell's denominator must be greater than zero. Leave the cell blank when the sample does not apply.",
+          "存货金额不能为负，且戴尔基期存货须大于零；口径异常时请留空。",
+          "Inventory cannot be negative and Dell's prior-year base must be positive.",
         ),
       }
     }
@@ -80,8 +80,8 @@ export function evaluateJudgment(
     const ok = skYoy < dellYoy
     const detail = text(
       locale,
-      `SK 海力士 2026 年末存货相对 2025 基线同比 ${(skYoy * 100).toFixed(1)}%，戴尔 FY2027 相对 FY2026 同比 ${(dellYoy * 100).toFixed(1)}%。规则要求前者小于后者。`,
-      `SK hynix end-2026 inventory is ${(skYoy * 100).toFixed(1)}% versus the 2025 baseline. Dell FY2027 versus FY2026 is ${(dellYoy * 100).toFixed(1)}%. The rule requires the first to be smaller than the second.`,
+      `SK 海力士 2026 年末存货较 2025 年末变动 ${(skYoy * 100).toFixed(1)}%，戴尔 FY2027 较 FY2026 变动 ${(dellYoy * 100).toFixed(1)}%。判定标准要求前者严格低于后者。`,
+      `SK hynix end-2026 inventory changed ${(skYoy * 100).toFixed(1)}% vs. end-2025, while Dell FY2027 changed ${(dellYoy * 100).toFixed(1)}% vs. FY2026. Confirmation requires SK hynix's rate to be strictly lower.`,
     )
     return ok ? { status: "confirmed", detail } : { status: "rejected", detail }
   }
@@ -93,8 +93,8 @@ export function evaluateJudgment(
         status: "incomplete",
         detail: text(
           locale,
-          "SUMCO 与台积电都要有 2026 年资本开支。只到一家时不判。",
-          "Both SUMCO and TSMC need 2026 capital expenditure. One filing alone is not judged.",
+          "需同时填入 SUMCO 与台积电 2026 年资本开支后才能判定，单边数据暂不做结论。",
+          "Both SUMCO and TSMC 2026 capex figures are required before scoring.",
         ),
       }
     }
@@ -103,8 +103,8 @@ export function evaluateJudgment(
         status: "incomplete",
         detail: text(
           locale,
-          "资本开支为负时，这条规则不适用。不要把资产处置净额填进来。",
-          "Negative capital expenditure does not fit this rule. Do not enter a net asset disposal.",
+          "资本开支不应为负数，请勿填入资产处置净回流金额。",
+          "Capex cannot be negative—do not enter net proceeds from asset disposals.",
         ),
       }
     }
@@ -113,15 +113,15 @@ export function evaluateJudgment(
     if (sumcoLimit === undefined || tsmcFloor === undefined) {
       return {
         status: "incomplete",
-        detail: text(locale, "资料里缺少资本开支锚。", "The fixture is missing a capital-expenditure anchor."),
+        detail: text(locale, "数据文件中缺少资本开支对比基准。", "Dataset is missing capex benchmark constants."),
       }
     }
     const sumcoOk = sumcoCap < sumcoLimit
     const tsmcOk = tsmcCap > tsmcFloor
     const detail = text(
       locale,
-      `SUMCO ${sumcoCap} 亿日元，规则要求低于 ${sumcoLimit}。台积电 ${tsmcCap} 十亿美元，规则要求高于 ${tsmcFloor}。两家都要满足。`,
-      `SUMCO is ${sumcoCap} × 100 million yen. The rule requires it to be below ${sumcoLimit}. TSMC is ${tsmcCap} billion US dollars. The rule requires it to be above ${tsmcFloor}. Both must hold.`,
+      `当前填入：SUMCO ${sumcoCap} 亿日元（需低于 ${sumcoLimit}），台积电 ${tsmcCap} 十亿美元（需高于 ${tsmcFloor}），两项须同时满足。`,
+      `Entered: SUMCO at ${sumcoCap} × 100M JPY (must stay below ${sumcoLimit}) and TSMC at USD ${tsmcCap}B (must exceed ${tsmcFloor}); both conditions must hold.`,
     )
     return sumcoOk && tsmcOk ? { status: "confirmed", detail } : { status: "rejected", detail }
   }
@@ -129,7 +129,7 @@ export function evaluateJudgment(
   if (margin === null) {
     return {
       status: "pending",
-      detail: text(locale, "还没有填入台积电 2026 全年毛利率。", "TSMC's 2026 full-year gross margin has not been entered."),
+      detail: text(locale, "尚未填入台积电 2026 全年毛利率。", "TSMC's 2026 full-year gross margin has not been entered yet."),
     }
   }
   const lower = spec.marginLowerExclusive
@@ -137,7 +137,7 @@ export function evaluateJudgment(
   if (lower === undefined || upper === undefined) {
     return {
       status: "incomplete",
-      detail: text(locale, "资料里缺少毛利率上下锚。", "The fixture is missing the gross-margin anchors."),
+      detail: text(locale, "数据文件中缺少毛利率区间上下界。", "Dataset is missing the gross-margin bounds."),
     }
   }
   const ok = margin > lower && margin < upper
@@ -145,15 +145,15 @@ export function evaluateJudgment(
     margin > 0 && margin < 5
       ? text(
           locale,
-          " 这个数更像小数而不是百分点。请填 59.9，不要填 0.599。",
-          " This looks like a decimal share, not percentage points. Enter 59.9, not 0.599.",
+          "（提示：当前数值像是小数比例，请按百分数填写，例如 59.9% 填 59.9。）",
+          " (Tip: looks like a decimal ratio—enter percentage points such as 59.9 instead of 0.599.)",
         )
       : ""
   const detail =
     text(
       locale,
-      `填入 ${margin}%。规则是严格大于 ${lower} 且严格小于 ${upper}。等于边界算不成立。上锚是 2025 年第四季，不是 2025 全年。`,
-      `Entered ${margin}%. The rule is strictly above ${lower} and strictly below ${upper}. Equal to a bound counts as rejected. The upper anchor is the fourth quarter of 2025, not full-year 2025.`,
+      `当前填入 ${margin}%。判定区间为严格高于 ${lower}% 且严格低于 ${upper}%（压线算不成立；上限取自 2025Q4 单季毛利率，非 2025 全年）。`,
+      `Entered ${margin}%. Must fall strictly between ${lower}% and ${upper}% (exact boundary ties count as Rejected; the ${upper}% ceiling is 4Q25 single-quarter gross margin, not full-year 2025).`,
     ) + unitWarning
   return ok ? { status: "confirmed", detail } : { status: "rejected", detail }
 }

@@ -38,8 +38,8 @@ export const COMPARE_SLOTS = ["slider", "mid-cycle", "late-capacity", "bullwhip"
 export type CompareSlot = (typeof COMPARE_SLOTS)[number]
 
 export const TEACHING_MARK = {
-  zh: "教学 / 应用夹具，不是预测",
-  en: "Teaching / application fixture, not a forecast",
+  zh: "教学示例，非预测",
+  en: "Teaching example, not a forecast",
 } as const
 
 const OBSERVED_ANCHORS = [
