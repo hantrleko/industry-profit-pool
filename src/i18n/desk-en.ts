@@ -6,9 +6,9 @@ export const metaEn = {
   alignment:
     "axisYear is the calendar year that contains most of that fiscal year's months. fiscalYear is the company's own fiscal-year number. Shin-Etsu and Lenovo (March year-end) and Dell (January year-end) fall in the prior calendar year on axisYear. Charts default to axisYear.",
   notInScope: [
-    "Wafer-fab equipment (ASML, Applied Materials, Tokyo Electron, Lam)",
-    "Fabless design (Nvidia, Broadcom, Qualcomm, MediaTek)",
     "Assembly and test (ASE, Amkor)",
+    "EDA / IP (Synopsys, Cadence, ARM)",
+    "Power and analog discretes beyond memory",
     "Screening, backtests, target prices, and paper trading",
   ],
 }
@@ -66,6 +66,22 @@ export const segmentEn: Record<
     leftOut: string
   }
 > = {
+  equipment: {
+    summary:
+      "Wafer-fab equipment. The money foundries and memory makers spend on tools becomes revenue at ASML, Applied Materials, Lam, and KLA. This layer leads the capacity build-out it enables.",
+    profitChange: [
+      "From 2022 to 2024 equipment revenue rose across the sample while gross margin held in a 45% to 61% band, with KLA at the top. Equipment gross profit swings less than memory but leads the manufacturing layer.",
+    ],
+    capacityRhythm: [
+      "The equipment makers' own capital expenditure is small and is mostly research and plant. It is not the industry capacity signal. That signal lives in the manufacturing layer's capital expenditure, which this layer's revenue mirrors.",
+    ],
+    risks: [
+      "Export controls restrict some leading-edge tool shipments to China.",
+      "There is a delivery lag between order and revenue, so one quarter of revenue is not the order pace.",
+    ],
+    leftOut:
+      "The equipment makers do not disclose an installed-capacity basis that aligns with manufacturing capacity, so order and backlog amounts stay blank.",
+  },
   materials: {
     summary:
       "Silicon wafers, photoresists, and the filters, chemicals, and carriers a fab consumes. This layer sells process materials and substrates, not the chip itself.",
@@ -83,7 +99,7 @@ export const segmentEn: Record<
       "Leading-edge wafers and mature-node wafers are not the same demand. The company did not give a customer inventory figure that could be entered.",
       "Neither Shin-Etsu nor Tokyo Ohka is a single-product company. Segment or consolidated figures mix in neighboring businesses.",
     ],
-    leftOut: "Lithography, deposition, etch, and metrology tools are not in this segment. That is the equipment makers' profit pool, and V1 does not include it.",
+    leftOut: "Lithography, deposition, etch, and metrology tools are not in this segment. They are the equipment layer above it, which this desk now tracks separately.",
   },
   devices: {
     summary:
@@ -104,7 +120,23 @@ export const segmentEn: Record<
       "The four year-ends do not line up. Micron is near August.",
     ],
     leftOut:
-      "A fabless designer such as Nvidia is not in the device segment. Their profit is mainly design and software, not the capacity cycle this desk is looking at.",
+      "A fabless designer such as Nvidia is not in the device segment. Designers sit in their own layer and buy the capacity this segment builds.",
+  },
+  design: {
+    summary:
+      "Fabless design. These companies build no fabs; they turn TSMC's leading-edge capacity and HBM into high-margin chips. Nvidia, Broadcom, AMD, and Qualcomm carry gross margins above the systems layer and above most of manufacturing.",
+    profitChange: [
+      "AI compute pushed design-layer gross profit to the top of the chain: Nvidia's gross margin passed 70%, and Broadcom's rose further after VMware consolidated. This layer is the largest weight in the chain's profit pool.",
+    ],
+    capacityRhythm: [
+      "The design layer's own capital expenditure is tiny, mostly research and its own data centers. The capital-expenditure cycle is not here; it sits in the foundries and memory makers these designers order from.",
+    ],
+    risks: [
+      "Revenue depends heavily on a few hyperscale cloud customers.",
+      "Advanced-packaging and HBM supply constraints can cap deliveries.",
+    ],
+    leftOut:
+      "Fabless designers own no manufacturing capacity, so utilization and capacity bases do not apply and stay blank.",
   },
   systems: {
     summary:
@@ -134,8 +166,12 @@ export const scenarioEn = {
   disclaimer:
     "The elasticities are parameters this desk wrote so a demand slider could become a profit index. They are not a regression, not a forecast, and not an observed fact. At a zero shock, the scenario equals the observed value.",
   segments: {
+    equipment:
+      "Tool orders track fab capital expenditure, which amplifies the demand swing, but revenue lags the order. 1.5 is a directional parameter, not a regression.",
     materials:
       "Set between two observations: long-term contracts can keep wafer revenue stuck, while SUMCO in 2025 showed profit collapsing with revenue almost unchanged. 0.9 does not fit those two years.",
+    design:
+      "High operating leverage and exposure to compute demand let a demand change pass into gross profit amplified. 1.9 is only there to show the amplification. It is not a regression.",
     devices:
       "Foundry utilization and memory prices amplify a demand change into gross profit. 1.7 is only there to show the amplification. It is not a regression on 2023 to 2025.",
     systems:
@@ -240,6 +276,167 @@ export interface CompanyEn {
 }
 
 export const companyEn: Record<string, CompanyEn> = {
+  asml: {
+    role: "Lithography (EUV / DUV)",
+    exposure:
+      "Equipment revenue is the other side of a fab's capital expenditure. TSMC, Samsung, and Intel expansion cadence sets ASML's orders and revenue. Its own capital expenditure is research and plant, not an industry capacity signal.",
+    windowNote: null,
+    risks: [
+      "EUV delivery cadence is constrained by both export controls and fab construction progress.",
+      "Revenue concentrates in a few leading-edge logic and memory customers.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Net sales", gap: null },
+      grossProfit: { definition: "Gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ net sales", gap: null },
+      capex: { definition: "Purchases of property, plant and equipment", gap: null },
+      inventory: { definition: "Inventory", gap: null },
+      orders: { definition: "Orders", gap: "No order amount that aligns with manufacturing capacity was disclosed." },
+      capacity: { definition: "Capacity", gap: "No installed capacity or utilization." },
+    },
+  },
+  amat: {
+    role: "Deposition, etch, ion implant, and other wafer-fab tools",
+    exposure:
+      "The broadest WFE portfolio; revenue maps directly to foundry and memory capital expenditure. Services and spares (AGS) add stickiness.",
+    windowNote: null,
+    risks: [
+      "Memory customers' spending swings amplify revenue.",
+      "Export licenses to China affect some leading-edge tool shipments.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Net revenue", gap: null },
+      grossProfit: { definition: "GAAP gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ net revenue", gap: null },
+      capex: { definition: "Purchases of property and equipment", gap: null },
+      inventory: { definition: "Inventory, net", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No capacity or utilization." },
+    },
+  },
+  lrcx: {
+    role: "Etch and deposition tools",
+    exposure:
+      "The etch leader, with a high weight of memory (NAND and DRAM) capital expenditure. The fiscal year ends in June, so calendar alignment lands in the numbered year.",
+    windowNote: null,
+    risks: [
+      "Highly sensitive to memory capital expenditure.",
+      "Advanced packaging and backside power delivery bring new tool demand.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Revenue", gap: null },
+      grossProfit: { definition: "GAAP gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ revenue", gap: null },
+      capex: { definition: "Purchases of property and equipment", gap: null },
+      inventory: { definition: "Inventory, net", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No capacity or utilization." },
+    },
+  },
+  kla: {
+    role: "Process control, metrology, and inspection",
+    exposure:
+      "The metrology and defect-inspection leader, with the highest gross margin in the equipment layer. The more complex the leading edge, the higher the process-control intensity.",
+    windowNote: null,
+    risks: [
+      "Research-intensive, with revenue smaller than the three larger peers.",
+      "Advanced-packaging inspection is a second growth engine.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Revenue", gap: null },
+      grossProfit: { definition: "GAAP gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ revenue", gap: null },
+      capex: { definition: "Purchases of property and equipment", gap: null },
+      inventory: { definition: "Inventory, net", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No capacity or utilization." },
+    },
+  },
+  nvda: {
+    role: "GPU / AI accelerated-computing platform",
+    exposure:
+      "The fabless leader, packaging TSMC leading-edge capacity and HBM into high-margin compute chips and systems. The fiscal year ends in January, so calendar alignment lands in the prior year.",
+    windowNote: null,
+    risks: [
+      "Data-center revenue concentrates in a few hyperscale customers.",
+      "Supply is constrained by advanced packaging and HBM capacity.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Revenue", gap: null },
+      grossProfit: { definition: "GAAP gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ revenue", gap: null },
+      capex: { definition: "Purchases of productive assets", gap: null },
+      inventory: { definition: "Inventory, net", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No manufacturing capacity or utilization." },
+    },
+  },
+  avgo: {
+    role: "Custom ASIC, networking, and infrastructure software",
+    exposure:
+      "Semiconductors (custom AI accelerators and networking) plus VMware infrastructure software. From FY2024 VMware is consolidated, so the revenue and gross-profit bases jump.",
+    windowNote:
+      "From FY2024 VMware is consolidated, so the year-over-year jump in revenue and gross profit is mostly a change in consolidation scope, not pure semiconductor growth.",
+    risks: [
+      "Custom AI accelerators concentrate in a few hyperscale customers.",
+      "The VMware consolidation lifts the software share of gross profit.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Net revenue", gap: null },
+      grossProfit: { definition: "GAAP gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ net revenue", gap: null },
+      capex: { definition: "Purchases of property and equipment", gap: null },
+      inventory: { definition: "Inventory", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No manufacturing capacity or utilization." },
+    },
+  },
+  amd: {
+    role: "CPU / GPU / adaptive SoC",
+    exposure:
+      "Fabless, relying on TSMC leading-edge capacity. Data-center GPUs (Instinct) and EPYC CPUs drive revenue, and gross margin moves with the product mix.",
+    windowNote: null,
+    risks: [
+      "AI GPUs compete head-on with Nvidia.",
+      "Embedded and gaming are more cyclical.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Net revenue", gap: null },
+      grossProfit: { definition: "GAAP gross profit", gap: null },
+      grossMargin: { definition: "Gross profit ÷ net revenue", gap: null },
+      capex: { definition: "Purchases of property and equipment", gap: null },
+      inventory: { definition: "Inventory, net", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No manufacturing capacity or utilization." },
+    },
+  },
+  qcom: {
+    role: "Mobile SoC, RF, and IoT",
+    exposure:
+      "Fabless design plus licensing (QTL). Mostly handset SoCs, with automotive and IoT expanding. Gross profit is derived as revenue minus cost of revenues.",
+    windowNote: null,
+    risks: [
+      "Handset demand and Apple's in-house modem are long-term variables.",
+      "Licensing margin is very high but growth is limited.",
+    ],
+    anchors: [],
+    metrics: {
+      revenue: { definition: "Total revenue", gap: null },
+      grossProfit: { definition: "Revenue minus cost of revenues (derived; Qualcomm reports no gross-profit line)", gap: null },
+      grossMargin: { definition: "(Revenue minus cost of revenues) ÷ revenue", gap: null },
+      capex: { definition: "Purchases of property and equipment", gap: null },
+      inventory: { definition: "Inventory, net", gap: null },
+      orders: { definition: "Orders", gap: "No order amount was disclosed." },
+      capacity: { definition: "Capacity", gap: "No manufacturing capacity or utilization." },
+    },
+  },
   "shin-etsu": {
     role: "Silicon wafers, photoresists, and mask blanks, inside the Electronic Materials segment",
     exposure:

@@ -114,8 +114,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#desk" className="skip-link">
         {t.skip}
       </a>
-      <header className="desk-header sticky top-0 z-30">
-        <div className="mx-auto max-w-6xl px-4 py-2.5 md:py-3.5">
+      <header className="desk-header">
+        <div className="mx-auto max-w-6xl px-4 py-2 md:py-3">
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <p className="kicker kicker-brand">{t.brandKicker}</p>
@@ -152,7 +152,15 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="desk-sub">{t.brandSub}</p>
         </div>
         <p className="desk-aside mx-auto max-w-6xl px-4 pb-2">{t.brandAside}</p>
-        <nav className="chart-scroll no-print mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-3 py-1.5" aria-label={t.navLabel}>
+        <p className="fixture-chip px-4 py-1 text-center text-[11px] leading-snug" role="note" title={fill(secondary.fixtureChip, { date: compiled })}>
+          <span lang={htmlLang(locale)}>{fill(t.fixtureChip, { date: compiled })}</span>
+        </p>
+        <p className="sr-only" aria-live="polite">
+          {t.langNow}
+        </p>
+      </header>
+      <div className="nav-sticky no-print sticky top-0 z-30">
+        <nav className="chart-scroll mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-3 py-1.5" aria-label={t.navLabel}>
           {nav.map((item) => (
             <NavLink
               key={item.to}
@@ -164,20 +172,12 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="ml-2 font-mono text-[10px] tracking-wider text-faint">{item.en}</span>
             </NavLink>
           ))}
+          <span className="nav-date ml-auto hidden shrink-0 font-mono text-[10px] tracking-wider text-faint sm:inline" lang={htmlLang(locale)}>
+            {compiled}
+          </span>
         </nav>
-        <p className="fixture-chip px-4 py-1.5 text-center text-[11px] leading-snug" role="note">
-          <span className="block" lang="zh-CN">
-            {fill(messages.zh.fixtureChip, { date: compiled })}
-          </span>
-          <span className="block" lang="en">
-            {fill(messages.en.fixtureChip, { date: compiled })}
-          </span>
-        </p>
-        <p className="sr-only" aria-live="polite">
-          {t.langNow}
-        </p>
-      </header>
-      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-56 px-4 py-6 outline-none md:scroll-mt-48 md:py-8">
+      </div>
+      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-20 px-4 py-6 outline-none md:py-8">
         {state.status === "ready" ? <FixtureShare data={state.data} /> : null}
         <WelcomePanel open={guideOpen} compiled={compiled} onDismiss={dismissGuide} />
         {children}

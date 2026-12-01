@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.0
+
+The chain grows from three manufacturing layers to a five-layer value chain, and a cycle-coupling engine is added underneath. The fixture date is still 2026-11-02, and the three sealed judgments keep their original baselines and verification dates.
+
+- The sample is now five layers and twenty companies: wafer-fab equipment (ASML, Applied Materials, Lam, KLA), materials, devices, fabless design (Nvidia, Broadcom, AMD, Qualcomm), and systems. US filers use SEC EDGAR 10-K series; Qualcomm's gross profit is marked as derived (revenue minus cost of revenues), and Broadcom's FY2024 jump is flagged as the VMware consolidation, not organic growth. Capacity and orders stay blank; gross and operating profit are still never summed together; non-USD series keep their documented rate bridges.
+- A cycle-coupling module (`src/lib/cycle-analytics.ts`) computes profit-pool share migration across the five layers, capex intensity, profit-to-capex coverage, the inventory-versus-revenue growth scissors, a four-quadrant cycle-phase reading, and a capex-to-WFE bridge that sets manufacturing capital spending next to equipment revenue.
+- The demand transmission sandbox now runs five elasticities and adds two asymmetric teaching fixtures — bullwhip destocking pass-through and compute structural divergence — next to the two original shock presets. Per-layer elasticity overrides encode in the link as `eo`, the five/three-layer view as `vw`, and a cross-layer company pair as `dl`/`dr`.
+- The chain page surfaces the engine: a five/three-layer view toggle, a four-quadrant cycle chart, the profit-pool migration and capex-to-WFE readouts, and a cross-layer company duel. The scenario page adds per-layer elasticity sliders and a capex-coverage stress bar. The judgment sheets gain threshold rulers that mark the entered value against the sealed bounds.
+- Cross-year profit-pool share comparisons run on constant coverage: pool membership changes across years (the systems layer has no gross-profit reporter in 2022, for instance), so both endpoints of a migration reading are computed over the companies reporting in both years, and the readout states the coverage count. The migration ribbons label each year with its company count and carry the same caveat.
+- The front end is reworked: only the nav row sticks, the offline notice is one line in the active language, a first-screen diagnosis banner leads the chain page with four mechanical readouts, devices and systems layers get their own palette tokens away from the brand copper and the pass-green, the quadrant chart gains ticks, visx tooltips, and click-to-load into the duel, the duel reflows into stacked divergence bars on narrow screens, a value-chain smile curve plots margin against chain position, routes lazy-load, fonts self-host as latin subsets through fontsource with CJK falling back to system stacks, and the meta description matches the five-layer scope.
+- The version chip reads 2.0.0. Dismissing the welcome stores `ippl-onboard-2.0.0`.
+
+产业链从三层制造基线扩成五层价值链，底层加了一个周期耦合引擎。资料编译日仍是 2026-11-02，三条封存判断的基准与验证日不变。
+
+- 样本扩为五层二十家：晶圆制造设备（阿斯麦、应用材料、泛林、科磊）、材料、器件、无晶圆设计（英伟达、博通、超威、高通）、整机。美股公司用 SEC EDGAR 10-K 序列；高通毛利标注为收入减收入成本的派生口径，博通 FY2024 跳变标注为并表 VMware 而非内生增长。产能与订单继续留白；毛利与营业利润两个池仍不混加；非美元序列保留写明的汇率桥。
+- 周期耦合模块（`src/lib/cycle-analytics.ts`）计算五层利润池份额迁移、资本开支强度、利润对资本开支的覆盖倍数、存货与收入增速剪刀差、四象限周期阶段判读，以及把制造端资本开支与设备收入对照的 Capex-to-WFE 产业桥。
+- 需求传导沙盘跑五层弹性，在原来两则冲击预设之外新增两则非对称教学夹具——牛鞭去库传导与算力结构化分化。分层弹性覆盖写进链接 `eo`，五层/三层视图写进 `vw`，跨层双司对照写进 `dl`/`dr`。
+- 产业链页把引擎摆上桌面：五层/三层视图开关、四象限周期图、利润池迁移与 Capex-to-WFE 读数、跨层双司对照。需求情景页加分层弹性滑杆与 Capex 覆盖压力条。判断页试算表加阈值标尺，把填入值标在封存界线上。
+- 跨年利润池份额对比按同口径计算：池内公司在各年有进有出（例如 2022 年整机层没有毛利口径报送者），迁移读数的两个端点都用两年皆有数的同一批公司计算，并写明覆盖家数。迁移带每年标注有数家数，并附同一条提示。
+- 前端重做：只有导航行吸顶，离线提示条单行单语，产业链页首屏放四行机械读数的诊断横幅，器件与整机层配色脱离品牌铜色与成立绿，四象限图加刻度、visx 悬停提示与点选载入对照，对照表在窄屏改为上下发散条，微笑曲线按链位画毛利率，路由按需加载，字体经 fontsource 自托管拉丁子集、中文回退系统字体栈，meta 描述改成五层口径。
+- 版本是 2.0.0。关掉欢迎后记在 `ippl-onboard-2.0.0`。
+
 ## 1.8.0
 
 A link can bring the same desk back, and a method note leads with one sentence. The fixture date is still 2026-11-02. Elasticities, blank series, judgment bounds, scoring, the teaching fixtures, the compare, and the browser download stay.

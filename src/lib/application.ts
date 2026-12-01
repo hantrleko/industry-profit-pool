@@ -2,15 +2,38 @@ import { latestPoint, metricOf, poolRow, sumPool, toUsd, yoyRatio } from "./anal
 import { profitIndex, shockedUsd } from "./scenario.ts"
 import type { ChainFile, SegmentId } from "./types.ts"
 
-/** Named teaching fixtures. They only preset the demand shock already on the slider. */
-export const APPLICATION_SCENARIOS = [
+export type ElasticityProfile = Partial<Record<SegmentId, number>>
+
+export type ApplicationScenarioId = "mid-cycle" | "late-capacity" | "bullwhip" | "ai-divergence"
+
+export interface ApplicationScenario {
+  id: ApplicationScenarioId
+  shockPct: number
+  /** Asymmetric transmission fixtures override the per-layer elasticity. Simple packs omit it. */
+  profiles?: ElasticityProfile
+}
+
+/**
+ * Named teaching fixtures. The two simple packs only preset the demand shock already on the
+ * slider. The two transmission fixtures also reshape per-layer elasticity, to show how one demand
+ * shock travels unevenly up the chain. They are teaching parameters, never regressions.
+ */
+export const APPLICATION_SCENARIOS: readonly ApplicationScenario[] = [
   { id: "mid-cycle", shockPct: 10 },
   { id: "late-capacity", shockPct: -10 },
+  {
+    id: "bullwhip",
+    shockPct: -15,
+    profiles: { equipment: 1.9, materials: 1.5, devices: 1.1, design: 1.4, systems: 0.35 },
+  },
+  {
+    id: "ai-divergence",
+    shockPct: 15,
+    profiles: { equipment: 1.7, materials: 1.1, devices: 2.1, design: 2.6, systems: -0.4 },
+  },
 ] as const
 
-export type ApplicationScenarioId = (typeof APPLICATION_SCENARIOS)[number]["id"]
-
-export const COMPARE_SLOTS = ["slider", "mid-cycle", "late-capacity"] as const
+export const COMPARE_SLOTS = ["slider", "mid-cycle", "late-capacity", "bullwhip", "ai-divergence"] as const
 
 export type CompareSlot = (typeof COMPARE_SLOTS)[number]
 
@@ -46,9 +69,10 @@ export interface ScenarioHeadline {
   capacityPointCount: number
   ordersPointCount: number
   anchors: ObservedAnchor[]
+  elasticities: Record<SegmentId, number>
 }
 
-export function applicationScenario(id: ApplicationScenarioId): (typeof APPLICATION_SCENARIOS)[number] {
+export function applicationScenario(id: ApplicationScenarioId): ApplicationScenario {
   const found = APPLICATION_SCENARIOS.find((item) => item.id === id)
   if (!found) throw new Error(`Unknown application scenario: ${id}`)
   return found
@@ -63,10 +87,35 @@ export function isCompareSlot(value: string): value is CompareSlot {
   return (COMPARE_SLOTS as readonly string[]).includes(value)
 }
 
-export function slotMessageKey(slot: CompareSlot): "compareSlider" | "scenarioMidName" | "scenarioLateName" {
+export function slotMessageKey(
+  slot: CompareSlot,
+): "compareSlider" | "scenarioMidName" | "scenarioLateName" | "scenarioBullwhipName" | "scenarioAiName" {
   if (slot === "slider") return "compareSlider"
   if (slot === "mid-cycle") return "scenarioMidName"
-  return "scenarioLateName"
+  if (slot === "late-capacity") return "scenarioLateName"
+  if (slot === "bullwhip") return "scenarioBullwhipName"
+  return "scenarioAiName"
+}
+
+/**
+ * Resolve the elasticity applied to one layer for one slot.
+ * A user sandbox override always wins. Otherwise an asymmetric transmission fixture supplies
+ * its own per-layer profile. Otherwise the chain default from the data file applies.
+ */
+export function effectiveElasticity(
+  data: ChainFile,
+  segment: SegmentId,
+  slot: CompareSlot,
+  overrides: ElasticityProfile,
+): number {
+  const own = overrides[segment]
+  if (own !== undefined) return own
+  if (slot !== "slider") {
+    const profile = applicationScenario(slot).profiles
+    const fixture = profile?.[segment]
+    if (fixture !== undefined) return fixture
+  }
+  return data.scenario.segments[segment].elasticity
 }
 
 function pointCount(data: ChainFile, metricId: string): number {
@@ -77,11 +126,13 @@ function scenarioPoolUsd(
   data: ChainFile,
   basis: "grossProfit" | "operatingProfit",
   shockPct: number,
+  slot: CompareSlot,
+  overrides: ElasticityProfile,
 ): number | null {
   const rows = data.companies.map(poolRow).filter((row) => row.metricId === basis && row.usd)
   if (rows.length === 0) return null
   return rows.reduce((total, row) => {
-    const elasticity = data.scenario.segments[row.company.segment].elasticity
+    const elasticity = effectiveElasticity(data, row.company.segment, slot, overrides)
     return total + shockedUsd(row.usd?.usdMillion ?? 0, elasticity, shockPct)
   }, 0)
 }
@@ -114,21 +165,32 @@ function anchorsOf(data: ChainFile): ObservedAnchor[] {
   })
 }
 
-export function buildHeadline(data: ChainFile, shockPct: number, slot: CompareSlot): ScenarioHeadline {
+const ALL_SEGMENTS: SegmentId[] = ["equipment", "materials", "devices", "design", "systems"]
+
+export function buildHeadline(
+  data: ChainFile,
+  shockPct: number,
+  slot: CompareSlot,
+  overrides: ElasticityProfile = {},
+): ScenarioHeadline {
   const rows = data.companies.map(poolRow)
   const capex = capexObserved(data)
+  const elasticities = {} as Record<SegmentId, number>
+  const indexes = {} as Record<SegmentId, number>
+  for (const segment of ALL_SEGMENTS) {
+    const elasticity = effectiveElasticity(data, segment, slot, overrides)
+    elasticities[segment] = elasticity
+    indexes[segment] = profitIndex(elasticity, shockPct)
+  }
   return {
     slot,
     shockPct,
-    indexes: {
-      materials: profitIndex(data.scenario.segments.materials.elasticity, shockPct),
-      devices: profitIndex(data.scenario.segments.devices.elasticity, shockPct),
-      systems: profitIndex(data.scenario.segments.systems.elasticity, shockPct),
-    },
+    indexes,
+    elasticities,
     grossObservedUsdMillion: sumPool(rows, "grossProfit").usdMillion,
-    grossScenarioUsdMillion: scenarioPoolUsd(data, "grossProfit", shockPct),
+    grossScenarioUsdMillion: scenarioPoolUsd(data, "grossProfit", shockPct, slot, overrides),
     operatingObservedUsdMillion: sumPool(rows, "operatingProfit").usdMillion,
-    operatingScenarioUsdMillion: scenarioPoolUsd(data, "operatingProfit", shockPct),
+    operatingScenarioUsdMillion: scenarioPoolUsd(data, "operatingProfit", shockPct, slot, overrides),
     capexObservedUsdMillion: capex.usdMillion,
     capexCompanyCount: capex.companyCount,
     capacityPointCount: pointCount(data, "capacity"),
@@ -137,6 +199,29 @@ export function buildHeadline(data: ChainFile, shockPct: number, slot: CompareSl
   }
 }
 
-export function headlineFor(data: ChainFile, slot: CompareSlot, sliderShock: number): ScenarioHeadline {
-  return buildHeadline(data, shockForSlot(slot, sliderShock), slot)
+export function headlineFor(
+  data: ChainFile,
+  slot: CompareSlot,
+  sliderShock: number,
+  overrides: ElasticityProfile = {},
+): ScenarioHeadline {
+  return buildHeadline(data, shockForSlot(slot, sliderShock), slot, overrides)
+}
+
+/**
+ * Profit-to-capex coverage under a scenario: shocked pool profit divided by the observed
+ * capital-spending base. Below 1 means the shocked profit pool no longer funds the build-out.
+ */
+export function coverageUnderScenario(
+  data: ChainFile,
+  shockPct: number,
+  slot: CompareSlot,
+  overrides: ElasticityProfile = {},
+): { grossCoverage: number | null; capexUsdMillion: number | null } {
+  const gross = scenarioPoolUsd(data, "grossProfit", shockPct, slot, overrides)
+  const capex = capexObserved(data)
+  if (gross === null || capex.usdMillion === null || capex.usdMillion === 0) {
+    return { grossCoverage: null, capexUsdMillion: capex.usdMillion }
+  }
+  return { grossCoverage: gross / capex.usdMillion, capexUsdMillion: capex.usdMillion }
 }

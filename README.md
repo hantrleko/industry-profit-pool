@@ -4,9 +4,25 @@ Eugene Finance · 研究台 / Eugene Finance · Research Desk
 
 Industry Profit Pool & Capex Cycle Lab
 
-只读的半导体产业链研究界面。看材料、器件、整机三层的收入、利润、存货和资本开支，以及一条需求情景。不做筛选，不做回测，不给目标价。
+只读的半导体产业链研究界面。看设备、材料、器件、设计、整机五层的收入、利润、存货和资本开支，以及一条需求情景和一个周期耦合引擎。不做筛选，不做回测，不给目标价。
 
 A view-only research desk for one real-economy chain: semiconductors. It is not a screener, a backtest, or a paper-trading tool, and it is not a map of financial claims. Global capital-flow work tracks financial links. This desk tracks production, competition, and where accounting profit sits.
+
+## V2.0
+
+The chain grows from three manufacturing layers to a five-layer value chain — wafer-fab equipment, materials, devices, fabless design, systems — and a cycle-coupling engine sits underneath. The fixture date is still 2026-11-02, and the three sealed judgments keep their original baselines and verification dates.
+
+The sample is now twenty companies. Equipment (ASML, Applied Materials, Lam, KLA) and fabless design (Nvidia, Broadcom, AMD, Qualcomm) join the original materials, devices, and systems. US filers use SEC EDGAR 10-K series. Qualcomm's gross profit is marked as derived (revenue minus cost of revenues), and Broadcom's FY2024 jump is flagged as the VMware consolidation rather than organic growth. The honesty discipline is unchanged: capacity and orders stay blank, gross profit and operating profit are never summed into one pool, and non-USD series keep their documented rate bridges.
+
+The cycle-coupling module (`src/lib/cycle-analytics.ts`) computes profit-pool share migration across the five layers, capex intensity, profit-to-capex coverage, the inventory-versus-revenue growth scissors, a four-quadrant cycle-phase reading, and a capex-to-WFE bridge that sets manufacturing capital spending next to equipment revenue. The demand transmission sandbox now runs five elasticities and adds two asymmetric teaching fixtures — bullwhip destocking pass-through and compute structural divergence. Per-layer elasticity overrides encode in the link as `eo`, the five/three-layer view as `vw`, and a cross-layer company pair as `dl`/`dr`. The chain page surfaces all of this: a five/three-layer view toggle, a four-quadrant cycle chart, profit-pool migration and capex-to-WFE readouts, and a cross-layer company duel; the scenario page adds per-layer elasticity sliders and a capex-coverage stress bar; the judgment sheets gain threshold rulers. The version chip reads 2.0.0, and dismissing the welcome stores `ippl-onboard-2.0.0`.
+
+## V2.0 做了什么
+
+产业链从三层制造基线扩成五层价值链——晶圆制造设备、材料、器件、无晶圆设计、整机——底层加了一个周期耦合引擎。资料编译日仍是 2026-11-02，三条封存判断的基准与验证日不变。
+
+样本扩为二十家。设备（阿斯麦、应用材料、泛林、科磊）与无晶圆设计（英伟达、博通、超威、高通）加入原来的材料、器件、整机。美股公司用 SEC EDGAR 10-K 序列。高通毛利标注为收入减收入成本的派生口径，博通 FY2024 跳变标注为并表 VMware 而非内生增长。诚实纪律不变：产能与订单继续留白，毛利与营业利润两个池不混加，非美元序列保留写明的汇率桥。
+
+周期耦合模块（`src/lib/cycle-analytics.ts`）计算五层利润池份额迁移、资本开支强度、利润对资本开支的覆盖倍数、存货与收入增速剪刀差、四象限周期阶段判读，以及把制造端资本开支与设备收入对照的 Capex-to-WFE 产业桥。需求传导沙盘跑五层弹性，新增两则非对称教学夹具——牛鞭去库传导与算力结构化分化。分层弹性覆盖写进链接 `eo`，五层/三层视图写进 `vw`，跨层双司对照写进 `dl`/`dr`。产业链页把这些摆上桌面：五层/三层视图开关、四象限周期图、利润池迁移与 Capex-to-WFE 读数、跨层双司对照；需求情景页有分层弹性滑杆与 Capex 覆盖压力条；判断页试算表有阈值标尺。版本是 2.0.0，关掉欢迎后记在 `ippl-onboard-2.0.0`。
 
 ## V1.8
 

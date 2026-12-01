@@ -13,7 +13,7 @@ import type {
   UsdBridge,
 } from "./types.ts"
 
-const SEGMENTS: SegmentId[] = ["materials", "devices", "systems"]
+const SEGMENTS: SegmentId[] = ["equipment", "materials", "devices", "design", "systems"]
 const KINDS: PointKind[] = ["reported", "derived", "proxy"]
 const JUDGMENT_IDS = ["inventory-sequence", "capex-inflection", "margin-path"] as const
 
@@ -252,13 +252,13 @@ export function parseChain(input: unknown): ChainFile {
   const companies = arr(input.companies, "companies").map((company, index) =>
     parseCompany(company, `companies[${index}]`),
   )
-  if (companies.length < 8 || companies.length > 12) fail("companies", "样本公司需要 8 到 12 家")
+  if (companies.length < 16 || companies.length > 20) fail("companies", "样本公司需要 16 到 20 家")
   const ids = new Set(companies.map((company) => company.id))
   if (ids.size !== companies.length) fail("companies", "公司编号重复")
   const segments = arr(input.segments, "segments").map((segment, index) =>
     parseSegment(segment, `segments[${index}]`),
   )
-  if (segments.length !== 3) fail("segments", "需要且仅需要三段")
+  if (segments.length !== 5) fail("segments", "需要且仅需要五段")
   for (const id of SEGMENTS) {
     if (!segments.some((segment) => segment.id === id)) fail("segments", `缺少 ${id}`)
     if (!companies.some((company) => company.segment === id)) fail("companies", `${id} 没有公司`)
@@ -289,6 +289,7 @@ export function parseChain(input: unknown): ChainFile {
       notInScope: arr(meta.notInScope, "meta.notInScope").map((item, index) =>
         str(item, `meta.notInScope[${index}]`),
       ),
+      panelExpanded: meta.panelExpanded === undefined ? undefined : str(meta.panelExpanded, "meta.panelExpanded"),
     },
     gaps: arr(input.gaps, "gaps").map((item, index): Gap => {
       if (!isRecord(item)) fail(`gaps[${index}]`, "需要对象")

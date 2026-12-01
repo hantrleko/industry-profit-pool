@@ -1,4 +1,5 @@
 import { applicationScenario, type ApplicationScenarioId, type CompareSlot } from "./application.ts"
+import type { ViewMode } from "./cycle-analytics.ts"
 import { readStoredLocale, type Locale } from "./locale.ts"
 import { clampShock } from "./scenario.ts"
 import type { ScenarioSpec, SegmentId } from "./types.ts"
@@ -6,8 +7,10 @@ import type { ScenarioSpec, SegmentId } from "./types.ts"
 export const TIMELINE_METRICS = ["revenue", "grossMargin", "inventory", "capex", "capacity", "orders"] as const
 export type TimelineMetric = (typeof TIMELINE_METRICS)[number]
 
-export const TIMELINE_LAYERS = ["materials", "devices", "systems", "all"] as const
+export const TIMELINE_LAYERS = ["equipment", "materials", "devices", "design", "systems", "all"] as const
 export type TimelineLayer = (typeof TIMELINE_LAYERS)[number]
+
+export type ElasticityMap = Partial<Record<SegmentId, number>>
 
 /**
  * Desk state that a link can restore.
@@ -34,12 +37,16 @@ export interface DeskShare {
   pack: ApplicationScenarioId | null
   compareLeft: CompareSlot
   compareRight: CompareSlot
+  view: ViewMode
+  duelLeft: string | null
+  duelRight: string | null
+  elasticity: ElasticityMap
   folds: readonly string[]
 }
 
-const SEGMENTS = ["materials", "devices", "systems"] as const
-const PACKS = ["mid-cycle", "late-capacity"] as const
-const SLOTS = ["slider", "mid-cycle", "late-capacity"] as const
+const SEGMENTS = ["equipment", "materials", "devices", "design", "systems"] as const
+const PACKS = ["mid-cycle", "late-capacity", "bullwhip", "ai-divergence"] as const
+const SLOTS = ["slider", "mid-cycle", "late-capacity", "bullwhip", "ai-divergence"] as const
 const ID_TEXT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const DEFAULT_SHARE: DeskShare = {
@@ -56,6 +63,10 @@ export const DEFAULT_SHARE: DeskShare = {
   pack: null,
   compareLeft: "mid-cycle",
   compareRight: "late-capacity",
+  view: "five",
+  duelLeft: null,
+  duelRight: null,
+  elasticity: {},
   folds: [],
 }
 
@@ -99,6 +110,38 @@ function readMetric(raw: string | null): TimelineMetric {
   return pick(raw, TIMELINE_METRICS) ?? "grossMargin"
 }
 
+function readView(raw: string | null): ViewMode {
+  return raw === "3" || raw === "baseline" ? "baseline" : "five"
+}
+
+function readDuel(raw: string | null): string | null {
+  if (!raw) return null
+  const id = raw.trim()
+  return ID_TEXT.test(id) && id.length <= 48 ? id : null
+}
+
+function readElasticity(raw: string | null): ElasticityMap {
+  if (!raw) return {}
+  const out: ElasticityMap = {}
+  for (const pair of raw.split(",")) {
+    const [key, value] = pair.split(":")
+    if (!key || value === undefined) continue
+    if (!(SEGMENTS as readonly string[]).includes(key)) continue
+    const num = Number(value)
+    if (!Number.isFinite(num)) continue
+    out[key as SegmentId] = Math.min(4, Math.max(0, Math.round(num * 10) / 10))
+  }
+  return out
+}
+
+function elasticityToken(elasticity: ElasticityMap): string {
+  return (Object.keys(elasticity) as SegmentId[])
+    .filter((key) => elasticity[key] !== undefined)
+    .sort()
+    .map((key) => `${key}:${elasticity[key]}`)
+    .join(",")
+}
+
 export function parseShare(hash: string): ParsedShare {
   const body = hash.startsWith("#") ? hash.slice(1) : hash
   let params: URLSearchParams
@@ -127,6 +170,10 @@ export function parseShare(hash: string): ParsedShare {
       pack: pick(params.get("pk"), PACKS),
       compareLeft: pick(params.get("cl"), SLOTS) ?? "mid-cycle",
       compareRight: pick(params.get("cr"), SLOTS) ?? "late-capacity",
+      view: readView(params.get("vw")),
+      duelLeft: readDuel(params.get("dl")),
+      duelRight: readDuel(params.get("dr")),
+      elasticity: readElasticity(params.get("eo")),
       folds: readFolds(params.get("f")),
     },
   }
@@ -157,6 +204,11 @@ export function serializeShare(share: DeskShare): string {
   if (share.pack) entries.push(["pk", share.pack])
   if (share.compareLeft !== "mid-cycle") entries.push(["cl", share.compareLeft])
   if (share.compareRight !== "late-capacity") entries.push(["cr", share.compareRight])
+  if (share.view === "baseline") entries.push(["vw", "3"])
+  if (share.duelLeft) entries.push(["dl", share.duelLeft])
+  if (share.duelRight) entries.push(["dr", share.duelRight])
+  const elasticityRaw = elasticityToken(share.elasticity)
+  if (elasticityRaw) entries.push(["eo", elasticityRaw])
   if (share.folds.length > 0) entries.push(["f", [...share.folds].sort().join(",")])
   return hashQuery(entries)
 }
@@ -166,12 +218,23 @@ export function sameShare(left: DeskShare, right: DeskShare): boolean {
 }
 
 function normalize(share: DeskShare): DeskShare {
+  const elasticity: ElasticityMap = {}
+  for (const key of Object.keys(share.elasticity) as SegmentId[]) {
+    const value = share.elasticity[key]
+    if (value === undefined || !Number.isFinite(value)) continue
+    if (!(SEGMENTS as readonly string[]).includes(key)) continue
+    elasticity[key] = Math.min(4, Math.max(0, Math.round(value * 10) / 10))
+  }
   return {
     ...share,
     locale: share.locale === "en" ? "en" : "zh",
     companies: share.companies === null ? null : [...new Set(share.companies)].filter((id) => ID_TEXT.test(id)).sort(),
     folds: [...new Set(share.folds)].filter((id) => ID_TEXT.test(id)).sort(),
     shock: Number.isFinite(share.shock) ? share.shock : 0,
+    view: share.view === "baseline" ? "baseline" : "five",
+    duelLeft: share.duelLeft && ID_TEXT.test(share.duelLeft) ? share.duelLeft : null,
+    duelRight: share.duelRight && ID_TEXT.test(share.duelRight) ? share.duelRight : null,
+    elasticity,
   }
 }
 

@@ -8,6 +8,7 @@ import { fill } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { latestPoint, metricOf, poolRow, sortedPoints, toUsd, yoyRatio } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
+import { segmentsForView } from "../lib/cycle-analytics.ts"
 import { cn, formatPct, formatUsdMillion, formatValue } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { lastSentence } from "../lib/lead.ts"
@@ -15,8 +16,10 @@ import { applySharedShock, patchShare } from "../lib/share.ts"
 import { nextTab } from "../lib/tabs.ts"
 import { useShare } from "../lib/use-share.ts"
 import type { ChainFile, Company, Segment, SegmentId } from "../lib/types.ts"
-
-const ORDER: SegmentId[] = ["materials", "devices", "systems"]
+import { CycleCoupling } from "../components/CycleCoupling.tsx"
+import { CompanyDuel } from "../components/CompanyDuel.tsx"
+import { DiagnosisBanner } from "../components/DiagnosisBanner.tsx"
+import { SmileCurve } from "../components/SmileCurve.tsx"
 
 export function ChainPage() {
   return (
@@ -39,15 +42,26 @@ function layerRevenueUsd(data: ChainFile, id: SegmentId): number {
 
 function ChainDesk({ data }: { data: ChainFile }) {
   const share = useShare()
-  const segmentId = share.segment
+  const view = share.view
+  const ORDER = segmentsForView(view)
+  const activeSegmentId = ORDER.includes(share.segment) ? share.segment : "devices"
+  const segmentId = activeSegmentId
   const setSegmentId = (id: SegmentId) => patchShare({ segment: id })
+  const setView = (next: "five" | "baseline") => {
+    const segment = next === "baseline" && !segmentsForView(next).includes(share.segment) ? "devices" : share.segment
+    patchShare({ view: next, segment })
+  }
   const segment = data.segments.find((item) => item.id === segmentId) ?? data.segments[0]
   const companies = data.companies.filter((company) => company.segment === segmentId)
-  const rows = data.companies.map(poolRow)
+  const rows = data.companies.filter((company) => ORDER.includes(company.segment)).map(poolRow)
   const { locale } = useLocale()
   const t = useT()
   const revenueByLayer = ORDER.map((id) => layerRevenueUsd(data, id))
   const revenueMax = Math.max(...revenueByLayer, 1)
+  const chainGrid =
+    ORDER.length === 5
+      ? "lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr_auto_1fr]"
+      : "lg:grid-cols-[1fr_auto_1fr_auto_1fr]"
   if (!segment) return null
   const onChainKey = (event: KeyboardEvent<HTMLButtonElement>, id: SegmentId) => {
     const next = nextTab(ORDER, id, event.key)
@@ -59,15 +73,40 @@ function ChainDesk({ data }: { data: ChainFile }) {
 
   return (
     <div className="swap-in space-y-6">
+      <DiagnosisBanner data={data} view={view} />
       <MethodNote id="read-chain" title={t.foldRead} conclusion={t.concludeChain}>
         <p>
           {t.mapArrows} {data.meta.alignment}
         </p>
       </MethodNote>
       <NextStep to="/timeline">{t.nextChain}</NextStep>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.viewLabel}>
+        <span className="text-sm text-muted">{t.viewLabel}</span>
+        <div className="seg">
+          <button
+            type="button"
+            className={cn("seg-btn press", view === "five" && "seg-btn-on")}
+            aria-pressed={view === "five"}
+            onClick={() => setView("five")}
+          >
+            {t.viewFive}
+          </button>
+          <button
+            type="button"
+            className={cn("seg-btn press", view === "baseline" && "seg-btn-on")}
+            aria-pressed={view === "baseline"}
+            onClick={() => setView("baseline")}
+          >
+            {t.viewBaseline}
+          </button>
+        </div>
+      </div>
       <p className="text-xs text-faint lg:hidden">{t.chartScrollHint}</p>
       <div
-        className="chart-scroll -mx-4 flex snap-x snap-mandatory items-stretch gap-2 px-4 pb-2 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0"
+        className={cn(
+          "chart-scroll -mx-4 flex snap-x snap-mandatory items-stretch gap-2 px-4 pb-2 lg:mx-0 lg:grid lg:snap-none lg:items-stretch lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0",
+          chainGrid,
+        )}
         role="tablist"
         aria-label={t.chainTabs}
       >
@@ -112,8 +151,11 @@ function ChainDesk({ data }: { data: ChainFile }) {
           )
         })}
       </div>
+      <CycleCoupling data={data} view={view} />
+      <SmileCurve data={data} view={view} />
+      <CompanyDuel data={data} />
       <SegmentDetail segment={segment} companies={companies} />
-      <PoolBars rows={rows} highlight={segmentId} />
+      <PoolBars rows={rows} highlight={segmentId} view={view} />
       <ScenarioBoard
         data={data}
         highlight={segmentId}

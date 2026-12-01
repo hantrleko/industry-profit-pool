@@ -27,6 +27,21 @@ export function Loading() {
   )
 }
 
+export function RoutePending() {
+  return (
+    <div className="panel px-4 py-8" role="status" aria-busy="true">
+      <div className="space-y-3" aria-hidden="true">
+        <div className="skeleton h-3 w-32" />
+        <div className="skeleton h-20 w-full" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="skeleton h-24" />
+          <div className="skeleton h-24" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   const t = useT()
   return (

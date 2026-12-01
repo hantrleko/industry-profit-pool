@@ -16,8 +16,8 @@ import { clampShock } from "./scenario.ts"
 const data = parseChain(JSON.parse(readFileSync(resolve("public/data/semiconductor.json"), "utf8")))
 
 describe("application scenarios", () => {
-  it("ships two named teaching fixtures on the existing shock grid", () => {
-    expect(APPLICATION_SCENARIOS.map((item) => item.id)).toEqual(["mid-cycle", "late-capacity"])
+  it("ships four named teaching fixtures on the existing shock grid", () => {
+    expect(APPLICATION_SCENARIOS.map((item) => item.id)).toEqual(["mid-cycle", "late-capacity", "bullwhip", "ai-divergence"])
     expect(TEACHING_MARK.zh).toContain("教学")
     expect(TEACHING_MARK.en.toLowerCase()).toContain("teaching")
     expect(TEACHING_MARK.en.toLowerCase()).toContain("not a forecast")

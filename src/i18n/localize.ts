@@ -117,8 +117,10 @@ export function localizeChain(data: ChainFile, locale: Locale): ChainFile {
       label: scenarioEn.label,
       disclaimer: scenarioEn.disclaimer,
       segments: {
+        equipment: { ...data.scenario.segments.equipment, rationale: scenarioEn.segments.equipment },
         materials: { ...data.scenario.segments.materials, rationale: scenarioEn.segments.materials },
         devices: { ...data.scenario.segments.devices, rationale: scenarioEn.segments.devices },
+        design: { ...data.scenario.segments.design, rationale: scenarioEn.segments.design },
         systems: { ...data.scenario.segments.systems, rationale: scenarioEn.segments.systems },
       },
     },

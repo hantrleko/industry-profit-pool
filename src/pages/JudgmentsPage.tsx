@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react"
 import { Fold, MethodNote } from "../components/Fold.tsx"
 import { Gate, NextStep } from "../components/States.tsx"
+import { ThresholdMeter } from "../components/ThresholdMeter.tsx"
 import { fill, messages } from "../i18n/messages.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { cn, parseNumeric } from "../lib/format.ts"
@@ -208,6 +209,38 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
               )
             })}
           </div>
+          {spec.id === "margin-path" && spec.marginLowerExclusive !== undefined && spec.marginUpperExclusive !== undefined ? (
+            <div className="mt-3">
+              <ThresholdMeter
+                min={54}
+                max={64}
+                validFrom={spec.marginLowerExclusive}
+                validTo={spec.marginUpperExclusive}
+                value={parseNumeric((draft.tsmc2026gm ?? "").trim())}
+                label={spec.title}
+              />
+            </div>
+          ) : null}
+          {spec.id === "capex-inflection" && spec.sumcoCapex2024OkuJpy !== undefined && spec.tsmcCapex2025UsdBn !== undefined ? (
+            <div className="mt-3 space-y-1">
+              <ThresholdMeter
+                min={0}
+                max={2600}
+                validFrom={0}
+                validTo={spec.sumcoCapex2024OkuJpy}
+                value={parseNumeric((draft.sumco2026 ?? "").trim())}
+                label={`SUMCO < ${spec.sumcoCapex2024OkuJpy}`}
+              />
+              <ThresholdMeter
+                min={20}
+                max={60}
+                validFrom={spec.tsmcCapex2025UsdBn}
+                validTo={60}
+                value={parseNumeric((draft.tsmc2026 ?? "").trim())}
+                label={`TSMC > ${spec.tsmcCapex2025UsdBn}`}
+              />
+            </div>
+          ) : null}
           {dirty ? <p className="mt-3 text-xs text-copper">{t.draftReading}</p> : null}
           <p role="status" aria-live="polite" className="mt-3 rounded border border-line bg-bg px-3 py-2 text-sm text-paper">
             {verdict.detail}

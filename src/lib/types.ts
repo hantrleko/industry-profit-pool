@@ -1,4 +1,4 @@
-export type SegmentId = "materials" | "devices" | "systems"
+export type SegmentId = "equipment" | "materials" | "devices" | "design" | "systems"
 
 export type PointKind = "reported" | "derived" | "proxy"
 
@@ -113,6 +113,7 @@ export interface ChainMeta {
   vintage: string
   alignment: string
   notInScope: string[]
+  panelExpanded?: string
 }
 
 export interface ChainFile {

@@ -12,6 +12,8 @@ import { IndexMeter } from "./Viz.tsx"
 const COPY = {
   "mid-cycle": { name: "scenarioMidName", note: "scenarioMidNote" },
   "late-capacity": { name: "scenarioLateName", note: "scenarioLateNote" },
+  bullwhip: { name: "scenarioBullwhipName", note: "scenarioBullwhipNote" },
+  "ai-divergence": { name: "scenarioAiName", note: "scenarioAiNote" },
 } as const
 
 export function ApplicationPack({
@@ -60,8 +62,10 @@ export function ApplicationPack({
           const selected = loadedId === spec.id && shock === spec.shockPct
           const preview = buildHeadline(data, spec.shockPct, spec.id)
           const lanes: Array<{ id: SegmentId; label: string }> = [
+            { id: "equipment", label: t.segEquipment },
             { id: "materials", label: t.segMaterials },
             { id: "devices", label: t.segDevices },
+            { id: "design", label: t.segDesign },
             { id: "systems", label: t.segSystems },
           ]
           return (

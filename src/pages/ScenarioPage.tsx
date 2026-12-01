@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { ApplicationPack } from "../components/ApplicationPack.tsx"
+import { CoverageStress } from "../components/CoverageStress.tsx"
 import { DeskExport } from "../components/DeskExport.tsx"
+import { ElasticityOverrides } from "../components/ElasticityOverrides.tsx"
 import { ScenarioBoard } from "../components/ScenarioBoard.tsx"
 import { ScenarioCompare } from "../components/ScenarioCompare.tsx"
 import { Gate } from "../components/States.tsx"
@@ -48,6 +50,8 @@ function ScenarioDesk({ data }: { data: ChainFile }) {
     <div className="space-y-8">
       <ApplicationPack data={data} loadedId={loadedId} shock={shock} onLoad={load} />
       <ScenarioBoard data={data} detail shock={shock} onShock={applyShock} loadedName={loadedName} />
+      <ElasticityOverrides data={data} />
+      <CoverageStress data={data} shock={shock} />
       <ScenarioCompare
         data={data}
         shock={shock}

@@ -2,6 +2,7 @@ import { type CSSProperties } from "react"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { segmentRows, sumPool, type PoolRow } from "../lib/analytics.ts"
 import { SEGMENT_COLOR } from "../lib/colors.ts"
+import { segmentsForView, type ViewMode } from "../lib/cycle-analytics.ts"
 import { cn, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel } from "../lib/labels.ts"
 import { patchShare } from "../lib/share.ts"
@@ -10,13 +11,21 @@ import { useShare } from "../lib/use-share.ts"
 import { MethodNote } from "./Fold.tsx"
 import { ShareBar } from "./Viz.tsx"
 
-const ORDER: SegmentId[] = ["materials", "devices", "systems"]
-
-export function PoolBars({ rows, highlight }: { rows: PoolRow[]; highlight: SegmentId }) {
+export function PoolBars({ rows, highlight, view }: { rows: PoolRow[]; highlight: SegmentId; view: ViewMode }) {
   const log = useShare().log
   const { locale } = useLocale()
   const t = useT()
-  const layerName = (id: SegmentId) => (id === "materials" ? t.upstream : id === "devices" ? t.coreDevices : t.downstream)
+  const ORDER = segmentsForView(view)
+  const layerName = (id: SegmentId) =>
+    id === "equipment"
+      ? t.segEquipment
+      : id === "materials"
+        ? t.segMaterials
+        : id === "devices"
+          ? t.segDevices
+          : id === "design"
+            ? t.segDesign
+            : t.segSystems
   const positives = rows.map((row) => row.usd?.usdMillion ?? 0).filter((value) => value > 0)
   const max = Math.max(...positives, 1)
   const min = Math.min(...positives, max)

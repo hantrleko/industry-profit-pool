@@ -9,12 +9,15 @@ import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { htmlLang } from "../lib/locale.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
+import { effectiveElasticity } from "../lib/application.ts"
+import { SEGMENT_ORDER } from "../lib/cycle-analytics.ts"
+import { useShare } from "../lib/use-share.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
 import { Fold, MethodNote } from "./Fold.tsx"
 import { IndexMeter, ShockMeter } from "./Viz.tsx"
 import { NextStep } from "./States.tsx"
 
-const ORDER: SegmentId[] = ["materials", "devices", "systems"]
+const ORDER: SegmentId[] = SEGMENT_ORDER
 
 export function ScenarioBoard({
   data,
@@ -42,6 +45,8 @@ export function ScenarioBoard({
   const { locale } = useLocale()
   const t = useT()
   const hash = useShareHash()
+  const elasticityOverrides = useShare().elasticity
+  const elasticityOf = (id: SegmentId) => effectiveElasticity(data, id, "slider", elasticityOverrides)
 
   return (
     <section className="swap-in space-y-4" aria-labelledby="scenario-heading">
@@ -107,11 +112,11 @@ export function ScenarioBoard({
         <p>{scenario.disclaimer}</p>
         <p className="font-mono text-xs">{t.scenarioFormula}</p>
       </MethodNote>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {ORDER.map((id) => {
           const segment = data.segments.find((item) => item.id === id)
-          const spec = scenario.segments[id]
-          const index = profitIndex(spec.elasticity, shock)
+          const elasticity = elasticityOf(id)
+          const index = profitIndex(elasticity, shock)
           const active = highlight === id
           return (
             <article
@@ -132,7 +137,8 @@ export function ScenarioBoard({
                 />
               </div>
               <p className="mt-2 text-xs text-muted">
-                {t.elasticityLabel} {spec.elasticity}
+                {t.elasticityLabel} {elasticity}
+                {elasticityOverrides[id] !== undefined ? <span className="text-copper"> · {t.elasticityCustom}</span> : null}
               </p>
               <p className={cn("mt-2 min-h-5 text-xs", shock === 0 ? "text-sage" : "text-copper")}>
                 {shock === 0 ? t.matchesObserved : t.scenarioTag}
@@ -171,7 +177,7 @@ export function ScenarioBoard({
             </thead>
             <tbody>
               {rows.map((row) => {
-                const elasticity = scenario.segments[row.company.segment].elasticity
+                const elasticity = elasticityOf(row.company.segment)
                 const shocked = row.usd ? shockedUsd(row.usd.usdMillion, elasticity, shock) : null
                 return (
                   <tr key={row.company.id}>

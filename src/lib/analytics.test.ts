@@ -23,8 +23,8 @@ function point(x: number): PlotPoint {
 }
 
 describe("fixture", () => {
-  it("keeps twelve companies and blank capacity and orders", () => {
-    expect(data.companies).toHaveLength(12)
+  it("keeps twenty companies across five layers and blank capacity and orders", () => {
+    expect(data.companies).toHaveLength(20)
     expect(data.judgments).toHaveLength(3)
     for (const company of data.companies) {
       expect(company.metrics.find((metric) => metric.id === "capacity")?.points).toEqual([])
