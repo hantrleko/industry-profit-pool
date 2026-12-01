@@ -52,6 +52,27 @@ function kindOf(value: unknown, path: string): PointKind {
   return value as PointKind
 }
 
+/** Currency units acceptable for money metrics; anything else must be physical or pct. */
+const CURRENCY_UNITS = new Set(["usd_m", "eur_m", "jpy_m", "krw_m", "twd_m"])
+const MONEY_METRICS = new Set(["revenue", "grossProfit", "operatingProfit", "capex", "inventory"])
+
+function isRealCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return false
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  if (month < 1 || month > 12 || day < 1) return false
+  const daysInMonth = [31, (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return day <= daysInMonth[month - 1]
+}
+
+function intOf(value: unknown, path: string): number {
+  const parsed = num(value, path)
+  if (!Number.isInteger(parsed)) fail(path, "需要整数年份")
+  return parsed
+}
+
 function parseBridge(value: unknown, path: string): UsdBridge | undefined {
   if (value === undefined) return undefined
   if (!isRecord(value)) fail(path, "汇率桥需要对象")
@@ -67,12 +88,25 @@ function parseBridge(value: unknown, path: string): UsdBridge | undefined {
 function parsePoint(value: unknown, path: string): Point {
   if (!isRecord(value)) fail(path, "需要对象")
   const periodEnd = str(value.periodEnd, `${path}.periodEnd`)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd)) fail(path, "期末需要 YYYY-MM-DD")
+  if (!isRealCalendarDate(periodEnd)) fail(path, "期末需要真实存在的 YYYY-MM-DD 日历日")
+  const axisYear = intOf(value.axisYear, `${path}.axisYear`)
+  const fiscalYear = intOf(value.fiscalYear, `${path}.fiscalYear`)
+  // Axis discipline: the display year is the period-end calendar year, or one less for
+  // fiscal years ending early in the next calendar year (e.g. NVDA January year-end).
+  // The fiscal label year stays within one of the axis year either way — staggered and
+  // 52/53-week fiscal years remain valid under this rule.
+  const endYear = Number(periodEnd.slice(0, 4))
+  if (axisYear !== endYear && axisYear !== endYear - 1) {
+    fail(path, "axisYear 与期末年份脱节")
+  }
+  if (fiscalYear !== axisYear && fiscalYear !== axisYear + 1) {
+    fail(path, "fiscalYear 与 axisYear 脱节")
+  }
   const source = str(value.source, `${path}.source`)
   if (source.length < 8) fail(path, "来源写得太短")
   return {
-    axisYear: num(value.axisYear, `${path}.axisYear`),
-    fiscalYear: num(value.fiscalYear, `${path}.fiscalYear`),
+    axisYear,
+    fiscalYear,
     periodEnd,
     fiscalLabel: str(value.fiscalLabel, `${path}.fiscalLabel`),
     value: num(value.value, `${path}.value`),
@@ -87,14 +121,30 @@ function parseMetric(value: unknown, path: string): Metric {
   if (!isRecord(value)) fail(path, "需要对象")
   const id = str(value.id, `${path}.id`)
   if (id === "asp" || id === "utilization") fail(path, "不接受未标注为代理的售价或稼动率字段名")
+  const unit = str(value.unit, `${path}.unit`)
+  if (MONEY_METRICS.has(id) && !CURRENCY_UNITS.has(unit)) {
+    fail(path, `${id} 需要货币单位`)
+  }
+  if (id === "grossMargin" && unit !== "pct") fail(path, "毛利率单位只能是 pct")
+  const points = arr(value.points, `${path}.points`).map((point, index) =>
+    parsePoint(point, `${path}.points[${index}]`),
+  )
+  // Duplicate observations are errors. Legitimate gaps — missing years, missing FX
+  // bridges — are not; nothing here requires consecutive or complete coverage.
+  const axisYears = new Set<number>()
+  const periodEnds = new Set<string>()
+  for (const point of points) {
+    if (axisYears.has(point.axisYear)) fail(path, `axisYear ${point.axisYear} 重复观察`)
+    if (periodEnds.has(point.periodEnd)) fail(path, `期末 ${point.periodEnd} 重复观察`)
+    axisYears.add(point.axisYear)
+    periodEnds.add(point.periodEnd)
+  }
   return {
     id,
-    unit: str(value.unit, `${path}.unit`),
+    unit,
     definition: str(value.definition, `${path}.definition`),
     gap: optStr(value.gap, `${path}.gap`),
-    points: arr(value.points, `${path}.points`).map((point, index) =>
-      parsePoint(point, `${path}.points[${index}]`),
-    ),
+    points,
   }
 }
 
@@ -119,6 +169,8 @@ function parseCompany(value: unknown, path: string): Company {
   const metrics = arr(value.metrics, `${path}.metrics`).map((metric, index) =>
     parseMetric(metric, `${path}.metrics[${index}]`),
   )
+  const metricIds = new Set(metrics.map((metric) => metric.id))
+  if (metricIds.size !== metrics.length) fail(path, "指标编号在公司内重复")
   if (!metrics.some((metric) => metric.id === poolBasis && metric.points.length > 0)) {
     fail(path, "利润池口径没有观察点")
   }
@@ -233,12 +285,16 @@ function parseScenario(value: unknown, path: string): ScenarioSpec {
   }
   const shockStepPct = num(value.shockStepPct, `${path}.shockStepPct`)
   if (shockStepPct <= 0) fail(path, "步长必须为正")
+  const shockMinPct = num(value.shockMinPct, `${path}.shockMinPct`)
+  const shockMaxPct = num(value.shockMaxPct, `${path}.shockMaxPct`)
+  if (shockMinPct >= shockMaxPct) fail(path, "冲击下限必须小于上限")
+  if (shockStepPct > shockMaxPct - shockMinPct) fail(path, "步长不能比整个冲击区间还宽")
   return {
     id: str(value.id, `${path}.id`),
     label: str(value.label, `${path}.label`),
     disclaimer: str(value.disclaimer, `${path}.disclaimer`),
-    shockMinPct: num(value.shockMinPct, `${path}.shockMinPct`),
-    shockMaxPct: num(value.shockMaxPct, `${path}.shockMaxPct`),
+    shockMinPct,
+    shockMaxPct,
     shockStepPct,
     segments: parsed,
   }
@@ -290,6 +346,9 @@ export function parseChain(input: unknown): ChainFile {
         str(item, `meta.notInScope[${index}]`),
       ),
       panelExpanded: meta.panelExpanded === undefined ? undefined : str(meta.panelExpanded, "meta.panelExpanded"),
+      schemaVersion: meta.schemaVersion === undefined ? undefined : num(meta.schemaVersion, "meta.schemaVersion"),
+      snapshotId: meta.snapshotId === undefined ? undefined : str(meta.snapshotId, "meta.snapshotId"),
+      digest: meta.digest === undefined ? undefined : str(meta.digest, "meta.digest"),
     },
     gaps: arr(input.gaps, "gaps").map((item, index): Gap => {
       if (!isRecord(item)) fail(`gaps[${index}]`, "需要对象")

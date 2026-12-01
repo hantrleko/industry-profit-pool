@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "purpose": "逐点来源登记试点。目前只覆盖 nvda 一家公司作为格式样板；其余公司仍是数据包里的 point.source 短文。accession 与页码级细节未逐点核对的一律标 to-be-checked，绝不倒填。",
+  "companies": {
+    "nvda": {
+      "registrant": "NVIDIA Corporation",
+      "cik": "0001045810",
+      "fiscalCalendar": "财年于 1 月最后一个星期日左右结束（52/53 周）",
+      "verifiedAgainst": "SEC EDGAR companyfacts API，核对日 2026-12（会话内实时核对）。FY2026 四个数值与 accession 0001045810-26-000021 完全一致：收入 215938、毛利 153463、购置生产性资产 6042、存货净额 21403（单位 usd_m）。",
+      "metrics": {
+        "revenue": {
+          "reportFamily": "SEC EDGAR 10-K",
+          "xbrlTag": "Revenues",
+          "xbrlTagCaution": "FY2026 10-K 使用旧版 Revenues 标签；更早年份可能改用 RevenueFromContractWithCustomerExcludingAssessedTax，更新时需逐期核对标签而非假设唯一。",
+          "accessionByPeriod": {
+            "2026-01-25": "0001045810-26-000021",
+            "earlier": "to-be-checked"
+          },
+          "formula": null,
+          "note": "合并利润表收入行，单位 usd_m。"
+        },
+        "grossProfit": {
+          "reportFamily": "SEC EDGAR 10-K",
+          "xbrlTag": "GrossProfit",
+          "accessionByPeriod": {
+            "2026-01-25": "0001045810-26-000021",
+            "earlier": "to-be-checked"
+          },
+          "formula": null,
+          "note": "合并利润表毛利行，单位 usd_m。"
+        },
+        "grossMargin": {
+          "reportFamily": "derived-in-desk",
+          "xbrlTag": null,
+          "accessionByPeriod": null,
+          "formula": "grossProfit / revenue * 100",
+          "note": "台内派生口径：分子分母同财年同币种。不是公司直接披露值。"
+        },
+        "capex": {
+          "reportFamily": "SEC EDGAR 10-K",
+          "xbrlTag": "PaymentsToAcquireProductiveAssets",
+          "accessionByPeriod": {
+            "2026-01-25": "0001045810-26-000021",
+            "earlier": "to-be-checked"
+          },
+          "formula": null,
+          "note": "现金流量表购置生产性资产行。注意与 PP&E 口径不同，含设备以外的生产性资产。"
+        },
+        "inventory": {
+          "reportFamily": "SEC EDGAR 10-K",
+          "xbrlTag": "InventoryNet",
+          "accessionByPeriod": {
+            "2026-01-25": "0001045810-26-000021",
+            "earlier": "to-be-checked"
+          },
+          "formula": null,
+          "note": "资产负债表期末存货净额。"
+        }
+      }
+    }
+  }
+}

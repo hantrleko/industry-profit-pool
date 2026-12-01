@@ -9,7 +9,7 @@ import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel, segmentKicker, segmentLabel } from "../lib/labels.ts"
 import { htmlLang } from "../lib/locale.ts"
 import { profitIndex, shockValueText, shockedUsd } from "../lib/scenario.ts"
-import { effectiveElasticity } from "../lib/application.ts"
+import { deskSlot, effectiveElasticity } from "../lib/application.ts"
 import { SEGMENT_ORDER } from "../lib/cycle-analytics.ts"
 import { useShare } from "../lib/use-share.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
@@ -45,8 +45,9 @@ export function ScenarioBoard({
   const { locale } = useLocale()
   const t = useT()
   const hash = useShareHash()
-  const elasticityOverrides = useShare().elasticity
-  const elasticityOf = (id: SegmentId) => effectiveElasticity(data, id, "slider", elasticityOverrides)
+  const share = useShare()
+  const elasticityOverrides = share.elasticity
+  const elasticityOf = (id: SegmentId) => effectiveElasticity(data, id, deskSlot(share.pack), elasticityOverrides)
 
   return (
     <section className="swap-in space-y-4" aria-labelledby="scenario-heading">

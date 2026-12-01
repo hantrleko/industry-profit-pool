@@ -114,6 +114,18 @@ export interface ChainMeta {
   alignment: string
   notInScope: string[]
   panelExpanded?: string
+  /**
+   * Data-contract version of this packet, independent of the sealed compile date.
+   * Bumped when the schema changes shape (v1: three layers; v2: five layers).
+   */
+  schemaVersion?: number
+  /**
+   * Identity of this data snapshot for export traceability. Changes when the packet
+   * contents are updated; the sealed compile date does not move with it.
+   */
+  snapshotId?: string
+  /** SHA-256 of the canonical packet with the digest field itself blanked. */
+  digest?: string
 }
 
 export interface ChainFile {

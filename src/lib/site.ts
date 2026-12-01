@@ -6,7 +6,7 @@ export const FAMILY_NAME = "Eugene Finance"
 
 export const DESK_VERSION = "V1.8"
 
-export const DESK_VERSION_LABEL = "2.0.0"
+export const DESK_VERSION_LABEL = "2.1.0"
 
 export const DATA_FILE = "data/semiconductor.json"
 

@@ -5,6 +5,7 @@ import { buildDeskExport, deskCsv, exportFilename, triggerDownload } from "../li
 import { htmlLang, type Locale } from "../lib/locale.ts"
 import { DESK_VERSION_LABEL } from "../lib/site.ts"
 import type { ChainFile } from "../lib/types.ts"
+import { useShare } from "../lib/use-share.ts"
 
 export function DeskExport({
   data,
@@ -32,6 +33,7 @@ export function DeskExport({
   const t = useT()
   const titleId = useId()
   const hintId = useId()
+  const overrides = useShare().elasticity
 
   const save = (kind: "json" | "csv" | "memo") => {
     const doc = buildDeskExport({
@@ -45,6 +47,7 @@ export function DeskExport({
       memo,
       exportedAt: new Date().toISOString(),
       shareUrl: typeof window === "undefined" ? undefined : window.location.href,
+      overrides,
     })
     const filename = exportFilename(kind, DESK_VERSION_LABEL, doc.compiledAt)
     if (kind === "json") {

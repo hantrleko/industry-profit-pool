@@ -1,6 +1,7 @@
 import { useId } from "react"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { headlineFor, isCompareSlot, slotMessageKey, type CompareSlot, type ObservedAnchor } from "../lib/application.ts"
+import { useShare } from "../lib/use-share.ts"
 import { cn, formatIndex, formatPct, formatUsdMillion } from "../lib/format.ts"
 import { companyLabel } from "../lib/labels.ts"
 import { htmlLang } from "../lib/locale.ts"
@@ -8,7 +9,7 @@ import type { ChainFile } from "../lib/types.ts"
 import { Fold } from "./Fold.tsx"
 import { IndexLanes, ShockMeter } from "./Viz.tsx"
 
-const OPTIONS: CompareSlot[] = ["mid-cycle", "late-capacity", "slider"]
+const OPTIONS: CompareSlot[] = ["mid-cycle", "late-capacity", "bullwhip", "ai-divergence", "slider"]
 
 function money(value: number | null, locale: "zh" | "en"): string {
   return value === null ? "—" : formatUsdMillion(value, locale)
@@ -38,8 +39,9 @@ export function ScenarioCompare({
   const t = useT()
   const { locale } = useLocale()
   const titleId = useId()
-  const leftHeadline = headlineFor(data, left, shock)
-  const rightHeadline = headlineFor(data, right, shock)
+  const share = useShare()
+  const leftHeadline = headlineFor(data, left, shock, share.elasticity, share.pack)
+  const rightHeadline = headlineFor(data, right, shock, share.elasticity, share.pack)
   const leftName = t[slotMessageKey(left)]
   const rightName = t[slotMessageKey(right)]
   const sameShock = leftHeadline.shockPct === rightHeadline.shockPct

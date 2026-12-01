@@ -55,7 +55,7 @@ export function SmileCurve({ data, view }: { data: ChainFile; view: ViewMode }) 
     entries.push({
       company,
       marginPct: margin.point.value,
-      proxy: margin.proxy,
+      proxy: margin.operatingProxy,
       poolUsd: latestPoolUsd(company),
       fiscalLabel: margin.point.fiscalLabel,
       layerIndex: order.indexOf(company.segment),

@@ -59,6 +59,40 @@ describe("desk export", () => {
     expect(capacity).toContain("fixture-blank")
   })
 
+
+  it("exports the same elasticities the desk shows when a pack is loaded", () => {
+    const doc = buildDeskExport({
+      data,
+      version: "2.1.0",
+      locale: "zh",
+      shockPct: 15,
+      loadedScenarioId: "ai-divergence",
+      compareLeft: "slider",
+      compareRight: "ai-divergence",
+      memo: "x",
+      exportedAt: "2026-11-03T00:00:00.000Z",
+    })
+    // systems must follow the fixture profile (94.0), never the chain default (106.75)
+    expect(doc.headline.indexes.systems).toBeCloseTo(94.0, 6)
+    expect(doc.headline.indexes.design).toBeCloseTo(139.0, 6)
+    expect(doc.compare.left.indexes.systems).toBeCloseTo(94.0, 6)
+    // company rows use the same resolution: a systems company's scenario value
+    // equals its observed pool shocked at the fixture elasticity (-0.4), not the default
+    const dell = doc.companies.find((row) => row.id === "dell")
+    expect(dell).toBeDefined()
+    if (dell?.observedUsdMillion != null && dell.scenarioUsdMillion != null) {
+      expect(dell.scenarioUsdMillion / dell.observedUsdMillion).toBeCloseTo(1 + -0.4 * 0.15, 6)
+    }
+    // csv carries all five layers in the headline block and the compare block
+    const csv = deskCsv(doc)
+    const headlineRows = csv.split("\n").filter((line) => line.startsWith("headline,") && line.includes("profitIndex"))
+    expect(headlineRows).toHaveLength(5)
+    const compareRows = csv.split("\n").filter((line) => line.startsWith("compare,"))
+    expect(compareRows.length % 5).toBe(0)
+    expect(csv).toContain(",design,")
+    expect(csv).toContain(",equipment,")
+  })
+
   it("drafts a memo from the live headline", () => {
     const headline = buildHeadline(data, 10, "slider")
     const zh = suggestedMemo("zh", {

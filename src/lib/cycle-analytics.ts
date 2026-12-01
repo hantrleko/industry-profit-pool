@@ -1,5 +1,5 @@
-import { latestPoint, metricOf, poolRow, sortedPoints, toUsd } from "./analytics.ts"
-import type { Company, Metric, Point, SegmentId } from "./types.ts"
+import { alignedYearPair, fiscallyAdjacent, latestPoint, metricOf, poolRow, sortedPoints, toUsd } from "./analytics.ts"
+import type { Company, Metric, SegmentId } from "./types.ts"
 
 export const SEGMENT_ORDER: SegmentId[] = ["equipment", "materials", "devices", "design", "systems"]
 /** V1 manufacturing baseline: the three layers shipped before the five-layer expansion. */
@@ -13,28 +13,6 @@ export function segmentsForView(view: ViewMode): SegmentId[] {
 
 export function companyInView(company: Company, view: ViewMode): boolean {
   return segmentsForView(view).includes(company.segment)
-}
-
-function valueAt(points: Point[], axisYear: number): Point | undefined {
-  return points.find((point) => point.axisYear === axisYear)
-}
-
-function yoy(points: Point[], axisYear: number): number | null {
-  const current = valueAt(points, axisYear)
-  const prior = points.filter((point) => point.axisYear < axisYear).at(-1)
-  if (!current || !prior || prior.value === 0) return null
-  return current.value / prior.value - 1
-}
-
-/** Latest year-over-year change of a metric, using the two most recent axis years. */
-export function latestYoy(company: Company, metricId: string): { ratio: number; axisYear: number } | null {
-  const points = sortedPoints(metricOf(company, metricId))
-  if (points.length < 2) return null
-  const to = points.at(-1)
-  if (!to) return null
-  const ratio = yoy(points, to.axisYear)
-  if (ratio === null) return null
-  return { ratio, axisYear: to.axisYear }
 }
 
 export interface PoolShare {
@@ -176,10 +154,14 @@ export function inventoryRevenueSpread(company: Company): SpreadPoint[] {
   for (let index = 1; index < inventory.length; index += 1) {
     const currentInv = inventory[index]
     const priorInv = inventory[index - 1]
-    if (!currentInv || !priorInv || priorInv.value === 0) continue
+    if (!currentInv || !priorInv || priorInv.value <= 0) continue
+    // Both legs must span the same single fiscal year. A skipped year in either
+    // series turns the change into a multi-year cumulative move, not a YoY spread.
+    if (!fiscallyAdjacent(priorInv, currentInv)) continue
     const revNow = revenue.find((point) => point.periodEnd === currentInv.periodEnd)
     const revPrior = revenue.find((point) => point.periodEnd === priorInv.periodEnd)
-    if (!revNow || !revPrior || revPrior.value === 0) continue
+    if (!revNow || !revPrior || revPrior.value <= 0) continue
+    if (!fiscallyAdjacent(revPrior, revNow)) continue
     const inventoryYoY = (currentInv.value / priorInv.value - 1) * 100
     const revenueYoY = (revNow.value / revPrior.value - 1) * 100
     out.push({
@@ -210,13 +192,25 @@ export interface PhaseReading {
  * must note that the capex axis is meaningful mainly for manufacturing layers.
  */
 export function cyclePhase(company: Company): PhaseReading | null {
-  const profit = latestYoy(company, company.poolBasis)
-  const capex = latestYoy(company, "capex")
-  if (!profit || !capex) return null
-  const profitUp = profit.ratio > 0
-  const capexUp = capex.ratio > 0
+  // Both axes must span the same single fiscal year: the latest period where pool profit
+  // and capex share start and end dates, adjacent in both series. A missing year (Micron's
+  // 2023→2025 capex) or a nonpositive base (negative profit) yields no reading rather than
+  // a percentage whose sign cannot be read as expansion or contraction.
+  const pair = alignedYearPair(company, company.poolBasis, "capex")
+  if (pair.status !== "ok") return null
+  const profitFrom = pair.from
+  const profitTo = pair.to
+  const capexSeries = sortedPoints(metricOf(company, "capex"))
+  const capexFrom = capexSeries.find((point) => point.periodEnd === pair.from.periodEnd)
+  const capexTo = capexSeries.find((point) => point.periodEnd === pair.to.periodEnd)
+  if (!capexFrom || !capexTo) return null
+  if (profitFrom.value <= 0 || capexFrom.value <= 0) return null
+  const profitYoY = profitTo.value / profitFrom.value - 1
+  const capexYoY = capexTo.value / capexFrom.value - 1
+  const profitUp = profitYoY > 0
+  const capexUp = capexYoY > 0
   const phase: CyclePhase = profitUp && capexUp ? "expansion" : profitUp ? "recovery" : capexUp ? "overhang" : "clearing"
-  return { company, phase, axisYear: profit.axisYear, profitYoY: profit.ratio, capexYoY: capex.ratio }
+  return { company, phase, axisYear: profitTo.axisYear, profitYoY, capexYoY }
 }
 
 export interface CapexWfeBridge {

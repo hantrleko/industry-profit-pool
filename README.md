@@ -195,15 +195,25 @@ The fixture refuses to invent capacity, utilization, orders, or ASP. Mixed fisca
 
 ## 如何加一家公司或补一个空格
 
-1. 在 `companies` 里加对象。`segment` 只能是 `materials`、`devices`、`systems`。V1 的解析器要求公司总数保持 8 到 12 家；要超过这个范围，先改 `src/lib/parse.ts` 里的这条约束，并在报告里说明为什么不再是「一条链的深样本」。
+1. 在 `companies` 里加对象。`segment` 可以是 `equipment`、`materials`、`devices`、`design`、`systems` 五层之一。V2 的解析器要求公司总数保持 16 到 20 家且五层各有至少一家；要超过这个范围，先改 `src/lib/parse.ts` 里的这条约束，并在报告里说明为什么不再是「一条链的深样本」。
 2. 每个点都要有 `periodEnd`、`axisYear`、`fiscalYear`、`kind` 和一句来源。`kind` 只能是 `reported`、`derived`、`proxy`。
-3. `axisYear` 填这个财年大部分月份所在的自然年，不要填公司财年编号。财年编号写在 `fiscalYear`。
+3. `axisYear` 填这个财年大部分月份所在的自然年，不要填公司财年编号。财年编号写在 `fiscalYear`。解析器会拒绝：`periodEnd` 不是真实日历日（如 2 月 30 日）、`fiscalYear` 不是整数、`axisYear` 与期末年份脱节超过一年、同一指标内重复的观察点、同一公司内重复的指标编号、货币类指标（收入/毛利/营业利润/资本开支/存货）用了非货币单位。缺年份、缺汇率桥、52/53 周财年、错位财年都不是错误，不会被拒。
 4. 可以补上真实的产能点，但 `capacity` 或 `orders` 的每个点仍要有来源。不要用资本开支或出货量顶替。出货量继续放在 `waferShipments`。
 5. 没有美元列时，不要默默乘一个市场汇率。要加 `usdBridge`，并写明汇率是谁披露的。
 6. 不要把预测写成 `reported`。这版资料里没有预测点。
 7. 改完运行 `npm test`。测试会检查产能/订单在当前样本中仍为空、毛利与营业利润没有混加、三条判断的边界，以及报告是否仍包含三则判断。
 
-To extend the fixture, edit the JSON, keep sources on every point, and do not backfill a blank with a proxy unless the proxy is labeled. Re-run `npm test`.
+### 数据更新的离线流程（V2.1 起）
+
+换数不是直接编辑发布文件，而是走候选包流程：
+
+1. 复制 `public/data/semiconductor.json` 为候选文件，在候选文件上改数。
+2. 运行 `node scripts/diff-data.mjs public/data/semiconductor.json candidate.json`，得到逐点审查清单：`公司, 指标, 期末, 旧值 → 新值, 原因`。原因取自新点的 `note`；没写注记的改动一律标 `to be checked`，不许默默吸收。
+3. 逐点来源登记在 `public/data/sources.json`（目前只有 nvda 试点，XBRL 标签与 accession 已对 SEC companyfacts 核到 FY2026）。未核实的历史点保持 `to-be-checked`，不倒填。
+4. 审查通过后覆盖发布文件，运行 `node scripts/stamp-snapshot.mjs public/data/semiconductor.json --snapshot <新快照号>`。这会重算 `meta.digest` 并写入新 `snapshotId`。**它永远不碰 `meta.compiledAt`**——编译日是封存的，快照号才是数据包的版本身份证。导出文件会带上快照号。
+5. `npm test` 全绿后提 PR。`PR Check` 工作流只读校验（test/lint/build，无部署权限）；部署仍只走 main 分支的 `Deploy GitHub Pages`。
+
+To extend the fixture, edit a candidate copy of the JSON, review the diff summary, stamp a fresh snapshot, keep sources on every point, and do not backfill a blank with a proxy unless the proxy is labeled. Re-run `npm test`.
 
 ## 三条判断的规则
 

@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.0
+
+The data engine is corrected and the update workflow is formalized. The fixture date is still 2026-11-02, and the three sealed judgments keep their original baselines and verification dates.
+
+- Year-over-year readings now require adjacent fiscal years on both axes. Micron's capex jumps from FY2023 to FY2025 with no FY2024 point; the quadrant chart and the inventory-revenue scissors used to read that two-year cumulative move as a latest-year signal. Missing or mismatched pairs now read as not computable, and zero or negative bases are never read as expansion or contraction.
+- The profit-to-capex coverage multiple is computed on a paired sample: same company, same period end, both sides convertible to dollars. The zero-shock reading moves from 8.17× (eighteen gross-profit reporters over twelve capex reporters) to 5.59× over the twelve paired companies, and the stress bar states the sample count. The multiple is a ratio of sample totals, not cash flow or solvency.
+- Measurement is separated from provenance: a gross margin derived from gross profit and revenue is still a gross margin, not an operating-margin proxy. Nvidia's 71.1% reads as a derived gross margin. No number changes.
+- The scenario desk resolves its effective parameters exactly once. Loading the compute-divergence fixture now carries its asymmetric profile into the board, the coverage bar, the compare slots, the JSON and CSV downloads, and the memo — the systems index reads 94.0 everywhere instead of falling back to the chain default 106.75 in some outputs. User elasticity overrides still win layer by layer. CSV and memo summaries enumerate all five layers.
+- The parser rejects calendar dates that do not exist, non-integer fiscal years, duplicate observations inside one metric, duplicate metric ids inside one company, axis years disconnected from the period end, money metrics in non-currency units, and inverted scenario shock ranges. Missing years, missing FX bridges, 52/53-week fiscal years, and staggered fiscal years remain valid.
+- A data-update workflow lands: `public/data/sources.json` pilots per-point provenance for Nvidia with XBRL tags verified against SEC companyfacts (the FY2026 revenue uses the legacy `Revenues` tag, and all four FY2026 values match accession 0001045810-26-000021 exactly); `scripts/diff-data.mjs` prints the company-metric-period old→new review lines for a candidate packet; `scripts/stamp-snapshot.mjs` recomputes `meta.digest` and stamps `meta.snapshotId` without ever touching the sealed compile date. Exports carry the snapshot id.
+- A read-only `PR Check` workflow runs test, lint, and build on pull requests with no deploy permissions; deployment stays restricted to the main-branch Pages flow. The README maintenance guide describes the five-layer contract and the candidate-packet update process.
+- The version chip reads 2.1.0.
+
+数据引擎修正口径，数据更新流程成型。资料编译日仍是 2026-11-02，三条封存判断的基准与验证日不变。
+
+- 同比读数要求两根轴都是相邻财年。美光资本开支从 FY2023 跳到 FY2025、中间缺 FY2024，四象限图与存货-收入剪刀差过去把这段两年累计当成最新一年信号。缺配对错配现在一律读作不可算，零或负基数不再判扩张或收缩。
+- 利润对资本开支的覆盖倍数改按配对样本：同公司、同期末、两侧皆可换美元。零冲击读数从 8.17×（18 家毛利除以 12 家开支）变为 12 家配对样本的 5.59×，压力条写明样本家数。该倍数是样本总额的比值，不是现金流或偿付能力。
+- 计量与来源分离：由毛利和收入派生的毛利率仍是毛利率，不是营业利润率代理。英伟达 71.1% 读作派生毛利率。数值不变。
+- 情景台有效参数只解析一次。载入算力分化夹具后，其非对称弹性贯通主面板、覆盖条、对照槽、JSON 与 CSV 下载和备忘——整机指数处处读 94.0，不再在部分出口回落成链默认的 106.75。用户弹性覆盖仍逐层优先。CSV 与备忘摘要补齐五层。
+- 解析器拒绝：不存在的日历日、非整数财年、同一指标内重复观察、同一公司内重复指标编号、与期末年份脱节的轴年、非货币单位的货币类指标、倒置的情景冲击区间。缺年份、缺汇率桥、52/53 周财年、错位财年仍然合法。
+- 数据更新流程落地：`public/data/sources.json` 以英伟达试点逐点来源登记，XBRL 标签已对 SEC companyfacts 核实（FY2026 收入用旧版 `Revenues` 标签，四个 FY2026 数值与 accession 0001045810-26-000021 完全一致）；`scripts/diff-data.mjs` 为候选包打印「公司-指标-期末 旧→新」审查行；`scripts/stamp-snapshot.mjs` 重算 `meta.digest` 并写入 `meta.snapshotId`，永不触碰封存编译日。导出文件带快照号。
+- 只读的 `PR Check` 工作流在 PR 上跑 test/lint/build，无部署权限；部署仍只走 main 分支 Pages 流程。README 维护指南改写为五层契约与候选包更新流程。
+- 版本是 2.1.0。
+
 ## 2.0.0
 
 The chain grows from three manufacturing layers to a five-layer value chain, and a cycle-coupling engine is added underneath. The fixture date is still 2026-11-02, and the three sealed judgments keep their original baselines and verification dates.

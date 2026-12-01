@@ -98,6 +98,16 @@ export function slotMessageKey(
 }
 
 /**
+ * The slot whose elasticity profile shapes the current desk: the loaded pack when one is
+ * active, otherwise the plain slider with chain-default elasticities. Every consumer —
+ * board, coverage, compare, export, memo — must resolve through this one helper so a
+ * loaded asymmetric fixture cannot diverge between what is shown and what is downloaded.
+ */
+export function deskSlot(pack: ApplicationScenarioId | null): CompareSlot {
+  return pack ?? "slider"
+}
+
+/**
  * Resolve the elasticity applied to one layer for one slot.
  * A user sandbox override always wins. Otherwise an asymmetric transmission fixture supplies
  * its own per-layer profile. Otherwise the chain default from the data file applies.
@@ -172,13 +182,17 @@ export function buildHeadline(
   shockPct: number,
   slot: CompareSlot,
   overrides: ElasticityProfile = {},
+  pack: ApplicationScenarioId | null = null,
 ): ScenarioHeadline {
+  // The slider slot is the current desk: when a pack is loaded, its per-layer profile
+  // shapes the desk's elasticities. Named fixture slots supply their own profile directly.
+  const elasticitySlot = slot === "slider" ? deskSlot(pack) : slot
   const rows = data.companies.map(poolRow)
   const capex = capexObserved(data)
   const elasticities = {} as Record<SegmentId, number>
   const indexes = {} as Record<SegmentId, number>
   for (const segment of ALL_SEGMENTS) {
-    const elasticity = effectiveElasticity(data, segment, slot, overrides)
+    const elasticity = effectiveElasticity(data, segment, elasticitySlot, overrides)
     elasticities[segment] = elasticity
     indexes[segment] = profitIndex(elasticity, shockPct)
   }
@@ -188,9 +202,9 @@ export function buildHeadline(
     indexes,
     elasticities,
     grossObservedUsdMillion: sumPool(rows, "grossProfit").usdMillion,
-    grossScenarioUsdMillion: scenarioPoolUsd(data, "grossProfit", shockPct, slot, overrides),
+    grossScenarioUsdMillion: scenarioPoolUsd(data, "grossProfit", shockPct, elasticitySlot, overrides),
     operatingObservedUsdMillion: sumPool(rows, "operatingProfit").usdMillion,
-    operatingScenarioUsdMillion: scenarioPoolUsd(data, "operatingProfit", shockPct, slot, overrides),
+    operatingScenarioUsdMillion: scenarioPoolUsd(data, "operatingProfit", shockPct, elasticitySlot, overrides),
     capexObservedUsdMillion: capex.usdMillion,
     capexCompanyCount: capex.companyCount,
     capacityPointCount: pointCount(data, "capacity"),
@@ -204,24 +218,83 @@ export function headlineFor(
   slot: CompareSlot,
   sliderShock: number,
   overrides: ElasticityProfile = {},
+  pack: ApplicationScenarioId | null = null,
 ): ScenarioHeadline {
-  return buildHeadline(data, shockForSlot(slot, sliderShock), slot, overrides)
+  return buildHeadline(data, shockForSlot(slot, sliderShock), slot, overrides, pack)
+}
+
+export type CoverageExclusion = "operating-basis" | "no-gross" | "no-capex" | "period-mismatch" | "no-usd"
+
+export interface CoverageReading {
+  grossCoverage: number | null
+  capexUsdMillion: number | null
+  /** Companies in the paired sample — the numerator and denominator cover exactly these. */
+  companyCount: number
+  included: string[]
+  excluded: Array<{ id: string; reason: CoverageExclusion }>
 }
 
 /**
- * Profit-to-capex coverage under a scenario: shocked pool profit divided by the observed
- * capital-spending base. Below 1 means the shocked profit pool no longer funds the build-out.
+ * Profit-to-capex coverage under a scenario, on a paired sample: a company enters only
+ * when its latest gross-profit point and latest capex point share the same period end and
+ * both convert to USD. Shocking the numerator over a wider sample than the denominator
+ * would mix populations, so both sides cover exactly the same companies. Below 1 means
+ * the shocked profit pool no longer covers the capital spending those companies booked.
+ * This is a ratio of sample aggregates, not a cash-flow measure.
  */
 export function coverageUnderScenario(
   data: ChainFile,
   shockPct: number,
   slot: CompareSlot,
   overrides: ElasticityProfile = {},
-): { grossCoverage: number | null; capexUsdMillion: number | null } {
-  const gross = scenarioPoolUsd(data, "grossProfit", shockPct, slot, overrides)
-  const capex = capexObserved(data)
-  if (gross === null || capex.usdMillion === null || capex.usdMillion === 0) {
-    return { grossCoverage: null, capexUsdMillion: capex.usdMillion }
+): CoverageReading {
+  const paired: Array<{ id: string; segment: SegmentId; grossUsd: number; capexUsd: number }> = []
+  const excluded: Array<{ id: string; reason: CoverageExclusion }> = []
+  for (const company of data.companies) {
+    if (company.poolBasis !== "grossProfit") {
+      excluded.push({ id: company.id, reason: "operating-basis" })
+      continue
+    }
+    const grossMetric = metricOf(company, "grossProfit")
+    const grossPoint = latestPoint(company, "grossProfit")
+    if (!grossMetric || !grossPoint) {
+      excluded.push({ id: company.id, reason: "no-gross" })
+      continue
+    }
+    const capexMetric = metricOf(company, "capex")
+    const capexPoint = latestPoint(company, "capex")
+    if (!capexMetric || !capexPoint) {
+      excluded.push({ id: company.id, reason: "no-capex" })
+      continue
+    }
+    if (grossPoint.periodEnd !== capexPoint.periodEnd) {
+      excluded.push({ id: company.id, reason: "period-mismatch" })
+      continue
+    }
+    const grossUsd = toUsd(grossPoint, grossMetric.unit)
+    const capexUsd = toUsd(capexPoint, capexMetric.unit)
+    if (!grossUsd || !capexUsd) {
+      excluded.push({ id: company.id, reason: "no-usd" })
+      continue
+    }
+    paired.push({ id: company.id, segment: company.segment, grossUsd: grossUsd.usdMillion, capexUsd: capexUsd.usdMillion })
   }
-  return { grossCoverage: gross / capex.usdMillion, capexUsdMillion: capex.usdMillion }
+  if (paired.length === 0) {
+    return { grossCoverage: null, capexUsdMillion: null, companyCount: 0, included: [], excluded }
+  }
+  const capexTotal = paired.reduce((total, item) => total + item.capexUsd, 0)
+  if (capexTotal === 0) {
+    return { grossCoverage: null, capexUsdMillion: capexTotal, companyCount: paired.length, included: paired.map((item) => item.id), excluded }
+  }
+  const grossScenario = paired.reduce((total, item) => {
+    const elasticity = effectiveElasticity(data, item.segment, slot, overrides)
+    return total + shockedUsd(item.grossUsd, elasticity, shockPct)
+  }, 0)
+  return {
+    grossCoverage: grossScenario / capexTotal,
+    capexUsdMillion: capexTotal,
+    companyCount: paired.length,
+    included: paired.map((item) => item.id),
+    excluded,
+  }
 }

@@ -12,6 +12,7 @@ import {
   profitPoolMigration,
   segmentsForView,
 } from "./cycle-analytics.ts"
+import { alignedYearPair, computeYoy } from "./analytics.ts"
 import { parseChain } from "./parse.ts"
 import { parseShare, serializeShare, DEFAULT_SHARE } from "./share.ts"
 
@@ -73,6 +74,37 @@ describe("cycle analytics engine", () => {
     expect(reading?.phase).toBe("expansion")
     expect(reading?.profitYoY).toBeGreaterThan(0)
     expect(reading?.capexYoY).toBeGreaterThan(0)
+  })
+
+
+  it("treats Micron's 2023-to-2025 capex jump as a gap, not a growth rate", () => {
+    const micron = data.companies.find((company) => company.id === "micron")
+    expect(micron).toBeDefined()
+    // micron capex: 2022 / 2023 / 2025 — fiscal 2024 is missing
+    const yoy = computeYoy(micron ?? data.companies[0], "capex")
+    expect(yoy.status).toBe("gap")
+    // and the quadrant must drop the company rather than pair that cumulative
+    // move with the one-year gross-profit recovery
+    expect(micron ? cyclePhase(micron) : null).toBeNull()
+    const pair = alignedYearPair(micron ?? data.companies[0], "grossProfit", "capex")
+    expect(pair.status).not.toBe("ok")
+  })
+
+  it("keeps NVIDIA's adjacent pair readable and refuses a nonpositive base", () => {
+    const yoy = computeYoy(nvda ?? data.companies[0], "grossProfit")
+    expect(yoy.status).toBe("ok")
+    const pair = alignedYearPair(nvda ?? data.companies[0], "grossProfit", "capex")
+    expect(pair.status).toBe("ok")
+    // synthetic: a negative base must never read as a signed growth rate
+    const fake = JSON.parse(JSON.stringify(nvda)) as typeof nvda
+    if (!fake) return
+    const metric = fake.metrics.find((item) => item.id === "grossProfit")
+    const points = metric?.points ?? []
+    if (points.length >= 2) {
+      points[points.length - 2].value = -100
+      const result = computeYoy(fake, "grossProfit")
+      expect(result.status).toBe("nonpositive-base")
+    }
   })
 
   it("bridges device capex to WFE equipment revenue for a shared year", () => {

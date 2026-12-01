@@ -1,10 +1,13 @@
 import { poolRow } from "./analytics.ts"
 import {
   buildHeadline,
+  deskSlot,
+  effectiveElasticity,
   headlineFor,
   TEACHING_MARK,
   type ApplicationScenarioId,
   type CompareSlot,
+  type ElasticityProfile,
   type ScenarioHeadline,
 } from "./application.ts"
 import { fill, messages } from "../i18n/messages.ts"
@@ -36,6 +39,10 @@ export interface DeskExportDocument {
   kind: "teaching-application-fixture"
   teaching: typeof TEACHING_MARK
   compiledAt: string
+  /** Data-packet identity, independent of the sealed compile date. */
+  snapshotId?: string
+  schemaVersion?: number
+  digest?: string
   exportedAt: string
   locale: Locale
   source: string
@@ -61,12 +68,19 @@ export interface DeskExportInput {
   memo: string
   exportedAt: string
   shareUrl?: string
+  /** User elasticity overrides and the loaded pack — the export must match the desk exactly. */
+  overrides?: ElasticityProfile
 }
 
-export function companyRows(data: ChainFile, shockPct: number): CompanyExportRow[] {
+export function companyRows(
+  data: ChainFile,
+  shockPct: number,
+  slot: CompareSlot = "slider",
+  overrides: ElasticityProfile = {},
+): CompanyExportRow[] {
   return data.companies.map((company) => {
     const row = poolRow(company)
-    const elasticity = data.scenario.segments[company.segment].elasticity
+    const elasticity = effectiveElasticity(data, company.segment, slot, overrides)
     return {
       id: company.id,
       ticker: company.ticker,
@@ -83,6 +97,9 @@ export function companyRows(data: ChainFile, shockPct: number): CompanyExportRow
 }
 
 export function buildDeskExport(input: DeskExportInput): DeskExportDocument {
+  const overrides = input.overrides ?? {}
+  const pack = input.loadedScenarioId
+  const elasticitySlot = deskSlot(pack)
   return {
     desk: "industry-profit-pool",
     version: input.version,
@@ -91,6 +108,9 @@ export function buildDeskExport(input: DeskExportInput): DeskExportDocument {
     kind: "teaching-application-fixture",
     teaching: TEACHING_MARK,
     compiledAt: input.data.meta.compiledAt,
+    snapshotId: input.data.meta.snapshotId,
+    schemaVersion: input.data.meta.schemaVersion,
+    digest: input.data.meta.digest,
     exportedAt: input.exportedAt,
     locale: input.locale,
     source: PAGES_HOME,
@@ -98,12 +118,12 @@ export function buildDeskExport(input: DeskExportInput): DeskExportDocument {
     ...(input.shareUrl ? { share: input.shareUrl } : {}),
     demandShockPct: input.shockPct,
     loadedScenarioId: input.loadedScenarioId,
-    headline: buildHeadline(input.data, input.shockPct, "slider"),
+    headline: buildHeadline(input.data, input.shockPct, "slider", overrides, pack),
     compare: {
-      left: headlineFor(input.data, input.compareLeft, input.shockPct),
-      right: headlineFor(input.data, input.compareRight, input.shockPct),
+      left: headlineFor(input.data, input.compareLeft, input.shockPct, overrides, pack),
+      right: headlineFor(input.data, input.compareRight, input.shockPct, overrides, pack),
     },
-    companies: companyRows(input.data, input.shockPct),
+    companies: companyRows(input.data, input.shockPct, elasticitySlot, overrides),
     memo: input.memo,
   }
 }
@@ -125,8 +145,10 @@ export function suggestedMemo(
     date: input.compiledAt,
     shock: formatPct(input.shockPct / 100, locale),
     loaded: input.loadedName,
+    equipment: formatIndex(input.headline.indexes.equipment, locale),
     materials: formatIndex(input.headline.indexes.materials, locale),
     devices: formatIndex(input.headline.indexes.devices, locale),
+    design: formatIndex(input.headline.indexes.design, locale),
     systems: formatIndex(input.headline.indexes.systems, locale),
     capacity: String(input.headline.capacityPointCount),
     orders: String(input.headline.ordersPointCount),
@@ -200,33 +222,17 @@ export function deskCsvRows(doc: DeskExportDocument): CsvDraft[] {
     draft({ record: "meta", id: "compiledAt", metric: "compiledAt", fiscalLabel: doc.compiledAt, note: "offline-fixture" }),
     draft({ record: "meta", id: "live", metric: "live", fiscalLabel: "false", note: "live:false" }),
     ...(doc.share ? [draft({ record: "meta", id: "share", metric: "url", note: doc.share })] : []),
-    draft({
-      record: "headline",
-      id: "materials",
-      segment: "materials",
-      metric: "profitIndex",
-      index: csvNumber(headline.indexes.materials),
-      shockPct: shock,
-      note: "teaching-scenario",
-    }),
-    draft({
-      record: "headline",
-      id: "devices",
-      segment: "devices",
-      metric: "profitIndex",
-      index: csvNumber(headline.indexes.devices),
-      shockPct: shock,
-      note: "teaching-scenario",
-    }),
-    draft({
-      record: "headline",
-      id: "systems",
-      segment: "systems",
-      metric: "profitIndex",
-      index: csvNumber(headline.indexes.systems),
-      shockPct: shock,
-      note: "teaching-scenario",
-    }),
+    ...(["equipment", "materials", "devices", "design", "systems"] as const).map((segment) =>
+      draft({
+        record: "headline",
+        id: segment,
+        segment,
+        metric: "profitIndex",
+        index: csvNumber(headline.indexes[segment]),
+        shockPct: shock,
+        note: "teaching-scenario",
+      }),
+    ),
     draft({
       record: "headline",
       id: "grossProfit",
@@ -281,17 +287,19 @@ export function deskCsvRows(doc: DeskExportDocument): CsvDraft[] {
     )
   }
   for (const side of [doc.compare.left, doc.compare.right]) {
-    rows.push(
-      draft({
-        record: "compare",
-        id: side.slot,
-        segment: "devices",
-        metric: "profitIndex",
-        index: csvNumber(side.indexes.devices),
-        shockPct: csvNumber(side.shockPct),
-        note: "teaching-scenario",
-      }),
-    )
+    for (const segment of ["equipment", "materials", "devices", "design", "systems"] as const) {
+      rows.push(
+        draft({
+          record: "compare",
+          id: side.slot,
+          segment,
+          metric: "profitIndex",
+          index: csvNumber(side.indexes[segment]),
+          shockPct: csvNumber(side.shockPct),
+          note: "teaching-scenario",
+        }),
+      )
+    }
   }
   for (const company of doc.companies) {
     rows.push(

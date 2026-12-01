@@ -7,6 +7,7 @@ import {
   TEACHING_MARK,
   applicationScenario,
   buildHeadline,
+  coverageUnderScenario,
   headlineFor,
   shockForSlot,
 } from "./application.ts"
@@ -50,6 +51,41 @@ describe("application scenarios", () => {
       expect(anchor.ratio).not.toBeNull()
     }
     expect(mid.anchors.map((anchor) => anchor.ratio)).toEqual(late.anchors.map((anchor) => anchor.ratio))
+  })
+
+
+
+  it("resolves a loaded pack's profile through the slider slot exactly once", () => {
+    // ai-divergence loaded: the desk must use the fixture profile, not chain defaults
+    const desk = buildHeadline(data, 15, "slider", {}, "ai-divergence")
+    expect(desk.indexes.design).toBeCloseTo(139.0, 6)
+    expect(desk.indexes.systems).toBeCloseTo(94.0, 6)
+    // without the pack the same shock falls back to chain defaults (systems 106.75)
+    const plain = buildHeadline(data, 15, "slider")
+    expect(plain.indexes.systems).toBeCloseTo(106.75, 6)
+    // a user override wins over the fixture profile for that layer only
+    const overridden = buildHeadline(data, 15, "slider", { design: 2.0 }, "ai-divergence")
+    expect(overridden.indexes.design).toBeCloseTo(130.0, 6)
+    expect(overridden.indexes.systems).toBeCloseTo(94.0, 6)
+    // the current-desk compare slot resolves identically
+    const compare = headlineFor(data, "slider", 15, {}, "ai-divergence")
+    expect(compare.indexes.systems).toBeCloseTo(94.0, 6)
+    expect(compare.indexes.design).toBeCloseTo(139.0, 6)
+  })
+
+  it("pairs the coverage numerator and denominator on the same companies", () => {
+    const reading = coverageUnderScenario(data, 0, "slider")
+    // only companies whose latest gross profit and capex share one period end,
+    // both convertible to USD — not the wider gross-pool population
+    expect(reading.companyCount).toBe(12)
+    expect(reading.included).toHaveLength(12)
+    // hand-checked against the fixture: paired gross 276,619 / paired capex 49,441 ≈ 5.59
+    expect(reading.grossCoverage).toBeCloseTo(5.59, 2)
+    // every excluded company carries a reason, and nothing enters silently
+    expect(reading.companyCount + reading.excluded.length).toBe(data.companies.length)
+    for (const entry of reading.excluded) {
+      expect(["operating-basis", "no-gross", "no-capex", "period-mismatch", "no-usd"]).toContain(entry.reason)
+    }
   })
 
   it("matches observed pool sums when the shock is zero", () => {

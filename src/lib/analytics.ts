@@ -81,7 +81,13 @@ export function segmentRows(rows: PoolRow[], segment: SegmentId): PoolRow[] {
 
 export interface DerivedMargin {
   point: Point
-  proxy: boolean
+  /**
+   * True only when the company discloses no gross margin at all and the operating margin
+   * stands in as the shape reference. A gross margin computed from disclosed gross profit
+   * and revenue is still a gross margin — `point.kind` carries that provenance (derived),
+   * and it must not be relabeled as an operating-margin proxy.
+   */
+  operatingProxy: boolean
   unit: "pct"
   definition: string
 }
@@ -90,7 +96,7 @@ export function marginSeries(company: Company): DerivedMargin[] {
   const gross = sortedPoints(metricOf(company, "grossMargin"))
   if (gross.length > 0) {
     const definition = metricOf(company, "grossMargin")?.definition ?? "毛利率"
-    return gross.map((point) => ({ point, proxy: point.kind !== "reported", unit: "pct", definition }))
+    return gross.map((point) => ({ point, operatingProxy: false, unit: "pct", definition }))
   }
   const revenue = sortedPoints(metricOf(company, "revenue"))
   const operating = sortedPoints(metricOf(company, "operatingProfit"))
@@ -109,7 +115,7 @@ export function marginSeries(company: Company): DerivedMargin[] {
         source: `${profit.source}；${sales.source}`,
         note: "营业利润 ÷ 同期收入。不是毛利率。",
       },
-      proxy: true,
+      operatingProxy: true,
       unit: "pct",
       definition: "营业利润率，用作没有毛利率时的代理",
     })
@@ -152,7 +158,7 @@ export function plotMetric(
         company,
         unit: "pct",
         definition: margins[0]?.definition ?? "没有毛利率，也没有可相除的营业利润与收入",
-        proxySeries: margins.some((item) => item.proxy),
+        proxySeries: margins.some((item) => item.operatingProxy || item.point.kind !== "reported"),
         points: margins.map((item) => ({
           x: yearOf(item.point, align),
           y: item.point.value,
@@ -161,7 +167,7 @@ export function plotMetric(
           periodEnd: item.point.periodEnd,
           source: item.point.source,
           note: item.point.note,
-          proxyLine: item.proxy || item.point.kind !== "reported",
+          proxyLine: item.operatingProxy || item.point.kind !== "reported",
         })),
       }
     }
@@ -220,13 +226,64 @@ export function annualRuns(points: PlotPoint[]): AnnualRun[] {
   return runs
 }
 
-export function yoyRatio(company: Company, metricId: string): { from: Point; to: Point; ratio: number } | null {
+/** Two observations are a year apart only when the company's own fiscal-year numbers are consecutive. */
+export function fiscallyAdjacent(from: Point, to: Point): boolean {
+  return Number.isInteger(from.fiscalYear) && Number.isInteger(to.fiscalYear) && to.fiscalYear - from.fiscalYear === 1
+}
+
+export type YoyResult =
+  | { status: "ok"; from: Point; to: Point; ratio: number }
+  | { status: "insufficient" }
+  | { status: "gap"; from: Point; to: Point }
+  | { status: "nonpositive-base"; from: Point; to: Point }
+
+/**
+ * Year-over-year change from the two most recent observations — but only when they are
+ * fiscally adjacent. A missing year (e.g. capex jumping 2023 to 2025) is a gap, not a
+ * growth rate, and we never fall back to an older pair masquerading as the latest YoY.
+ * A zero or negative base makes the ratio's sign meaningless, so it is reported separately
+ * instead of being read as expansion or contraction.
+ */
+export function computeYoy(company: Company, metricId: string): YoyResult {
   const points = sortedPoints(metricOf(company, metricId))
-  if (points.length < 2) return null
+  if (points.length < 2) return { status: "insufficient" }
   const to = points.at(-1)
   const from = points.at(-2)
-  if (!from || !to || from.value === 0) return null
-  return { from, to, ratio: to.value / from.value - 1 }
+  if (!from || !to) return { status: "insufficient" }
+  if (!fiscallyAdjacent(from, to)) return { status: "gap", from, to }
+  if (from.value <= 0) return { status: "nonpositive-base", from, to }
+  return { status: "ok", from, to, ratio: to.value / from.value - 1 }
+}
+
+/** Compatibility wrapper: the ratio only, or null whenever computeYoy is not ok. */
+export function yoyRatio(company: Company, metricId: string): { from: Point; to: Point; ratio: number } | null {
+  const result = computeYoy(company, metricId)
+  return result.status === "ok" ? { from: result.from, to: result.to, ratio: result.ratio } : null
+}
+
+/**
+ * The latest pair of observations two metrics share: both have points at the same start
+ * and end period, and the pair is fiscally adjacent in each metric's own series.
+ * Combined readings (quadrant axes, inventory scissors) must never mix misaligned windows.
+ */
+export function alignedYearPair(
+  company: Company,
+  metricA: string,
+  metricB: string,
+): { status: "ok"; from: Point; to: Point } | { status: "insufficient" | "misaligned" | "gap" } {
+  const pointsA = sortedPoints(metricOf(company, metricA))
+  const pointsB = sortedPoints(metricOf(company, metricB))
+  if (pointsA.length < 2 || pointsB.length < 2) return { status: "insufficient" }
+  const toA = pointsA.at(-1)
+  const toB = pointsB.at(-1)
+  if (!toA || !toB) return { status: "insufficient" }
+  if (toA.periodEnd !== toB.periodEnd) return { status: "misaligned" }
+  const fromA = pointsA.at(-2)
+  const fromB = pointsB.at(-2)
+  if (!fromA || !fromB) return { status: "insufficient" }
+  if (fromA.periodEnd !== fromB.periodEnd) return { status: "misaligned" }
+  if (!fiscallyAdjacent(fromA, toA) || !fiscallyAdjacent(fromB, toB)) return { status: "gap" }
+  return { status: "ok", from: fromA, to: toA }
 }
 
 export function marginPointChange(company: Company): { from: number; to: number; pp: number; proxy: boolean } | null {
@@ -235,7 +292,12 @@ export function marginPointChange(company: Company): { from: number; to: number;
   const from = series.at(-2)
   const to = series.at(-1)
   if (!from || !to) return null
-  return { from: from.point.value, to: to.point.value, pp: to.point.value - from.point.value, proxy: from.proxy || to.proxy }
+  return {
+    from: from.point.value,
+    to: to.point.value,
+    pp: to.point.value - from.point.value,
+    proxy: from.operatingProxy || to.operatingProxy || from.point.kind !== "reported" || to.point.kind !== "reported",
+  }
 }
 
 export function gapText(company: Company, metricId: string): string | null {

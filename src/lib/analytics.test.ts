@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
-import { annualRuns, chartEdge, indexSeries, poolRow, segmentRows, sumPool, type PlotSeries } from "./analytics.ts"
+import { annualRuns, chartEdge, indexSeries, marginSeries, poolRow, segmentRows, sumPool, type PlotSeries } from "./analytics.ts"
 import { evaluateJudgment } from "./judgments.ts"
 import { parseChain } from "./parse.ts"
 import { profitIndex, shockValueText, shockedUsd } from "./scenario.ts"
@@ -66,6 +66,23 @@ describe("fixture", () => {
     expect(sumPool(rows, "grossProfit").missing.length).toBeGreaterThan(0)
   })
 })
+
+
+  it("keeps derived gross margins distinct from operating-margin proxies", () => {
+    const nvda = data.companies.find((company) => company.id === "nvda")
+    const samsung = data.companies.find((company) => company.id === "samsung")
+    expect(nvda).toBeDefined()
+    expect(samsung).toBeDefined()
+    const nvdaMargin = marginSeries(nvda ?? data.companies[0]).at(-1)
+    // NVDA's 71.1% is a gross margin derived from disclosed gross profit and
+    // revenue — provenance is derived, but it is NOT an operating-margin proxy
+    expect(nvdaMargin?.operatingProxy).toBe(false)
+    expect(nvdaMargin?.point.kind).toBe("derived")
+    expect(nvdaMargin?.point.value).toBeCloseTo(71.1, 1)
+    // samsung discloses no gross margin, so the operating margin stands in
+    const samsungMargin = marginSeries(samsung ?? data.companies[0]).at(-1)
+    expect(samsungMargin?.operatingProxy).toBe(true)
+  })
 
 describe("scenario", () => {
   it("matches the observed profit when the shock is zero", () => {
