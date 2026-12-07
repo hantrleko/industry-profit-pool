@@ -46,56 +46,61 @@ export function WelcomePanel({
   }
 
   return (
-    <section
-      id="welcome-guide"
-      ref={ref}
-      role="region"
-      aria-labelledby="welcome-title"
-      tabIndex={-1}
-      className="welcome-panel no-print"
-      onKeyDown={onKeyDown}
+    <div
+      className="guide-backdrop no-print"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onDismiss()
+      }}
     >
-      <div className="max-w-3xl">
-        <p className="kicker kicker-brand" lang={primaryLang}>
-          {primary.welcomeKicker}
-        </p>
-        <p className="mt-0.5 text-xs text-muted" lang={secondaryLang}>
-          {secondary.welcomeKicker}
-        </p>
-        <h2 id="welcome-title" className="card-title mt-2">
-          <span className="block" lang={primaryLang}>
-            {primary.welcomeTitle}
-          </span>
-          <span className="mt-1 block text-sm font-normal text-muted" lang={secondaryLang}>
-            {secondary.welcomeTitle}
-          </span>
-        </h2>
+      <section
+        id="welcome-guide"
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="welcome-title"
+        tabIndex={-1}
+        className="welcome-panel"
+        onKeyDown={onKeyDown}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="kicker kicker-brand" lang={primaryLang}>
+              {primary.welcomeKicker}
+            </p>
+            <h2 id="welcome-title" className="card-title mt-1" lang={primaryLang}>
+              {primary.welcomeTitle}
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="btn press shrink-0"
+            onClick={onDismiss}
+            aria-label={`${primary.welcomeDismiss}. ${secondary.welcomeDismiss}`}
+          >
+            {primary.welcomeDismiss}
+          </button>
+        </div>
         <ol className="welcome-steps">
           {STEPS.map((key, index) => (
             <li key={key}>
               <span className="welcome-num" aria-hidden="true">
                 {index + 1}
               </span>
-              <div>
-                <p lang={primaryLang}>{fill(primary[key], { date: compiled })}</p>
-                <p className="mt-0.5 text-sm text-muted" lang={secondaryLang}>
-                  {fill(secondary[key], { date: compiled })}
-                </p>
-              </div>
+              <p className="text-sm leading-relaxed text-paper" lang={primaryLang}>
+                {fill(primary[key], { date: compiled })}
+              </p>
             </li>
           ))}
         </ol>
-        <div className="mt-4">
+        <div className="mt-5 border-t border-line pt-4">
           <p className="kicker kicker-brand" lang={primaryLang}>
             {primary.welcomePath}
-          </p>
-          <p className="mt-0.5 text-xs text-muted" lang={secondaryLang}>
-            {secondary.welcomePath}
           </p>
           <ul className="welcome-path">
             {PATH.map((item) => (
               <li key={item.to}>
-                <Link to={{ pathname: item.to, hash }}>
+                <Link to={{ pathname: item.to, hash }} onClick={onDismiss}>
                   <span lang={primaryLang}>{primary[item.key]}</span>
                   <span className="font-mono text-[10px] tracking-wider text-faint" lang={secondaryLang}>
                     {secondary[item.key]}
@@ -105,28 +110,10 @@ export function WelcomePanel({
             ))}
           </ul>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className="btn btn-copper press"
-            onClick={onDismiss}
-            aria-label={`${primary.welcomeDismiss}. ${secondary.welcomeDismiss}`}
-          >
-            <span lang={primaryLang}>{primary.welcomeDismiss}</span>
-            <span className="ml-2 font-mono text-[10px] tracking-wider text-faint" lang={secondaryLang}>
-              {secondary.welcomeDismiss}
-            </span>
-          </button>
-          <p className="text-xs text-faint">
-            <span className="block" lang={primaryLang}>
-              {primary.welcomeEsc}
-            </span>
-            <span className="block" lang={secondaryLang}>
-              {secondary.welcomeEsc}
-            </span>
-          </p>
-        </div>
-      </div>
-    </section>
+        <p className="mt-4 text-xs text-faint" lang={primaryLang}>
+          {primary.welcomeEsc}
+        </p>
+      </section>
+    </div>
   )
 }

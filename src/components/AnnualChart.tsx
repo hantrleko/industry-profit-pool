@@ -97,7 +97,7 @@ export function AnnualChart({
         id: item.company.id,
         ticker: chartTag(item.company),
         y: yOf(last.y),
-        color: COMPANY_COLOR[item.company.id] ?? "#ebe6db",
+        color: COMPANY_COLOR[item.company.id] ?? "#181715",
       }
     })
     .sort((a, b) => a.y - b.y)
@@ -145,7 +145,7 @@ export function AnnualChart({
           </text>
         ))}
         {active.map((item) => {
-          const color = COMPANY_COLOR[item.company.id] ?? "#ebe6db"
+          const color = COMPANY_COLOR[item.company.id] ?? "#181715"
           const runs = annualRuns(item.points)
           return (
             <g key={item.company.id}>
@@ -155,7 +155,7 @@ export function AnnualChart({
                     key={`${item.company.id}-${run.points[0]?.x}`}
                     fill="none"
                     stroke={color}
-                    strokeWidth="2"
+                    strokeWidth="2.2"
                     strokeDasharray={item.proxySeries ? "5 4" : undefined}
                     points={run.points.map((point) => `${xOf(point.x)},${yOf(point.y)}`).join(" ")}
                   />
@@ -166,8 +166,8 @@ export function AnnualChart({
                   key={`${item.company.id}-${point.periodEnd}`}
                   cx={xOf(point.x)}
                   cy={yOf(point.y)}
-                  r={point.kind === "reported" ? 3.5 : 4}
-                  fill={point.kind === "reported" ? color : "#121614"}
+                  r={point.kind === "reported" ? 3.8 : 4.2}
+                  fill={point.kind === "reported" ? color : "#ffffff"}
                   stroke={color}
                   strokeWidth="2"
                   className="plot-dot"

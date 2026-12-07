@@ -12,7 +12,7 @@ import {
 import { SEGMENT_COLOR } from "../lib/colors.ts"
 import { fill } from "../i18n/messages.ts"
 import { formatPct, formatUsdMillion } from "../lib/format.ts"
-import { companyLabel, segmentLabel } from "../lib/labels.ts"
+import { chartTag, companyLabel, segmentLabel } from "../lib/labels.ts"
 import { patchShare } from "../lib/share.ts"
 import type { ChainFile } from "../lib/types.ts"
 import type { ViewMode } from "../lib/cycle-analytics.ts"
@@ -35,25 +35,37 @@ interface Dot {
   reading: PhaseReading
   x: number
   y: number
+  labelX: number
+  labelY: number
+  anchor: "middle" | "start" | "end"
+  showLabel: boolean
 }
 
-function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFile }) {
+function Quadrant({
+  readings,
+  data,
+  onSelectCompany,
+}: {
+  readings: PhaseReading[]
+  data: ChainFile
+  onSelectCompany?: (companyId: string) => void
+}) {
   const { locale } = useLocale()
   const t = useT()
   const containerRef = useRef<HTMLDivElement>(null)
   const { tooltipOpen, tooltipData, tooltipLeft, tooltipTop, showTooltip, hideTooltip } = useTooltip<PhaseReading>()
 
-  const width = 460
-  const height = 340
-  const padX = 52
-  const padY = 34
+  const width = 480
+  const height = 350
+  const padX = 50
+  const padY = 30
   const innerW = width - padX * 2
   const innerH = height - padY * 2
   let maxAbs = 0.3
   for (const reading of readings) {
     maxAbs = Math.max(maxAbs, Math.abs(reading.profitYoY), Math.abs(reading.capexYoY))
   }
-  maxAbs = Math.min(maxAbs * 1.12, 1.6)
+  maxAbs = Math.min(maxAbs * 1.15, 1.6)
   const clamp = (v: number) => Math.max(-maxAbs, Math.min(maxAbs, v))
   const xOf = (profit: number) => padX + ((clamp(profit) + maxAbs) / (2 * maxAbs)) * innerW
   const yOf = (capex: number) => padY + innerH / 2 - (clamp(capex) / maxAbs) * (innerH / 2)
@@ -67,16 +79,48 @@ function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFil
     ticks.push(-v)
   }
 
-  const dots: Dot[] = readings.map((reading) => ({ reading, x: xOf(reading.profitYoY), y: yOf(reading.capexYoY) }))
+  // Greedy label placement so nearly every company dot gets a clean non-overlapping tag.
+  const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = []
+  const sortedReadings = [...readings].sort(
+    (a, b) =>
+      Math.hypot(b.profitYoY / maxAbs, b.capexYoY / maxAbs) - Math.hypot(a.profitYoY / maxAbs, a.capexYoY / maxAbs),
+  )
 
-  // Direct-label the three readings furthest from the origin, FT fashion.
-  const labeled = [...readings]
-    .sort(
-      (a, b) =>
-        Math.hypot(b.profitYoY / maxAbs, b.capexYoY / maxAbs) - Math.hypot(a.profitYoY / maxAbs, a.capexYoY / maxAbs),
-    )
-    .slice(0, 3)
-  const labeledIds = new Set(labeled.map((reading) => reading.company.id))
+  const dots: Dot[] = sortedReadings.map((reading) => {
+    const x = xOf(reading.profitYoY)
+    const y = yOf(reading.capexYoY)
+    const text = chartTag(reading.company)
+    const estW = text.length * 6.2 + 6
+    const estH = 12
+    const candidates: Array<{ lx: number; ly: number; anchor: "middle" | "start" | "end"; x1: number; x2: number }> = [
+      { lx: x, ly: y - 11, anchor: "middle", x1: x - estW / 2, x2: x + estW / 2 },
+      { lx: x + 10, ly: y + 3, anchor: "start", x1: x + 10, x2: x + 10 + estW },
+      { lx: x - 10, ly: y + 3, anchor: "end", x1: x - 10 - estW, x2: x - 10 },
+      { lx: x, ly: y + 19, anchor: "middle", x1: x - estW / 2, x2: x + estW / 2 },
+    ]
+    let chosen: { lx: number; ly: number; anchor: "middle" | "start" | "end" } | null = null
+    for (const cand of candidates) {
+      const box = { x1: cand.x1, y1: cand.ly - estH, x2: cand.x2, y2: cand.ly + 2 }
+      if (box.x1 < padX - 8 || box.x2 > padX + innerW + 8 || box.y1 < padY - 4 || box.y2 > padY + innerH + 4) continue
+      const collides = placed.some(
+        (other) => !(box.x2 < other.x1 || box.x1 > other.x2 || box.y2 < other.y1 || box.y1 > other.y2),
+      )
+      if (!collides) {
+        placed.push(box)
+        chosen = { lx: cand.lx, ly: cand.ly, anchor: cand.anchor }
+        break
+      }
+    }
+    return {
+      reading,
+      x,
+      y,
+      labelX: chosen?.lx ?? x,
+      labelY: chosen?.ly ?? y - 11,
+      anchor: chosen?.anchor ?? "middle",
+      showLabel: chosen !== null,
+    }
+  })
 
   const showFor = (reading: PhaseReading, x: number, y: number) => {
     const box = containerRef.current?.getBoundingClientRect()
@@ -108,7 +152,14 @@ function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFil
     }
   }
 
-  const pick = (reading: PhaseReading) => patchShare({ duelLeft: reading.company.id })
+  const pick = (reading: PhaseReading) => {
+    if (onSelectCompany) {
+      onSelectCompany(reading.company.id)
+      return
+    }
+    patchShare({ duelLeft: reading.company.id })
+    document.getElementById("duel-section")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
 
   return (
     <div ref={containerRef} className="relative">
@@ -121,6 +172,11 @@ function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFil
         onMouseLeave={() => hideTooltip()}
       >
         <rect x={padX} y={padY} width={innerW} height={innerH} className="quad-frame" />
+        {/* Soft editorial quadrant washes */}
+        <rect x={cx} y={padY} width={innerW / 2} height={innerH / 2} fill="rgba(31, 122, 90, 0.055)" />
+        <rect x={padX} y={padY} width={innerW / 2} height={innerH / 2} fill="rgba(184, 74, 39, 0.05)" />
+        <rect x={padX} y={cy} width={innerW / 2} height={innerH / 2} fill="rgba(192, 57, 43, 0.055)" />
+        <rect x={cx} y={cy} width={innerW / 2} height={innerH / 2} fill="rgba(43, 108, 176, 0.05)" />
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={xOf(tick)} y1={padY} x2={xOf(tick)} y2={padY + innerH} className="quad-grid" />
@@ -135,24 +191,24 @@ function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFil
         ))}
         <line x1={padX} y1={cy} x2={padX + innerW} y2={cy} className="quad-axis" />
         <line x1={cx} y1={padY} x2={cx} y2={padY + innerH} className="quad-axis" />
-        <text x={padX + innerW - 6} y={padY + 14} textAnchor="end" className="quad-label">
+        <text x={padX + innerW - 8} y={padY + 15} textAnchor="end" className="quad-label" style={{ fill: "#1f7a5a" }}>
           {t.quadExpansion}
         </text>
-        <text x={padX + innerW - 6} y={padY + innerH - 8} textAnchor="end" className="quad-label">
+        <text x={padX + innerW - 8} y={padY + innerH - 8} textAnchor="end" className="quad-label" style={{ fill: "#2b6cb0" }}>
           {t.quadRecovery}
         </text>
-        <text x={padX + 6} y={padY + 14} className="quad-label">
+        <text x={padX + 8} y={padY + 15} className="quad-label" style={{ fill: "#b84a27" }}>
           {t.quadOverhang}
         </text>
-        <text x={padX + 6} y={padY + innerH - 8} className="quad-label">
+        <text x={padX + 8} y={padY + innerH - 8} className="quad-label" style={{ fill: "#c0392b" }}>
           {t.quadClearing}
         </text>
-        {dots.map((dot, index) => (
+        {dots.map((dot) => (
           <g key={dot.reading.company.id}>
             <circle
               cx={dot.x}
               cy={dot.y}
-              r={7}
+              r={6.8}
               fill={SEGMENT_COLOR[dot.reading.company.segment]}
               className="quad-dot"
               role="button"
@@ -168,14 +224,9 @@ function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFil
               onFocus={() => showFor(dot.reading, dot.x, dot.y)}
               onBlur={() => hideTooltip()}
             />
-            {labeledIds.has(dot.reading.company.id) ? (
-              <text
-                x={dot.x}
-                y={dot.y - 11 - (index % 2) * 4}
-                textAnchor="middle"
-                className="quad-dotlabel"
-              >
-                {dot.reading.company.ticker}
+            {dot.showLabel ? (
+              <text x={dot.labelX} y={dot.labelY} textAnchor={dot.anchor} className="quad-dotlabel">
+                {chartTag(dot.reading.company)}
               </text>
             ) : null}
           </g>
@@ -186,11 +237,21 @@ function Quadrant({ readings, data }: { readings: PhaseReading[]; data: ChainFil
           key={tooltipData.company.id}
           left={tooltipLeft}
           top={tooltipTop}
-          style={{ ...defaultStyles, background: "var(--color-panel-2)", color: "var(--color-paper)", border: "1px solid var(--color-line)", borderRadius: "0.55rem", padding: "0.45rem 0.6rem", fontSize: "12px", lineHeight: 1.4 }}
+          style={{
+            ...defaultStyles,
+            background: "#ffffff",
+            color: "#181715",
+            border: "1px solid #e2d9c9",
+            borderRadius: "0.55rem",
+            boxShadow: "0 10px 26px -12px rgba(24,23,21,0.25)",
+            padding: "0.5rem 0.65rem",
+            fontSize: "12px",
+            lineHeight: 1.45,
+          }}
         >
-          <p className="font-medium">
+          <p className="font-semibold">
             {companyLabel(tooltipData.company, locale)}
-            <span className="ml-1 font-mono text-[11px] text-faint">{tooltipData.company.ticker}</span>
+            <span className="ml-1.5 font-mono text-[11px] text-faint">{tooltipData.company.ticker}</span>
           </p>
           <p className="text-muted">
             {segmentLabel(data.segments.find((s) => s.id === tooltipData.company.segment) ?? data.segments[0], locale)}
@@ -227,7 +288,7 @@ function MigrationRibbons({
   return (
     <article>
       <h3 className="kicker">{title}</h3>
-      <ul className="mt-2 space-y-1.5">
+      <ul className="mt-2.5 space-y-2">
         {rowsByYear.map(({ year, rows }) => {
           const coverage = rows.reduce((sum, row) => sum + row.companyCount, 0)
           return (
@@ -255,23 +316,32 @@ function MigrationRibbons({
           )
         })}
       </ul>
-      <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-faint">{t.migCoverageNote}</p>
       {latest ? (
-        <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+        <ul className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1">
           {latest.rows.map((row) => (
-            <li key={row.segment} className="flex items-center gap-1.5 font-mono text-[11px] text-muted">
-              <span className="inline-block h-2 w-2 rounded-sm" style={{ background: SEGMENT_COLOR[row.segment] }} />
+            <li key={row.segment} className="flex items-center gap-1.5 font-mono text-[11px] text-paper">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: SEGMENT_COLOR[row.segment] }} />
               {segmentLabel(data.segments.find((s) => s.id === row.segment) ?? data.segments[0], locale)}
-              <span className="text-faint">{formatPct(row.share, locale)}</span>
+              <span className="text-muted">{formatPct(row.share, locale)}</span>
             </li>
           ))}
         </ul>
       ) : null}
+      <p className="mt-2 text-[11px] leading-relaxed text-faint">{t.migCoverageNote}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-faint">{t.cycleOpNote}</p>
     </article>
   )
 }
 
-export function CycleCoupling({ data, view }: { data: ChainFile; view: ViewMode }) {
+export function CycleCoupling({
+  data,
+  view,
+  onSelectCompany,
+}: {
+  data: ChainFile
+  view: ViewMode
+  onSelectCompany?: (companyId: string) => void
+}) {
   const { locale } = useLocale()
   const t = useT()
   const companies = data.companies.filter((company) => companyInView(company, view))
@@ -284,21 +354,21 @@ export function CycleCoupling({ data, view }: { data: ChainFile; view: ViewMode 
   const bridge = latestYear === undefined || view !== "five" ? null : capexWfeBridge(data.companies, latestYear)
 
   return (
-    <section className="panel space-y-4 p-4 md:p-5" aria-labelledby="cycle-coupling-heading">
+    <section id="cycle-coupling-section" className="panel space-y-4 p-4 md:p-6" aria-labelledby="cycle-coupling-heading">
       <div>
         <h2 id="cycle-coupling-heading" className="section-title">
           {t.cycleTitle}
         </h2>
         <p className="section-lede">{t.cycleLede}</p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           {readings.length === 0 ? (
             <p role="status" className="empty-inline text-sm text-muted">
               {t.quadEmpty}
             </p>
           ) : (
-            <Quadrant readings={readings} data={data} />
+            <Quadrant readings={readings} data={data} onSelectCompany={onSelectCompany} />
           )}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-faint">
             <span>{t.quadX}</span>
@@ -306,14 +376,13 @@ export function CycleCoupling({ data, view }: { data: ChainFile; view: ViewMode 
           </div>
           <p className="mt-1 font-mono text-[11px] text-faint">{t.quadPickHint}</p>
         </div>
-        <div className="space-y-4">
+        <div className="flex flex-col justify-between gap-5 border-t border-line pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
           <MigrationRibbons companies={companies} data={data} basis="grossProfit" title={t.migGrossTitle} />
-          <MigrationRibbons companies={companies} data={data} basis="operatingProfit" title={t.migOperatingTitle} />
           {bridge ? (
-            <article>
+            <article className="rounded-lg border border-line bg-bg p-4">
               <h3 className="kicker">{t.diagCapexWfe}</h3>
-              <p className="mt-1 font-mono text-2xl text-paper">{bridge.ratio.toFixed(2)}×</p>
-              <p className="mt-1 font-mono text-[11px] text-faint">
+              <p className="mt-1.5 font-mono text-3xl font-semibold text-paper">{bridge.ratio.toFixed(2)}×</p>
+              <p className="mt-1 font-mono text-xs text-muted">
                 {formatUsdMillion(bridge.devicesCapexUsdMillion, locale)} / {formatUsdMillion(bridge.equipmentRevenueUsdMillion, locale)} · {bridge.axisYear}
               </p>
             </article>

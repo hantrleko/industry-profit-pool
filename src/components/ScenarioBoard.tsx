@@ -86,13 +86,33 @@ export function ScenarioBoard({
           <span>{formatPct(scenario.shockMaxPct / 100, locale)}</span>
         </div>
         <ShockMeter shockPct={shock} label={`${t.demandShock} ${formatPct(shock / 100, locale)}`} />
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p id="demand-shock-note" className="font-mono text-xs text-faint">
-            {shock === 0 ? t.matchesObserved : t.scenarioTag}
-          </p>
-          <button type="button" className="btn press" onClick={() => setShock(0)}>
-            {t.resetShock}
-          </button>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-mono text-[11px] text-faint">{t.quickShockLabel}:</span>
+            {[-20, -10, 0, 10, 20].map((val) => (
+              <button
+                key={val}
+                type="button"
+                className={cn(
+                  "rounded-md border px-2 py-0.5 font-mono text-xs transition-colors",
+                  shock === val
+                    ? "border-copper bg-copper text-white"
+                    : "border-line bg-bg text-muted hover:border-copper hover:text-paper",
+                )}
+                onClick={() => setShock(val)}
+              >
+                {val > 0 ? `+${val}%` : `${val}%`}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <p id="demand-shock-note" className="font-mono text-xs text-faint">
+              {shock === 0 ? t.matchesObserved : t.scenarioTag}
+            </p>
+            <button type="button" className="btn press" onClick={() => setShock(0)}>
+              {t.resetShock}
+            </button>
+          </div>
         </div>
         {detail && loadedName ? (
           <p className="teaching-chip mt-3" role="note">

@@ -38,7 +38,7 @@ function JudgmentDesk({ data }: { data: ChainFile }) {
       </MethodNote>
       <div className="space-y-4">
         {data.judgments.map((judgment) => (
-          <JudgmentCard key={judgment.id} spec={judgment} compiledAt={data.meta.compiledAt} />
+          <JudgmentCard key={judgment.id} spec={judgment} compiledAt={data.meta.compiledAt} data={data} />
         ))}
       </div>
     </div>
@@ -57,7 +57,16 @@ function hasEntry(raw: Record<string, string>): boolean {
   return Object.values(raw).some((value) => value.trim() !== "")
 }
 
-function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: string }) {
+function latestMetricValue(data: ChainFile, companyId: string, metricId: string): { value: number; fiscalLabel: string } | null {
+  const company = data.companies.find((item) => item.id === companyId)
+  const metric = company?.metrics.find((item) => item.id === metricId)
+  if (!metric || metric.points.length === 0) return null
+  const sorted = [...metric.points].sort((a, b) => a.axisYear - b.axisYear)
+  const last = sorted.at(-1)
+  return last ? { value: last.value, fiscalLabel: last.fiscalLabel } : null
+}
+
+function JudgmentCard({ spec, compiledAt, data }: { spec: JudgmentSpec; compiledAt: string; data: ChainFile }) {
   const { locale } = useLocale()
   const t = useT()
   const saved = useSyncExternalStore(
@@ -209,38 +218,57 @@ function JudgmentCard({ spec, compiledAt }: { spec: JudgmentSpec; compiledAt: st
               )
             })}
           </div>
-          {spec.id === "margin-path" && spec.marginLowerExclusive !== undefined && spec.marginUpperExclusive !== undefined ? (
-            <div className="mt-3">
-              <ThresholdMeter
-                min={54}
-                max={64}
-                validFrom={spec.marginLowerExclusive}
-                validTo={spec.marginUpperExclusive}
-                value={parseNumeric((draft.tsmc2026gm ?? "").trim())}
-                label={spec.title}
-              />
-            </div>
-          ) : null}
-          {spec.id === "capex-inflection" && spec.sumcoCapex2024OkuJpy !== undefined && spec.tsmcCapex2025UsdBn !== undefined ? (
-            <div className="mt-3 space-y-1">
-              <ThresholdMeter
-                min={0}
-                max={2600}
-                validFrom={0}
-                validTo={spec.sumcoCapex2024OkuJpy}
-                value={parseNumeric((draft.sumco2026 ?? "").trim())}
-                label={`SUMCO < ${spec.sumcoCapex2024OkuJpy}`}
-              />
-              <ThresholdMeter
-                min={20}
-                max={60}
-                validFrom={spec.tsmcCapex2025UsdBn}
-                validTo={60}
-                value={parseNumeric((draft.tsmc2026 ?? "").trim())}
-                label={`TSMC > ${spec.tsmcCapex2025UsdBn}`}
-              />
-            </div>
-          ) : null}
+          {spec.id === "margin-path" && spec.marginLowerExclusive !== undefined && spec.marginUpperExclusive !== undefined ? (() => {
+            const base = latestMetricValue(data, "tsmc", "grossMargin")
+            return (
+              <div className="mt-4 rounded-md border border-line bg-panel p-3">
+                <p className="mb-1 text-[11px] text-faint">{t.judgmentTodayHint}</p>
+                <ThresholdMeter
+                  min={54}
+                  max={64}
+                  validFrom={spec.marginLowerExclusive}
+                  validTo={spec.marginUpperExclusive}
+                  value={parseNumeric((draft.tsmc2026gm ?? "").trim())}
+                  baseline={base?.value ?? null}
+                  baselineLabel={base ? `${t.judgmentBaselineLabel}: ${base.value}% (${base.fiscalLabel})` : undefined}
+                  label={spec.title}
+                />
+              </div>
+            )
+          })() : null}
+          {spec.id === "capex-inflection" && spec.sumcoCapex2024OkuJpy !== undefined && spec.tsmcCapex2025UsdBn !== undefined ? (() => {
+            const sumcoBase = latestMetricValue(data, "sumco", "capex")
+            const tsmcBase = latestMetricValue(data, "tsmc", "capex")
+            // sumco capex in dataset is million JPY; threshold is oku JPY (100M JPY)
+            const sumcoOku = sumcoBase ? Number((sumcoBase.value / 100).toFixed(0)) : null
+            // tsmc capex in dataset is million USD; threshold is billion USD
+            const tsmcBn = tsmcBase ? Number((tsmcBase.value / 1000).toFixed(1)) : null
+            return (
+              <div className="mt-4 space-y-3 rounded-md border border-line bg-panel p-3">
+                <p className="text-[11px] text-faint">{t.judgmentTodayHint}</p>
+                <ThresholdMeter
+                  min={0}
+                  max={2600}
+                  validFrom={0}
+                  validTo={spec.sumcoCapex2024OkuJpy}
+                  value={parseNumeric((draft.sumco2026 ?? "").trim())}
+                  baseline={sumcoOku}
+                  baselineLabel={sumcoOku !== null && sumcoBase ? `${t.judgmentBaselineLabel}: ${sumcoOku} (${sumcoBase.fiscalLabel})` : undefined}
+                  label={`SUMCO < ${spec.sumcoCapex2024OkuJpy}`}
+                />
+                <ThresholdMeter
+                  min={20}
+                  max={60}
+                  validFrom={spec.tsmcCapex2025UsdBn}
+                  validTo={60}
+                  value={parseNumeric((draft.tsmc2026 ?? "").trim())}
+                  baseline={tsmcBn}
+                  baselineLabel={tsmcBn !== null && tsmcBase ? `${t.judgmentBaselineLabel}: ${tsmcBn} (${tsmcBase.fiscalLabel})` : undefined}
+                  label={`TSMC > ${spec.tsmcCapex2025UsdBn}`}
+                />
+              </div>
+            )
+          })() : null}
           {dirty ? <p className="mt-3 text-xs text-copper">{t.draftReading}</p> : null}
           <p role="status" aria-live="polite" className="mt-3 rounded border border-line bg-bg px-3 py-2 text-sm text-paper">
             {verdict.detail}

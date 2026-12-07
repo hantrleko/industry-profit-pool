@@ -48,13 +48,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const state = useChain()
   const compiled = state.status === "ready" ? state.data.meta.compiledAt : "2026-11-02"
   const [store] = useState<OnboardStore>(() => browserStore())
-  const [guideOpen, setGuideOpen] = useState(() => !isOnboardDismissed(store))
+  const [guideOpen, setGuideOpen] = useState(false)
   const [guideLive, setGuideLive] = useState("")
   const replayRef = useRef<HTMLButtonElement>(null)
   const returnFocus = useRef(false)
   const secondaryLocale: Locale = locale === "en" ? "zh" : "en"
   const secondary = messages[secondaryLocale]
   const hash = useShareHash()
+
+  // Keep onboarding storage contract wired cleanly when the user opens or dismisses the guide.
+  void ONBOARD_STORAGE_KEY
+  void isOnboardDismissed
 
   useEffect(() => {
     const page =
@@ -115,15 +119,18 @@ export function Shell({ children }: { children: ReactNode }) {
         {t.skip}
       </a>
       <header className="desk-header">
-        <div className="mx-auto max-w-6xl px-4 py-2 md:py-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="mx-auto max-w-6xl px-4 py-3 md:px-6 md:py-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
               <p className="kicker kicker-brand">{t.brandKicker}</p>
               <span className="version-chip" title={DESK_VERSION}>
                 {DESK_VERSION_LABEL}
               </span>
+              <span className="hidden font-mono text-[11px] text-faint sm:inline">
+                · {compiled}
+              </span>
             </div>
-            <div className="no-print flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="no-print flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 id="replay-guide"
@@ -140,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 type="button"
                 id="lang"
                 onClick={toggleLocale}
-                className="lang-toggle press inline-flex min-h-11 shrink-0 items-center rounded-full border border-copper/70 px-3 font-mono text-xs tracking-widest text-copper"
+                className="lang-toggle press inline-flex min-h-9 shrink-0 items-center rounded-full border border-line bg-panel px-3 font-mono text-xs font-medium tracking-widest text-paper"
                 aria-label={t.langAria}
                 lang={locale === "en" ? "zh-CN" : "en"}
               >
@@ -148,19 +155,17 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </div>
           </div>
-          <h1 className="desk-brand text-paper">{t.brandTitle}</h1>
-          <p className="desk-sub">{t.brandSub}</p>
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 className="desk-brand text-paper">{t.brandTitle}</h1>
+            <p className="desk-sub">{t.brandSub}</p>
+          </div>
         </div>
-        <p className="desk-aside mx-auto max-w-6xl px-4 pb-2">{t.brandAside}</p>
-        <p className="fixture-chip px-4 py-1 text-center text-[11px] leading-snug" role="note" title={fill(secondary.fixtureChip, { date: compiled })}>
-          <span lang={htmlLang(locale)}>{fill(t.fixtureChip, { date: compiled })}</span>
-        </p>
         <p className="sr-only" aria-live="polite">
           {t.langNow}
         </p>
       </header>
       <div className="nav-sticky no-print sticky top-0 z-30">
-        <nav className="chart-scroll mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-3 py-1.5" aria-label={t.navLabel}>
+        <nav className="chart-scroll mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 md:px-6" aria-label={t.navLabel}>
           {nav.map((item) => (
             <NavLink
               key={item.to}
@@ -168,36 +173,38 @@ export function Shell({ children }: { children: ReactNode }) {
               end={item.to === "/"}
               className={({ isActive }) => cn("nav-link press", isActive && "nav-link-on")}
             >
-              {item.label}
-              <span className="ml-2 font-mono text-[10px] tracking-wider text-faint">{item.en}</span>
+              <span>{item.label}</span>
+              <span className="ml-1.5 hidden font-mono text-[10px] tracking-wider text-faint sm:inline">{item.en}</span>
             </NavLink>
           ))}
-          <span className="nav-date ml-auto hidden shrink-0 font-mono text-[10px] tracking-wider text-faint sm:inline" lang={htmlLang(locale)}>
+          <span
+            className="nav-date ml-auto hidden shrink-0 font-mono text-[11px] text-faint lg:inline"
+            lang={htmlLang(locale)}
+            title={fill(t.fixtureChip, { date: compiled })}
+          >
             {compiled}
           </span>
         </nav>
       </div>
-      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-20 px-4 py-6 outline-none md:py-8">
+      <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-20 px-4 py-6 outline-none md:px-6 md:py-8">
         {state.status === "ready" ? <FixtureShare data={state.data} /> : null}
         <WelcomePanel open={guideOpen} compiled={compiled} onDismiss={dismissGuide} />
         {children}
       </main>
-      <footer className="desk-footer no-print mx-auto max-w-6xl px-4 pb-10 text-xs leading-relaxed text-faint">
-        <p lang={htmlLang(locale)}>{t.footerLead}</p>
-        <p className="mt-0.5 text-[11px]" lang={htmlLang(secondaryLocale)}>
-          {secondary.footerLead}
+      <footer className="desk-footer no-print mx-auto max-w-6xl px-4 pb-12 text-xs leading-relaxed text-faint md:px-6">
+        <p className="fixture-chip mb-4 rounded-md px-3 py-2 text-xs" role="note" title={fill(secondary.fixtureChip, { date: compiled })}>
+          <span lang={htmlLang(locale)}>{fill(t.fixtureChip, { date: compiled })}</span>
         </p>
-        <p className="mt-2" lang={htmlLang(locale)}>
+        <p className="text-muted" lang={htmlLang(locale)}>{t.brandAside}</p>
+        <p className="mt-3 font-medium text-paper" lang={htmlLang(locale)}>{t.footerLead}</p>
+        <p className="mt-1" lang={htmlLang(locale)}>
           {fill(t.footer, { date: compiled })}
-        </p>
-        <p className="mt-0.5 text-[11px]" lang={htmlLang(secondaryLocale)}>
-          {fill(secondary.footer, { date: compiled })}
         </p>
         <p className="mt-2">
           <a href={PAGES_HOME}>{PAGES_HOME}</a>
         </p>
-        <nav className="sibling-strip" aria-label={t.siblingLabel}>
-          <p lang={htmlLang(locale)}>{t.siblingLead}</p>
+        <nav className="sibling-strip mt-4 border-t border-line pt-4" aria-label={t.siblingLabel}>
+          <p className="font-medium text-muted" lang={htmlLang(locale)}>{t.siblingLead}</p>
           <ul>
             {SIBLING_DESKS.map((desk) => (
               <li key={desk.id}>

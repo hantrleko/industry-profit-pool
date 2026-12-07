@@ -12,8 +12,10 @@ import { nextTab } from "../lib/tabs.ts"
 import { useShare } from "../lib/use-share.ts"
 import type { ChainFile, SegmentId } from "../lib/types.ts"
 
-const METRICS = ["revenue", "grossMargin", "inventory", "capex", "capacity", "orders"] as const
-const LAYERS = ["materials", "devices", "systems", "all"] as const
+const PRIMARY_METRICS = ["revenue", "grossMargin", "inventory", "capex"] as const
+const BLANK_METRICS = ["capacity", "orders"] as const
+const METRICS = [...PRIMARY_METRICS, ...BLANK_METRICS] as const
+const LAYERS = ["equipment", "materials", "devices", "design", "systems", "all"] as const
 
 export function TimelinePage() {
   return <Gate>{(data) => <TimelineDesk data={data} />}</Gate>
@@ -39,7 +41,17 @@ function TimelineDesk({ data }: { data: ChainFile }) {
     orders: t.metricOrders,
   }
   const segmentLabelText = (id: SegmentId | "all") =>
-    id === "materials" ? t.segMaterials : id === "devices" ? t.segDevices : id === "systems" ? t.segSystems : t.segAll
+    id === "equipment"
+      ? t.segEquipment
+      : id === "materials"
+        ? t.segMaterials
+        : id === "devices"
+          ? t.segDevices
+          : id === "design"
+            ? t.segDesign
+            : id === "systems"
+              ? t.segSystems
+              : t.segAll
 
   const pool = segment === "all" ? data.companies : data.companies.filter((company) => company.segment === segment)
   const inLayer = picked === null ? null : pool.filter((company) => picked.includes(company.id)).map((company) => company.id)
@@ -97,9 +109,18 @@ function TimelineDesk({ data }: { data: ChainFile }) {
       </div>
       <div className="panel control-deck">
       <div>
-        <p className="control-label">{t.metricTabs}</p>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.metricTabs}>
-        {METRICS.map((id) => (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="control-label mb-0">{t.metricTabs}</p>
+          <button
+            type="button"
+            className="text-xs font-medium text-copper underline decoration-copper/40 underline-offset-2 hover:text-paper"
+            onClick={() => chooseMetric(metric === "capacity" || metric === "orders" ? "grossMargin" : "capacity")}
+          >
+            {metric === "capacity" || metric === "orders" ? t.timelineBlankHide : t.timelineBlankToggle}
+          </button>
+        </div>
+      <div className="mt-2 flex flex-wrap gap-2" role="tablist" aria-label={t.metricTabs}>
+        {(metric === "capacity" || metric === "orders" ? METRICS : PRIMARY_METRICS).map((id) => (
           <button
             key={id}
             id={`metric-tab-${id}`}
