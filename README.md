@@ -1,5 +1,7 @@
 # 产业链利润池与资本开支周期研究台
 
+[线上三家公司利润份额与历史对比](https://hantrleko.github.io/industry-profit-pool/expectations/rolling/) 与 [公司估值台](https://hantrleko.github.io/company-valuation-implied-expectations/?page=rolling) 共用核验记录。访客点 **同步数据并重跑**。维护者双击 [Update-Online.cmd](Update-Online.cmd) 或[手动运行云端取数](https://github.com/hantrleko/company-valuation-implied-expectations/actions/workflows/refresh-rolling.yml)。[更新与权限说明](docs/rolling-study.md)。
+
 双击 [Start-Research.cmd](Start-Research.cmd) 打开[三家公司的滚动四季研究](http://127.0.0.1:43124/industry-profit-pool/expectations/rolling)。点 **更新财报和收盘价并重跑** 即可与上次研究对比。公开数据默认可用，SEC 直连可选。[使用说明与数据口径](docs/rolling-study.md)。
 
 **Eugene Finance · 研究台** ｜ **Industry Profit Pool & Capex Cycle Lab**
