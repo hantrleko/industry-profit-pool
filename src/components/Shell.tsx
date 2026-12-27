@@ -45,6 +45,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const { locale, toggleLocale } = useLocale()
   const t = useT()
   const { pathname } = useLocation()
+  const expectations = pathname.startsWith("/expectations")
+  const researchLabel = locale === "zh" ? "股价要求" : "Implied growth"
   const state = useChain()
   const compiled = state.status === "ready" ? state.data.meta.compiledAt : "2026-11-02"
   const [store] = useState<OnboardStore>(() => browserStore())
@@ -61,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
   void isOnboardDismissed
 
   useEffect(() => {
-    const page =
+    const page = expectations ? researchLabel :
       pathname.startsWith("/timeline")
         ? t.docTimeline
         : pathname.startsWith("/scenario")
@@ -72,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
               ? t.docJudgments
               : t.docChain
     document.title = `${page} · ${t.brandTitle} · ${FAMILY_NAME}`
-  }, [pathname, t])
+  }, [pathname, t, expectations, researchLabel])
 
   useEffect(() => {
     if (guideOpen || !returnFocus.current) return
@@ -107,6 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const nav = [
     { to: "/", label: t.navChain, en: t.navChainEn },
+    { to: "/expectations", label: researchLabel, en: locale === "zh" ? "Expectations" : "股价要求" },
     { to: "/timeline", label: t.navTimeline, en: t.navTimelineEn },
     { to: "/scenario", label: t.navScenario, en: t.navScenarioEn },
     { to: "/report", label: t.navReport, en: t.navReportEn },
@@ -127,7 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 {DESK_VERSION_LABEL}
               </span>
               <span className="hidden font-mono text-[11px] text-faint sm:inline">
-                · {compiled}
+                · {pathname.startsWith("/expectations/rolling") ? (locale === "zh" ? "滚动四季" : "Rolling study") : expectations ? (locale === "zh" ? "历史回放" : "Historical replay") : compiled}
               </span>
             </div>
             <div className="no-print flex shrink-0 items-center gap-2">
@@ -177,21 +180,30 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="ml-1.5 hidden font-mono text-[10px] tracking-wider text-faint sm:inline">{item.en}</span>
             </NavLink>
           ))}
-          <span
+          {!expectations && <span
             className="nav-date ml-auto hidden shrink-0 font-mono text-[11px] text-faint lg:inline"
             lang={htmlLang(locale)}
             title={fill(t.fixtureChip, { date: compiled })}
           >
             {compiled}
-          </span>
+          </span>}
         </nav>
       </div>
       <main id="desk" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-20 px-4 py-6 outline-none md:px-6 md:py-8">
-        {state.status === "ready" ? <FixtureShare data={state.data} /> : null}
+        {!expectations && state.status === "ready" ? <FixtureShare data={state.data} /> : null}
         <WelcomePanel open={guideOpen} compiled={compiled} onDismiss={dismissGuide} />
         {children}
       </main>
       <footer className="desk-footer no-print mx-auto max-w-6xl px-4 pb-12 text-xs leading-relaxed text-faint md:px-6">
+        {expectations ? <>
+          <p className="text-muted" lang={htmlLang(locale)}>{pathname.startsWith("/expectations/rolling")
+            ? (locale==="zh" ? "仅比较三家公司的合并毛利。各公司财季不同，价格采用同一天的常规收盘价。估值情景仅供研究。"
+              : "Consolidated gross profit of three companies, with different fiscal periods and a common close. Research scenarios only.")
+            : locale==="zh"
+            ? "历史回放使用研究时点已公开的年报。报价按交易时刻核对，价格佐证文件可能稍后发布。情景结果仅供研究。"
+            : "Replay uses annual reports available by the cutoff. Filings may document a price later. Scenarios are for research only."}</p>
+          <p className="mt-3 font-medium text-paper" lang={htmlLang(locale)}>{t.footerLead}</p>
+        </> : <>
         <p className="fixture-chip mb-4 rounded-md px-3 py-2 text-xs" role="note" title={fill(secondary.fixtureChip, { date: compiled })}>
           <span lang={htmlLang(locale)}>{fill(t.fixtureChip, { date: compiled })}</span>
         </p>
@@ -200,6 +212,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <p className="mt-1" lang={htmlLang(locale)}>
           {fill(t.footer, { date: compiled })}
         </p>
+        </>}
         <p className="mt-2">
           <a href={PAGES_HOME}>{PAGES_HOME}</a>
         </p>

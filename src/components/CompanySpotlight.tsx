@@ -1,4 +1,10 @@
-import { useEffect, useRef } from "react"
+import { ComparisonSetup } from "./ComparisonSetup.tsx"
+import { isTicker } from "../industry/comparison.ts"
+import { pointForPage } from "../industry/session.ts"
+import { ResearchSetup } from "./ResearchSetup.tsx"
+import type { Selection } from "../industry/contract.ts"
+import type { ReturnPoint, YearChoice } from "../industry/session.ts"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { latestPoint, marginSeries, metricOf, poolRow, sortedPoints, toUsd, yoyRatio } from "../lib/analytics.ts"
@@ -14,7 +20,13 @@ export function CompanySpotlight({
   data,
   companyId,
   onClose,
+  study,
+  year,
+  lens,
 }: {
+  study?: Selection
+  year?: YearChoice
+  lens?: ReturnPoint["lens"]
   data: ChainFile
   companyId: string | null
   onClose: () => void
@@ -23,15 +35,37 @@ export function CompanySpotlight({
   const t = useT()
   const navigate = useNavigate()
   const ref = useRef<HTMLElement>(null)
+  const [replay,setReplay] = useState(!!study)
+  const historical = isTicker(companyId) && replay
 
   useEffect(() => {
     if (!companyId) return
-    ref.current?.focus()
+    const trigger = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    ref.current?.focus({preventScroll:true})
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose()
+      if (event.key !== "Tab" || !ref.current) return
+      const items = Array.from(ref.current.querySelectorAll<HTMLElement>("button:not(:disabled),a[href],input,select,summary"))
+        .filter(node => node.getClientRects().length > 0)
+      const first = items[0]
+      const last = items[items.length-1]
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
     }
     window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", onKey)
+      if (trigger instanceof HTMLElement && trigger !== document.body && trigger.isConnected) trigger.focus({preventScroll:true})
+      else if (companyId === "nvda") document.getElementById("nvda-replay-open")?.focus({preventScroll:true})
+    }
   }, [companyId, onClose])
 
   if (!companyId) return null
@@ -101,13 +135,27 @@ export function CompanySpotlight({
             <h2 id="spotlight-title" className="mt-2 font-serif text-2xl font-bold text-paper">
               {companyLabel(company, locale)}
             </h2>
-            <p className="mt-1 text-sm text-muted">{company.role}</p>
+            {!historical && <p className="mt-1 text-sm text-muted">{company.role}</p>}
           </div>
           <button type="button" className="btn press shrink-0" onClick={onClose}>
             {t.spotlightClose}
           </button>
         </div>
 
+        {isTicker(companyId) ? (
+          <div className="seg rs-switch" role="group" aria-label={locale === "zh" ? "资料时点" : "Information set"}>
+            {[false,true].map(mode => <button type="button" key={String(mode)} aria-pressed={replay === mode}
+              className={replay === mode ? "seg-btn press seg-btn-on" : "seg-btn press"} onClick={() => setReplay(mode)}>
+              {mode ? (locale === "zh" ? "按研究日回放" : "Historical replay") : (locale === "zh" ? "最新概览" : "Latest overview")}
+            </button>)}
+          </div>
+        ) : company.segment === "design" && (
+          <p className="text-sm text-muted">{companyId === "qcom"
+            ? (locale === "zh" ? "高通尚缺已核对的申报时点，暂不加入估值回放。" : "QCOM filing times are unverified.")
+            : (locale === "zh" ? "此公司尚缺可核对的报价和年报。" : "Verified data is unavailable for this issuer.")}</p>
+        )}
+        {historical ? companyId === "nvda" ? <ResearchSetup data={data} initial={study} drawer year={year} lens={lens}/> :
+          <ComparisonSetup drawer data={data} initial={study} target={companyId} resume={{...pointForPage(true,year,lens),companyId}}/> : <>
         {/* 4 Key KPI Tiles */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-lg border border-line bg-bg p-3">
@@ -232,6 +280,7 @@ export function CompanySpotlight({
             </div>
           ) : null}
         </div>
+        </>}
       </aside>
     </div>
   )

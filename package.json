@@ -10,6 +10,10 @@
     "dev": "vite --host 0.0.0.0 --port 43123 --strictPort",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "check:bridge": "node scripts/sync-rolling.mjs && node scripts/check-valuation-bridge.mjs",
+    "sync:rolling": "node scripts/sync-rolling.mjs --write",
+    "check:rolling": "node scripts/sync-rolling.mjs",
+    "desk": "node scripts/serve-research.mjs",
     "test": "vitest run",
     "preview": "vite preview --host 0.0.0.0 --port 43123 --strictPort"
   },

@@ -1,5 +1,7 @@
 # 产业链利润池与资本开支周期研究台
 
+双击 [Start-Research.cmd](Start-Research.cmd) 打开[三家公司的滚动四季研究](http://127.0.0.1:43124/industry-profit-pool/expectations/rolling)。点 **更新财报和收盘价并重跑** 即可与上次研究对比。公开数据默认可用，SEC 直连可选。[使用说明与数据口径](docs/rolling-study.md)。
+
 **Eugene Finance · 研究台** ｜ **Industry Profit Pool & Capex Cycle Lab**
 
 在线访问：<https://hantrleko.github.io/industry-profit-pool/>

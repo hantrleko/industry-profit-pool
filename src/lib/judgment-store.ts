@@ -7,10 +7,10 @@ const emptyInputs: Record<string, string> = {}
 let buckets: Buckets = readStorage()
 
 function readStorage(): Buckets {
-  if (typeof localStorage === "undefined") return {}
-  const saved = localStorage.getItem(STORAGE_KEY)
-  if (!saved) return {}
   try {
+    if (typeof localStorage === "undefined") return {}
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (!saved) return {}
     const parsed = JSON.parse(saved) as unknown
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
     const next: Buckets = {}
@@ -29,8 +29,8 @@ function readStorage(): Buckets {
 }
 
 function writeStorage() {
-  if (typeof localStorage === "undefined") return
   try {
+    if (typeof localStorage === "undefined") return
     localStorage.setItem(STORAGE_KEY, JSON.stringify(buckets))
   } catch {
     // The worksheet still lives in memory if the browser refuses storage.

@@ -9,6 +9,9 @@ import { PAGES_BASE } from "./lib/site.ts"
 import { useShareHash } from "./lib/use-share.ts"
 import { ChainPage } from "./pages/ChainPage.tsx"
 
+const RollingPage = lazy(() => import("./pages/RollingPage.tsx"))
+const ComparisonPage = lazy(() => import("./pages/ComparisonPage.tsx"))
+const ExpectationsPage = lazy(() => import("./pages/ExpectationsPage.tsx"))
 const TimelinePage = lazy(() => import("./pages/TimelinePage.tsx").then((module) => ({ default: module.TimelinePage })))
 const ScenarioPage = lazy(() => import("./pages/ScenarioPage.tsx").then((module) => ({ default: module.ScenarioPage })))
 const ReportPage = lazy(() => import("./pages/ReportPage.tsx").then((module) => ({ default: module.ReportPage })))
@@ -29,6 +32,9 @@ export default function App() {
             <Suspense fallback={<RoutePending />}>
               <Routes>
                 <Route path="/" element={<ChainPage />} />
+                <Route path="/expectations/rolling" element={<RollingPage />} />
+                <Route path="/expectations/compare" element={<ComparisonPage />} />
+                <Route path="/expectations" element={<ExpectationsPage />} />
                 <Route path="/timeline" element={<TimelinePage />} />
                 <Route path="/scenario" element={<ScenarioPage />} />
                 <Route path="/report" element={<ReportPage />} />

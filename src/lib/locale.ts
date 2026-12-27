@@ -3,8 +3,8 @@ export type Locale = "zh" | "en"
 export const LANG_KEY = "ippl-lang"
 
 export function readStoredLocale(): Locale {
-  if (typeof localStorage === "undefined") return "zh"
   try {
+    if (typeof localStorage === "undefined") return "zh"
     const saved = localStorage.getItem(LANG_KEY)
     if (saved === "en" || saved === "zh") return saved
   } catch {
@@ -14,8 +14,8 @@ export function readStoredLocale(): Locale {
 }
 
 export function storeLocale(locale: Locale) {
-  if (typeof localStorage === "undefined") return
   try {
+    if (typeof localStorage === "undefined") return
     localStorage.setItem(LANG_KEY, locale)
   } catch {
     // Private mode can reject the write. The in-memory choice still applies.

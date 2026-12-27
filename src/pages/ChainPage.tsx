@@ -1,7 +1,9 @@
-import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react"
-import { Link } from "react-router-dom"
+import { DesignChange } from "../components/DesignChange.tsx"
+import { example, type Selection } from "../industry/contract.ts"
+import { validPoint, type ReturnPoint } from "../industry/session.ts"
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { Link, useLocation } from "react-router-dom"
 import { CompanyDuel } from "../components/CompanyDuel.tsx"
-import { CompanySpotlight } from "../components/CompanySpotlight.tsx"
 import { CycleCoupling } from "../components/CycleCoupling.tsx"
 import { DiagnosisBanner } from "../components/DiagnosisBanner.tsx"
 import { Fold, MethodNote } from "../components/Fold.tsx"
@@ -21,6 +23,8 @@ import { patchShare } from "../lib/share.ts"
 import { nextTab } from "../lib/tabs.ts"
 import { useShare, useShareHash } from "../lib/use-share.ts"
 import type { ChainFile, Company, Segment, SegmentId } from "../lib/types.ts"
+
+const CompanySpotlight = lazy(() => import("../components/CompanySpotlight.tsx").then(({ CompanySpotlight }) => ({default: CompanySpotlight})))
 
 type HeroLens = "profit" | "revenue"
 type YearChoice = "latest" | 2023 | 2024 | 2025
@@ -76,10 +80,31 @@ function ChainDesk({ data }: { data: ChainFile }) {
   const ORDER = segmentsForView(view)
   const activeSegmentId = ORDER.includes(share.segment) ? share.segment : "devices"
   const segmentId = activeSegmentId
-  const [lens, setLens] = useState<HeroLens>("profit")
-  const [yearMode, setYearMode] = useState<YearChoice>("latest")
+  const location = useLocation()
+  const [restored] = useState(() => {
+    const point = location.state?.resume as ReturnPoint | undefined
+    return validPoint(point) ? point : undefined
+  })
+  const [lens, setLens] = useState<HeroLens>(restored?.lens ?? "profit")
+  const [yearMode, setYearMode] = useState<YearChoice>(restored?.year ?? "latest")
   const [playing, setPlaying] = useState(false)
-  const [spotlightId, setSpotlightId] = useState<string | null>(null)
+  const [study,setStudy] = useState<Selection | undefined>(() => restored?.drawer ? location.state?.selection ?? example : undefined)
+  const [spotlightId, setSpotlightId] = useState<string | null>(study ? restored?.companyId ?? "nvda" : null)
+  const closeSpotlight = useCallback(() => {
+    setStudy(undefined)
+    setSpotlightId(null)
+  },[setSpotlightId,setStudy])
+  useLayoutEffect(() => {
+    if (!restored) return
+    let live = true
+    const restore = () => window.scrollTo({top:restored.scroll,behavior:"instant"})
+    restore()
+    // A late font swap can change the height of the section above the original trigger.
+    void document.fonts.ready.then(() => {
+      if (live && restored.drawer && document.querySelector(".drawer-panel")) restore()
+    })
+    return () => { live = false }
+  },[restored])
 
   useEffect(() => {
     if (!playing) return
@@ -138,7 +163,10 @@ function ChainDesk({ data }: { data: ChainFile }) {
 
   return (
     <div className="swap-in space-y-8">
-      <CompanySpotlight data={data} companyId={spotlightId} onClose={() => setSpotlightId(null)} />
+      {spotlightId && <Suspense fallback={<p className="sr-only" role="status">{locale === "zh" ? "正在打开公司详情" : "Opening company details"}</p>}>
+        <CompanySpotlight key={spotlightId} data={data} companyId={spotlightId} onClose={closeSpotlight}
+          study={study} year={yearMode} lens={lens}/>
+      </Suspense>}
 
       {/* 1. Editorial Hero + Interactive Revenue-vs-Profit Theater & Year Scrubber */}
       <section className="hero-panel space-y-5 p-5 md:p-7">
@@ -329,6 +357,9 @@ function ChainDesk({ data }: { data: ChainFile }) {
           })}
         </div>
       </section>
+
+      {ORDER.includes("design") && <DesignChange data={data} axis={yearMode === "latest" ? 2025 : yearMode}
+        selected={segmentId === "design"} open={() => {setPlaying(false); setStudy(example); setSpotlightId("nvda")}} />}
 
       {/* 2. Three Editorial Discovery Cards */}
       <DiagnosisBanner data={data} view={view} />

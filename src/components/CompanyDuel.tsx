@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom"
+import { useShareHash } from "../lib/use-share.ts"
 import { useLocale, useT } from "../i18n/use-t.ts"
 import { fill } from "../i18n/messages.ts"
 import { latestPoint, marginSeries, metricOf, poolRow, toUsd } from "../lib/analytics.ts"
@@ -90,6 +92,7 @@ export function CompanyDuel({
   const { locale } = useLocale()
   const t = useT()
   const share = useShare()
+  const hash = useShareHash()
   const companies = data.companies
   const fallbackLeft = companies.find((company) => company.id === "nvda")?.id ?? companies[0]?.id ?? ""
   const fallbackRight = companies.find((company) => company.id === "tsmc")?.id ?? companies[1]?.id ?? ""
@@ -212,6 +215,9 @@ export function CompanyDuel({
             {t.duelTitle}
           </h2>
           <p className="section-lede">{t.duelLede}</p>
+          <Link to={{pathname:"/expectations/compare",hash}} className="rs-link">
+            {locale==="zh"?"同日比较隐含要求":"Compare implied growth"} · NVDA / AMD / AVGO →
+          </Link>
         </div>
         <button
           type="button"
